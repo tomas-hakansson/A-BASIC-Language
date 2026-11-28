@@ -24,6 +24,9 @@ public sealed class TerminalAdapter : IBasicTerminal
     public string ReadKey() =>
         _terminal.ReadKey();
 
+    public bool IsKeyDown(int code) =>
+        _terminal.IsKeyDown(code);
+
     public void SetKeyboardPolling(bool enabled) =>
         _terminal.SetKeyboardPolling(enabled);
 

@@ -15,6 +15,28 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void KeyDownReturnsBasicBooleansWithoutConsumingBufferedInput()
+    {
+        var host = new Host("10 A=KEYDOWN(65)\n20 B=KEYDOWN(256)\n30 C=KEYDOWN(66)\n40 IF KEYDOWN(65) AND KEYDOWN(256) THEN D=1\n50 K$=INKEY$");
+        host.Terminal.HeldKeys.Add(65);
+        host.Terminal.HeldKeys.Add(256);
+        host.Terminal.Keys.Enqueue("X");
+        host.Execute("RUN");
+        Assert.AreEqual(-1d, host.Number("A"));
+        Assert.AreEqual(-1d, host.Number("B"));
+        Assert.AreEqual(0d, host.Number("C"));
+        Assert.AreEqual(1d, host.Number("D"));
+        Assert.AreEqual("X", host.Session.GetRuntimeState().Variables["K$"].GetValueAsType<ValueTypes.StringValue>());
+        foreach (var expression in new[] { "KEYDOWN(-1)", "KEYDOWN(263)", "KEYDOWN(1.5)", "KEYDOWN(SQR(-1))", "KEYDOWN(\"A\")", "KEYDOWN()", "KEYDOWN(65,66)" })
+        {
+            var invalid = new Host("");
+            invalid.Execute("RESULT=" + expression);
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "?", expression);
+            Assert.IsFalse(invalid.Session.GetRuntimeState().Variables.ContainsKey("RESULT"), expression);
+        }
+    }
+
+    [TestMethod]
     public void KeyboardFunctionsConsumeOneSharedQueueAndReturnEmptyDefaults()
     {
         var host = new Host("");
@@ -303,6 +325,8 @@ public class ContinuationTests
         public readonly StringBuilder Output = new();
         public readonly Queue<string> Inputs = new();
         public readonly Queue<string> Keys = new();
+        public readonly HashSet<int> HeldKeys = new();
+        public bool IsKeyDown(int code) => HeldKeys.Contains(code);
         public bool KeyboardPolling;
         public void SetKeyboardPolling(bool enabled) => KeyboardPolling = enabled;
         public string ReadKey() => Keys.Count > 0 ? Keys.Dequeue() : "";

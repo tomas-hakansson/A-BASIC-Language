@@ -538,6 +538,14 @@ public class Interpreter
                                         key[0] < 32 || key[0] == '\\' ? key[0] : Petscii.Encode(key[0])));
                             }
                             break;
+                        case "KEYDOWN":
+                            {
+                                var code = Number(_data.Pop());
+                                if (double.IsNaN(code) || double.IsInfinity(code) || code != Math.Truncate(code) || code < 0 || code > 262)
+                                    throw new ArgumentException("KEYDOWN requires a whole-number code from 0 to 262.");
+                                _data.Push(new IntValue(_terminal.IsKeyDown((int)code) ? -1 : 0));
+                            }
+                            break;
                         case "#NEGATE":
                             _data.Push(new FloatValue(-Number(_data.Pop())));
                             break;

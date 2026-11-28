@@ -21,6 +21,7 @@ public interface IBasicTerminal
     void WriteLine(bool blankLineFirst, string text);
     string InputString(string prompt);
     string ReadKey();
+    bool IsKeyDown(int code);
     void SetKeyboardPolling(bool enabled);
     void PumpEvents();
     void ClearScreen();

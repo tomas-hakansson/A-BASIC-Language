@@ -1552,7 +1552,7 @@ public class BasicParser
         }
 
         //Note: If function
-        Regex regex = new(@"\G(?<fun>INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        Regex regex = new(@"\G(?<fun>KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var isFunction = regex.Match(_source, _index);
 
         if (isFunction.Success) //e.g. sqr(n)

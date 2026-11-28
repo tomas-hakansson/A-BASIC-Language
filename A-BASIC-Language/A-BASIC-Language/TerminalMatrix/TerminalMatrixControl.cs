@@ -45,11 +45,107 @@ public partial class TerminalMatrixControl : UserControl
     private int _inputBreakVersion;
     private readonly Queue<char> _pendingKeys = new();
     private bool _keyboardPolling;
+    private readonly HashSet<Keys> _heldKeys = new();
+    private Form? _keyboardForm;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern short VkKeyScan(char character);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetKeyState(int virtualKey);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        _keyboardForm = FindForm();
+        if (_keyboardForm != null)
+        {
+            _keyboardForm.Deactivate += KeyboardFormDeactivated;
+            _keyboardForm.Activated += KeyboardFormActivated;
+        }
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        if (_keyboardForm != null)
+        {
+            _keyboardForm.Deactivate -= KeyboardFormDeactivated;
+            _keyboardForm.Activated -= KeyboardFormActivated;
+        }
+        _keyboardForm = null;
+        _heldKeys.Clear();
+        base.OnHandleDestroyed(e);
+    }
+
+    private void KeyboardFormDeactivated(object? sender, EventArgs e) => _heldKeys.Clear();
+
+    private void KeyboardFormActivated(object? sender, EventArgs e) => SampleHeldKeys();
+
+    private void SampleHeldKeys()
+    {
+        _heldKeys.Clear();
+        if (_keyboardPolling && Focused)
+            for (var key = 1; key <= 255; key++)
+                if ((GetKeyState(key) & 0x8000) != 0)
+                    _heldKeys.Add((Keys)key);
+    }
+
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        SampleHeldKeys();
+    }
+
+    internal bool IsKeyDown(int code)
+    {
+        Application.DoEvents();
+        var key = code switch
+        {
+            8 => Keys.Back,
+            9 => Keys.Tab,
+            13 => Keys.Enter,
+            27 => Keys.Escape,
+            256 => Keys.Left,
+            257 => Keys.Right,
+            258 => Keys.Up,
+            259 => Keys.Down,
+            260 => Keys.ShiftKey,
+            261 => Keys.ControlKey,
+            262 => Keys.Menu,
+            _ => Keys.None
+        };
+        if (key == Keys.None)
+        {
+            var character = code >= 32 && code <= 126 ? (char)code :
+                code >= 128 && code <= 133 ? Language.Petscii.Decode((byte)code) : '\0';
+            if (character == '\0')
+                return false;
+            var mapped = VkKeyScan(character);
+            if (mapped == -1)
+                return false;
+            key = (Keys)(mapped & 255);
+        }
+        return _heldKeys.Contains(key);
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        _heldKeys.Remove(e.KeyCode);
+        base.OnKeyUp(e);
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        _heldKeys.Clear();
+        base.OnLostFocus(e);
+    }
 
     internal void SetKeyboardPolling(bool enabled)
     {
         _pendingKeys.Clear();
+        _heldKeys.Clear();
         _keyboardPolling = enabled;
+        SampleHeldKeys();
     }
 
     internal string ReadKey()
@@ -780,6 +876,8 @@ public partial class TerminalMatrixControl : UserControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (_keyboardPolling)
+            _heldKeys.Add(e.KeyCode);
         if (_keyboardPolling && !TerminalState.InputMode && !(e.KeyCode == Keys.C && e.Control))
         {
             var character = e.KeyCode switch
@@ -1383,6 +1481,8 @@ public class KeyboardPollingTests
     {
         public KeyboardTerminal() => SetResolution(Resolution.Pixels320X200Characters40X25);
         public void Press(Keys key) => OnKeyDown(new KeyEventArgs(key));
+        public void Release(Keys key) => OnKeyUp(new KeyEventArgs(key));
+        public void LoseFocus() => OnLostFocus(EventArgs.Empty);
         public void Type(char character) => OnKeyPress(new KeyPressEventArgs(character));
     }
 
@@ -1415,6 +1515,34 @@ public class KeyboardPollingTests
         terminal.SetKeyboardPolling(false);
         terminal.SetKeyboardPolling(true);
         Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("", terminal.ReadKey());
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void HeldKeysSupportSimultaneousPressesReleaseAndFocusLossWithoutConsumingCharacters()
+    {
+        using var terminal = new KeyboardTerminal();
+        terminal.SetKeyboardPolling(true);
+        terminal.Press(Keys.A);
+        terminal.Press(Keys.Left);
+        terminal.Press(Keys.ShiftKey);
+        terminal.Type('A');
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(terminal.IsKeyDown(65));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(terminal.IsKeyDown(97));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(terminal.IsKeyDown(256));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(terminal.IsKeyDown(260));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsKeyDown(66));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("A", terminal.ReadKey());
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(terminal.IsKeyDown(65));
+        terminal.Press(Keys.A); // Auto-repeat must not require multiple releases.
+        terminal.Release(Keys.A);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsKeyDown(65));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(terminal.IsKeyDown(256));
+        terminal.LoseFocus();
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsKeyDown(256));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsKeyDown(260));
+        terminal.Press(Keys.B);
+        terminal.SetKeyboardPolling(false);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsKeyDown(66));
     }
 
     [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
