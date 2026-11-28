@@ -43,6 +43,20 @@ public partial class TerminalMatrixControl : UserControl
     private readonly System.Windows.Forms.Timer _timer = new();
     private string _lastInput;
     private int _inputBreakVersion;
+    private readonly Queue<char> _pendingKeys = new();
+    private bool _keyboardPolling;
+
+    internal void SetKeyboardPolling(bool enabled)
+    {
+        _pendingKeys.Clear();
+        _keyboardPolling = enabled;
+    }
+
+    internal string ReadKey()
+    {
+        Application.DoEvents();
+        return _pendingKeys.Count > 0 ? _pendingKeys.Dequeue().ToString() : "";
+    }
     private readonly Palette _palette;
     private TerminalState TerminalState { get; }
     private readonly TerminalMatrixKeypressHandler _keypressHandler;
@@ -766,6 +780,29 @@ public partial class TerminalMatrixControl : UserControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (_keyboardPolling && !TerminalState.InputMode && !(e.KeyCode == Keys.C && e.Control))
+        {
+            var character = e.KeyCode switch
+            {
+                Keys.Enter => '\r',
+                Keys.Back => '\b',
+                Keys.Tab => '\t',
+                Keys.Escape => '\u001b',
+                _ => '\0'
+            };
+            if (character != '\0')
+            {
+                _pendingKeys.Enqueue(character);
+                e.SuppressKeyPress = true;
+            }
+            else if (e.Control || e.Alt)
+            {
+                e.SuppressKeyPress = true;
+            }
+            // Printable keys arrive through KeyPress; do not run the line editor.
+            return;
+        }
+
         if (e.KeyCode == Keys.Back)
         {
             var limit = TerminalState.InputMode && CursorPosition.Y == TerminalState.InputStartY
@@ -883,6 +920,13 @@ public partial class TerminalMatrixControl : UserControl
 
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
+        if (_keyboardPolling && !TerminalState.InputMode)
+        {
+            if (TerminalCodePage.Characters.IndexOf(e.KeyChar) >= 0)
+                _pendingKeys.Enqueue(e.KeyChar);
+            e.Handled = true;
+            return;
+        }
         _keypressHandler.HandleKeyPress(e, TypeCharacter);
         base.OnKeyPress(e);
     }
@@ -1330,3 +1374,61 @@ public partial class TerminalMatrixControl : UserControl
     public void Quit() =>
         QuitFlag = true;
 }
+
+#if DEBUG
+[Microsoft.VisualStudio.TestTools.UnitTesting.TestClass]
+public class KeyboardPollingTests
+{
+    private sealed class KeyboardTerminal : TerminalMatrixControl
+    {
+        public KeyboardTerminal() => SetResolution(Resolution.Pixels320X200Characters40X25);
+        public void Press(Keys key) => OnKeyDown(new KeyEventArgs(key));
+        public void Type(char character) => OnKeyPress(new KeyPressEventArgs(character));
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void PollingCapturesCharactersAndControlKeysWithoutEditingOrExecutingLines()
+    {
+        using var terminal = new KeyboardTerminal();
+        var typedLines = 0;
+        var breaks = 0;
+        terminal.TypedLine += (_, _) => typedLines++;
+        terminal.UserBreak += (_, _) => breaks++;
+        terminal.SetKeyboardPolling(true);
+        var cursorX = terminal.CursorPosition.X;
+        var cursorY = terminal.CursorPosition.Y;
+        terminal.Type('a');
+        terminal.Type('å');
+        terminal.Press(Keys.Enter);
+        terminal.Press(Keys.Back);
+        terminal.Press(Keys.Tab);
+        terminal.Press(Keys.Escape);
+        terminal.Press(Keys.Left);
+        terminal.Press(Keys.Control | Keys.C);
+        foreach (var expected in new[] { "a", "å", "\r", "\b", "\t", "\u001b", "" })
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(expected, terminal.ReadKey());
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(cursorX, terminal.CursorPosition.X);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(cursorY, terminal.CursorPosition.Y);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(0, typedLines);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(1, breaks);
+        terminal.Type('X');
+        terminal.SetKeyboardPolling(false);
+        terminal.SetKeyboardPolling(true);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("", terminal.ReadKey());
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void InputStillUsesTheLineEditorWhilePollingIsEnabled()
+    {
+        using var terminal = new KeyboardTerminal();
+        terminal.SetKeyboardPolling(true);
+        terminal.BeginInput("VALUE? ", "", 1, 1);
+        var completed = false;
+        terminal.InputCompleted += (_, _) => completed = true;
+        terminal.Type('7');
+        terminal.Press(Keys.Enter);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsTrue(completed);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("", terminal.ReadKey());
+    }
+}
+#endif

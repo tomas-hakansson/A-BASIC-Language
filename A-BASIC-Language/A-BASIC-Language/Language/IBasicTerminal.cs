@@ -20,6 +20,8 @@ public interface IBasicTerminal
     void WriteLine(string text);
     void WriteLine(bool blankLineFirst, string text);
     string InputString(string prompt);
+    string ReadKey();
+    void SetKeyboardPolling(bool enabled);
     void PumpEvents();
     void ClearScreen();
     void SetTextRenderLimit(int limit);

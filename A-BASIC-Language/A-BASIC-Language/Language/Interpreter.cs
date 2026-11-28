@@ -527,6 +527,17 @@ public class Interpreter
                         case "DATAPOINTER":
                             _data.Push(new IntValue(_state.DataPointer));
                             break;
+                        case "INKEY$":
+                        case "GET":
+                            {
+                                var key = _terminal.ReadKey();
+                                if (p.Name == "INKEY$")
+                                    _data.Push(new StringValue(key));
+                                else
+                                    _data.Push(new IntValue(key.Length == 0 ? 0 :
+                                        key[0] < 32 || key[0] == '\\' ? key[0] : Petscii.Encode(key[0])));
+                            }
+                            break;
                         case "#NEGATE":
                             _data.Push(new FloatValue(-Number(_data.Pop())));
                             break;

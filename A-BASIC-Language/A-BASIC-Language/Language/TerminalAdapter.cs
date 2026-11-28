@@ -21,6 +21,12 @@ public sealed class TerminalAdapter : IBasicTerminal
     public int OutputColumn =>
         _line.Length;
 
+    public string ReadKey() =>
+        _terminal.ReadKey();
+
+    public void SetKeyboardPolling(bool enabled) =>
+        _terminal.SetKeyboardPolling(enabled);
+
     public bool QuitFlag =>
         _terminal.QuitFlag;
 

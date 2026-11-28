@@ -37,6 +37,7 @@
                 <li><a href="#on-goto">ON … GOTO – select a jump target</a></li>
                 <li><a href="#on-gosub">ON … GOSUB – select a subroutine</a></li>
                 <li><a href="#functions">Working functions</a></li>
+                <li><a href="#keyboard-polling">INKEY$ and GET – keyboard polling</a></li>
                 <li><a href="#data">DATA – stored values</a></li>
                 <li><a href="#read">READ – consume stored values</a></li>
                 <li><a href="#restore">RESTORE – reset the data pointer</a></li>
@@ -74,6 +75,8 @@
                     <tr><td><a href="#cursor">CURSOR</a></td><td>Yes (no effect)</td><td>Yes</td><td>Show or hide the blinking text cursor during program execution.</td></tr>
                     <tr><td><a href="#color">COLOR</a></td><td>Yes</td><td>Yes</td><td>Set background (0), text (1), or border (2) with COLOR target, color. Color values 1–16 select one of the 16 available colors.</td></tr>
                     <tr><td><a href="#input">INPUT</a></td><td>Yes</td><td>Yes</td><td>Read a separate response for each target variable.</td></tr>
+                    <tr><td><a href="#keyboard-polling">INKEY$ / INKEY$()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read one buffered character or an empty string without waiting.</td></tr>
+                    <tr><td><a href="#keyboard-polling">GET / GET()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read one buffered key code or zero without waiting.</td></tr>
                     <tr><td><a href="#data">DATA</a></td><td>No</td><td>Yes</td><td>Supply comma-separated numeric and quoted string literals.</td></tr>
                     <tr><td><a href="#read">READ</a></td><td>No</td><td>Yes</td><td>Assign successive DATA values to variables or array elements.</td></tr>
                     <tr><td><a href="#restore">RESTORE</a></td><td>Yes</td><td>Yes</td><td>Reset the data pointer to zero.</td></tr>
@@ -653,7 +656,7 @@ CURSOR OFF</code></pre>
                 <h3 id="bload">BLOAD</h3>
                 <pre><code>BLOAD "data"
 BLOAD "data", 200</code></pre>
-                <p>Loads a binary file from the current program's data folder, with <code>.bin</code> appended to the file name. Save or load a program first. By default, the first two bytes give the start address in little-endian order. An optional whole-number start address from 0 to 65535 overrides that address; the two header bytes are still skipped.</p>
+                <p>Loads a binary file from the current program's data folder, with <code>.bin</code> appended to the file name. Save or load a program first, so that the emulator gets a relative folder in the underlying operating system.. By default, the first two bytes give the start address in little-endian order. An optional whole-number start address from 0 to 65535 overrides that address; the two header bytes are still skipped.</p>
                 <p>Available in direct mode and numbered programs. The entire payload must fit in session memory through address 65535. If it does not fit, or the file cannot be read, BLOAD reports an error and leaves memory unchanged. Loading font memory also updates the displayed characters.</p>
                 <h3 id="bsave">BSAVE</h3>
                 <pre><code>BSAVE "data", 100, 101</code></pre>
@@ -722,6 +725,24 @@ STOP</code></pre>
         </section>
         <section id="functions">
             <h2>9. Working built-in functions</h2>
+            <article id="keyboard-polling">
+                <h3>INKEY$ and GET – read a key without waiting</h3>
+                <pre><code>INKEY$
+INKEY$()
+GET
+GET()</code></pre>
+                <p>INKEY$ returns the next buffered character as a one-character string, or an empty string when no key is available. GET returns the next key's ABL character code, or 0 when no key is available. Both forms accept no arguments, work in expressions and return immediately without requiring Enter. GET is a numeric function in ABL, rather than a GET variable statement.</p>
+                <p>Both functions consume the same queue, one character per call, in the order typed. Store a result in a variable if you need to inspect it more than once. Keyboard auto-repeat can supply repeated characters. Printable characters preserve their case in INKEY$; GET follows ASC's codes, including A/a = 65 and the distinct Swedish codes 128–133. Backslash has code 92. Enter, Backspace, Tab and Escape return single control characters through INKEY$ and codes 13, 8, 9 and 27 through GET. Arrow keys, function keys and modifier keys do not produce queued characters.</p>
+                <p>During execution, keys are captured without echoing or moving the editing cursor. INPUT continues to use its ordinary line editor and does not feed responses into the polling queue. Ctrl+C still interrupts the program. The queue is cleared when execution starts or resumes, and when it finishes or pauses; keys from an earlier run are not retained. Terminal commands at Ready continue to use the normal editor.</p>
+                <pre><code>10 K$=INKEY$
+20 IF K$="" THEN 10
+30 PRINT "KEY: ";K$
+40 END</code></pre>
+                <pre><code>10 K=GET()
+20 IF K=0 THEN 10
+30 PRINT "CODE: ";K
+40 END</code></pre>
+            </article>
             <p>Use parentheses around function arguments. RND can also be written without parentheses, and DATAPOINTER() takes no arguments.</p>
             <table>
                 <thead><tr><th>Function</th><th>Result</th></tr></thead>
@@ -901,7 +922,7 @@ PRINT LOG(100)/LOG(10)</code></pre>
                 <li>No implemented graphics, sound or cursor statements such as PLOT, DRAW, LINE, CIRCLE, SOUND, BEEP or LOCATE. COLOR supports background, text, and border colors. The resolutions' pixel dimensions are display modes, not a BASIC graphics API.</li>
                 <li>No BASIC file handling with OPEN, CLOSE, PRINT# or INPUT#.</li>
                 <li>No implemented machine code, networking, process or system commands in the language.</li>
-                <li>No implemented INKEY$ or TIMER function.</li>
+                <li>No implemented TIMER function; INKEY$ and GET support nonblocking keyboard polling.</li>
                 <li>No command-line support for a .bas file, automatic program execution or standalone BASIC compilation. Starting the application opens the Windows interface.</li>
             </ul>
         </section>

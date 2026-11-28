@@ -15,6 +15,47 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void KeyboardFunctionsConsumeOneSharedQueueAndReturnEmptyDefaults()
+    {
+        var host = new Host("");
+        host.Terminal.Keys.Enqueue("å");
+        host.Terminal.Keys.Enqueue("Ä");
+        host.Terminal.Keys.Enqueue("a");
+        host.Terminal.Keys.Enqueue("\r");
+        host.Terminal.Keys.Enqueue("\\");
+        host.Execute("A$=INKEY$:B=GET():C=GET:D=GET:E=GET:F$=INKEY$():G=GET");
+        Assert.AreEqual("å", host.Session.GetRuntimeState().Variables["A$"].GetValueAsType<ValueTypes.StringValue>());
+        Assert.AreEqual(129d, host.Number("B"));
+        Assert.AreEqual(65d, host.Number("C"));
+        Assert.AreEqual(13d, host.Number("D"));
+        Assert.AreEqual(92d, host.Number("E"));
+        Assert.AreEqual("", host.Session.GetRuntimeState().Variables["F$"].GetValueAsType<ValueTypes.StringValue>());
+        Assert.AreEqual(0d, host.Number("G"));
+        Assert.IsFalse(host.Terminal.KeyboardPolling);
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"));
+    }
+
+    [TestMethod]
+    public void KeyboardFunctionsWorkInPollingLoopsAndRejectArguments()
+    {
+        var host = new Host("10 A$=INKEY$\n20 IF A$=\"\" THEN 10\n30 IF GET=0 THEN A=1\n40 END");
+        host.Terminal.Keys.Enqueue("");
+        host.Terminal.Keys.Enqueue("X");
+        host.Execute("RUN");
+        Assert.AreEqual(1d, host.Number("A"));
+        Assert.IsFalse(host.Terminal.KeyboardPolling);
+        foreach (var expression in new[] { "GET(1)", "INKEY$(1)", "GET(", "INKEY$(" })
+        {
+            var invalid = new Host("");
+            invalid.Execute("PRINT " + expression);
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "?Syntax error");
+            Assert.IsFalse(invalid.Terminal.KeyboardPolling);
+        }
+        host.Execute("GETAWAY=7:RESULT=GETAWAY");
+        Assert.AreEqual(7d, host.Number("RESULT"));
+    }
+
+    [TestMethod]
     public void IntegerDivisionTruncatesAndHasItsOwnPrecedence()
     {
         var host = new Host("");
@@ -261,6 +302,10 @@ public class ContinuationTests
     {
         public readonly StringBuilder Output = new();
         public readonly Queue<string> Inputs = new();
+        public readonly Queue<string> Keys = new();
+        public bool KeyboardPolling;
+        public void SetKeyboardPolling(bool enabled) => KeyboardPolling = enabled;
+        public string ReadKey() => Keys.Count > 0 ? Keys.Dequeue() : "";
         public Action? OnPump;
         public Action? OnInput;
         public int SkipPumps;

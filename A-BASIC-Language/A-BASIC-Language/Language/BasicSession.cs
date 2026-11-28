@@ -165,6 +165,7 @@ public sealed class BasicSession
         
         try
         {
+            terminal.SetKeyboardPolling(true);
             var source = runtime ? getProgram() : command;
             var runningSource = resume ? _pausedSource : source;
             _interpreter = resume ? _pausedInterpreter! : new Interpreter(source, runtime, log, _state);
@@ -204,6 +205,7 @@ public sealed class BasicSession
         }
         finally
         {
+            terminal.SetKeyboardPolling(false);
             _interpreter = null;
             IsRunning = false;
         }
