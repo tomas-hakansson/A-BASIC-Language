@@ -340,6 +340,7 @@ public class ContinuationTests
         public void Write(string text) => Output.Append(text);
         public void WriteLine(string text) => Output.AppendLine(text);
         public void WriteLine(bool blankLineFirst, string text) => WriteLine(text);
+
         public string InputString(string prompt)
         {
             if (Inputs.Count > 0)
@@ -349,11 +350,13 @@ public class ContinuationTests
             OnInput();
             return "";
         }
+        
         public void PumpEvents()
         {
             if (SkipPumps > 0) SkipPumps--;
             else OnPump?.Invoke();
         }
+        
         public void ClearScreen() { }
         public void SetTextRenderLimit(int limit) { }
         public void SetCursorVisible(bool visible) { }
@@ -369,7 +372,7 @@ public class ContinuationTests
         public void MoveBlockSprite(int number, int x, int y, char? character) { }
         public void MoveBlockSpriteRelative(int number, int relativeX, int relativeY) { }
         public void DeleteBlockSprite(int? number) { }
-        public (int X, int Y)? GetBlockSpritePosition(int number) => null;
+        public Point? GetBlockSpritePosition(int number) => null;
     }
 }
 #endif
