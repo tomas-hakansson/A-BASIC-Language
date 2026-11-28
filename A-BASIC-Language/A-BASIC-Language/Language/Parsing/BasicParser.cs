@@ -307,6 +307,9 @@ public class BasicParser
                     case "INPUT":
                         Input();
                         break;
+                    case "GETKEY":
+                        GetKey();
+                        break;
                     case "LET":
                         Let();
                         break;
@@ -927,6 +930,26 @@ public class BasicParser
     //Note: Made negative because all valid BASIC labels are positive so there won't be a conflict.
     private int GetGeneratedLabel() =>
         --_generatedLabel;
+
+    private void GetKey()
+    {
+        if (AtStatementEnd())
+        {
+            Generate(new AblProcedure("#INPUT-START"), new AblProcedure("#GETKEY-DISCARD"), new AblProcedure("#INPUT-END"));
+            return;
+        }
+
+        do
+        {
+            // Each target is a restartable wait, including its array subscript calculation.
+            Generate(new AblProcedure("#INPUT-START"));
+            var variable = ASetVariable(true);
+            if (!variable.Success)
+                return;
+            Generate(new AblProcedure(variable.TypeSpecifier == "$" ? "#GETKEY-STRING" : "#GETKEY-NUMBER"),
+                ASetVariable_Helper(variable), new AblProcedure("#INPUT-END"));
+        } while (Maybe(','));
+    }
 
     //input => INPUT (prompt-string [;])? unset-variable (, unset-variable)*
     private void Input()
@@ -1818,7 +1841,7 @@ public class BasicParser
     }
 
     private static Regex StatementRegex() =>
-        new(@"\G(?<statement>RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|SCNCLR|SCROLL|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\G(?<statement>RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|SCNCLR|SCROLL|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static Regex VariableRegex() =>
         new(@"\G(?<var>[A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);

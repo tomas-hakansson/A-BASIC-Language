@@ -15,6 +15,68 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void GetKeyReadsMixedTargetsAndRetriesOnlyInvalidNumericKeys()
+    {
+        var host = new Host("10 DIM A$(1)\n20 GETKEY G$,F,I%,A$(1)\n30 K$=INKEY$\n40 END");
+
+        foreach (var key in new[] { "å", "X", "-", "\r", " ", "٩", "7", "9", "Ö", "Z" })
+            host.Terminal.Keys.Enqueue(key);
+        
+        host.Execute("RUN");
+        Assert.AreEqual("å", host.Session.GetRuntimeState().Variables["G$"].GetValueAsType<ValueTypes.StringValue>());
+        Assert.AreEqual(7d, host.Number("F"));
+        Assert.AreEqual(9d, host.Number("I%"));
+        Assert.AreEqual("Ö", host.Session.GetRuntimeState().Arrays["A$"].Get(new List<int> { 1 }).GetValueAsType<ValueTypes.StringValue>());
+        Assert.AreEqual("Z", host.Session.GetRuntimeState().Variables["K$"].GetValueAsType<ValueTypes.StringValue>());
+        Assert.AreEqual(5, host.Terminal.Output.ToString().Split(new[] { "?Redo from start" }, StringSplitOptions.None).Length - 1);
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"));
+    }
+
+    [TestMethod]
+    public void GetKeyWithoutTargetDiscardsOneKeyAndWorksInDirectAndIfBranches()
+    {
+        var host = new Host("");
+        host.Terminal.Keys.Enqueue("X");
+        host.Terminal.Keys.Enqueue("0");
+        host.Execute("GETKEY:GETKEY A%");
+        Assert.AreEqual(0d, host.Number("A%"));
+        host.Terminal.Keys.Enqueue("Q");
+        host.Execute("IF 1 THEN GETKEY ELSE A%=99");
+        Assert.AreEqual(0, host.Terminal.Keys.Count);
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?"));
+        
+        foreach (var command in new[] { "GETKEY A$,", "GETKEY 123", "GETKEY()" })
+        {
+            var invalid = new Host("");
+            invalid.Execute(command);
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "?Syntax error");
+        }
+    }
+
+    [TestMethod]
+    public void InterruptedGetKeyContinuesAtUnfinishedTargetWithoutRepeatingEarlierKeys()
+    {
+        var host = new Host("10 DIM A(2)\n20 FOR I=1 TO 2\n30 GETKEY G$,A(I)\n40 NEXT I\n50 END");
+        host.Terminal.Keys.Enqueue("X");
+        host.Terminal.OnReadKey = () => host.Session.Break();
+        host.Execute("RUN");
+        Assert.IsTrue(host.Session.CanContinue);
+        Assert.AreEqual(1d, host.Number("I"));
+        Assert.AreEqual("X", host.Session.GetRuntimeState().Variables["G$"].GetValueAsType<ValueTypes.StringValue>());
+        host.Terminal.OnReadKey = null;
+        
+        foreach (var key in new[] { "4", "Y", "5" })
+            host.Terminal.Keys.Enqueue(key);
+        
+        host.Execute("CONT");
+        Assert.IsFalse(host.Session.CanContinue);
+        Assert.AreEqual(4, host.Session.GetRuntimeState().Arrays["A"].Get(1));
+        Assert.AreEqual(5, host.Session.GetRuntimeState().Arrays["A"].Get(2));
+        Assert.AreEqual("Y", host.Session.GetRuntimeState().Variables["G$"].GetValueAsType<ValueTypes.StringValue>());
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"));
+    }
+
+    [TestMethod]
     public void KeyDownReturnsBasicBooleansWithoutConsumingBufferedInput()
     {
         var host = new Host("10 A=KEYDOWN(65)\n20 B=KEYDOWN(256)\n30 C=KEYDOWN(66)\n40 IF KEYDOWN(65) AND KEYDOWN(256) THEN D=1\n50 K$=INKEY$");
@@ -27,6 +89,7 @@ public class ContinuationTests
         Assert.AreEqual(0d, host.Number("C"));
         Assert.AreEqual(1d, host.Number("D"));
         Assert.AreEqual("X", host.Session.GetRuntimeState().Variables["K$"].GetValueAsType<ValueTypes.StringValue>());
+        
         foreach (var expression in new[] { "KEYDOWN(-1)", "KEYDOWN(263)", "KEYDOWN(1.5)", "KEYDOWN(SQR(-1))", "KEYDOWN(\"A\")", "KEYDOWN()", "KEYDOWN(65,66)" })
         {
             var invalid = new Host("");
@@ -329,7 +392,14 @@ public class ContinuationTests
         public bool IsKeyDown(int code) => HeldKeys.Contains(code);
         public bool KeyboardPolling;
         public void SetKeyboardPolling(bool enabled) => KeyboardPolling = enabled;
-        public string ReadKey() => Keys.Count > 0 ? Keys.Dequeue() : "";
+        public Action? OnReadKey;
+        public string ReadKey()
+        {
+            if (Keys.Count > 0)
+                return Keys.Dequeue();
+            OnReadKey?.Invoke();
+            return "";
+        }
         public Action? OnPump;
         public Action? OnInput;
         public int SkipPumps;

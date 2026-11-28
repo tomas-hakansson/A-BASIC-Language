@@ -857,6 +857,15 @@ public class Interpreter
                                 }
                             }
                             break;
+                        case "#GETKEY-DISCARD":
+                        case "#GETKEY-STRING":
+                        case "#GETKEY-NUMBER":
+                            {
+                                var key = WaitForKey(p.Name == "#GETKEY-NUMBER");
+                                if (key != null && p.Name != "#GETKEY-DISCARD")
+                                    _data.Push(p.Name == "#GETKEY-STRING" ? new StringValue(key) : new IntValue(key[0] - '0'));
+                            }
+                            break;
                         case "#INPUT-START":
                             _inputStart = i;
                             _inputStack = _data.ToArray();
@@ -1422,6 +1431,28 @@ public class Interpreter
             throw new InvalidOperationException($"{command} requires {argument} to be a whole number from {min} to {max}.");
 
         return (int)number;
+    }
+
+    private string? WaitForKey(bool numeric)
+    {
+        while (!UserBreak && !_terminal!.QuitFlag)
+        {
+            _terminal.PumpEvents();
+            if (UserBreak || _terminal.QuitFlag)
+                return null;
+            var key = _terminal.ReadKey();
+            if (UserBreak || _terminal.QuitFlag)
+                return null;
+            if (key.Length == 0)
+            {
+                Thread.Sleep(2);
+                continue;
+            }
+            if (!numeric || (key.Length == 1 && key[0] >= '0' && key[0] <= '9'))
+                return key;
+            _terminal.WriteLine("?Redo from start");
+        }
+        return null;
     }
 
     private static int IntegerDivisionOperand(ValueBase value)
