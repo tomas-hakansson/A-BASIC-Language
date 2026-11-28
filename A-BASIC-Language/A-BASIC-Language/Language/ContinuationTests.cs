@@ -15,6 +15,46 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void ContinueRestoresCursorModeAfterBreakDuringGetKey()
+    {
+        foreach (var visible in new[] { false, true })
+        {
+            var host = new Host("10 CURSOR " + (visible ? "ON" : "OFF") + "\n20 GETKEY A$\n30 END");
+            host.Terminal.OnReadKey = () =>
+            {
+                Assert.AreEqual(visible, host.Terminal.CursorVisible);
+                host.Session.Break();
+            };
+            host.Execute("RUN");
+            Assert.IsTrue(host.Session.CanContinue);
+            Assert.IsTrue(host.Terminal.CursorVisible);
+            host.Execute("CURSOR ON:PRINT 123");
+            host.Terminal.OnReadKey = null;
+            host.Terminal.Keys.Enqueue("A");
+            host.Terminal.OnPump = () => Assert.AreEqual(visible, host.Terminal.CursorVisible);
+            host.Execute("CONT");
+            Assert.IsFalse(host.Session.CanContinue);
+            Assert.IsTrue(host.Terminal.CursorVisible);
+        }
+    }
+
+    [TestMethod]
+    public void ContinueRemembersCursorChangesBetweenStops()
+    {
+        var host = new Host("10 CURSOR OFF:STOP:CURSOR ON:STOP:END");
+        host.Execute("RUN");
+        Assert.IsTrue(host.Terminal.CursorVisible);
+        host.Terminal.OnPump = () => Assert.IsFalse(host.Terminal.CursorVisible);
+        host.Execute("CONT");
+        Assert.IsTrue(host.Session.CanContinue);
+        Assert.IsTrue(host.Terminal.CursorVisible);
+        host.Terminal.OnPump = () => Assert.IsTrue(host.Terminal.CursorVisible);
+        host.Execute("CONT");
+        Assert.IsFalse(host.Session.CanContinue);
+        Assert.IsTrue(host.Terminal.CursorVisible);
+    }
+
+    [TestMethod]
     public void GetKeyReadsMixedTargetsAndRetriesOnlyInvalidNumericKeys()
     {
         var host = new Host("10 DIM A$(1)\n20 GETKEY G$,F,I%,A$(1)\n30 K$=INKEY$\n40 END");
@@ -429,7 +469,8 @@ public class ContinuationTests
         
         public void ClearScreen() { }
         public void SetTextRenderLimit(int limit) { }
-        public void SetCursorVisible(bool visible) { }
+        public bool CursorVisible = true;
+        public void SetCursorVisible(bool visible) => CursorVisible = visible;
         public void ResetAppearance() { }
         public void SetTextColor(int color) { }
         public void SetBackgroundColor(int color) { }

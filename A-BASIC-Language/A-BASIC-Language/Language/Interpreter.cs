@@ -37,6 +37,7 @@ public class Interpreter
     public bool? ResetHardRequested { get; private set; }
     public bool CanContinue { get; private set; }
     private bool _resuming;
+    private bool _programCursorVisible = true;
     private InstructionList? _instructions;
     private readonly Stack<LoopFrame> _loops = new();
     private readonly CallStack _calls = new();
@@ -111,6 +112,12 @@ public class Interpreter
 
         try
         {
+            if (_runtime)
+            {
+                if (!_resuming)
+                    _programCursorVisible = true;
+                terminal.SetCursorVisible(_programCursorVisible);
+            }
             Eval();
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or ArithmeticException or NotImplementedException)
@@ -1051,7 +1058,10 @@ public class Interpreter
                             {
                                 var visible = Number(_data.Pop()) != 0;
                                 if (_runtime)
+                                {
+                                    _programCursorVisible = visible;
                                     _terminal.SetCursorVisible(visible);
+                                }
                             }
                             break;
                         case "SCROLL":

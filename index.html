@@ -658,7 +658,7 @@ SCNCLR [columns]</code></pre>
                 <pre><code>CURSOR ON
 CURSOR OFF</code></pre>
                 <p>The blinking text cursor is visible by default. In a running numbered program, CURSOR OFF hides it and CURSOR ON shows it again. Both forms are accepted in direct mode and have no effect there.</p>
-                <p>ABL automatically restores the cursor when the program finishes, reaches END or STOP, encounters an error, or is interrupted by the user. Each new run therefore starts with the cursor visible. The command preserves the cursor position and screen contents.</p>
+                <p>ABL automatically shows the cursor when the program finishes, reaches END or STOP, encounters an error, or is interrupted by the user. When a numbered program is paused, its last CURSOR ON/OFF setting is retained separately: CONT restores that setting before resuming execution. Each new RUN starts with the cursor visible. The command preserves the cursor position and screen contents.</p>
                 <pre><code>10 CURSOR OFF
 20 PRINTAT 5,3,ASC("A")
 30 SLEEP 2000
