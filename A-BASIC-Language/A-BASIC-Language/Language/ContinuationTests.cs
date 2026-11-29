@@ -15,6 +15,45 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void IntReturnsTheLargestIntegerNotGreaterThanItsArgument()
+    {
+        var host = new Host("");
+        foreach (var (expression, expected) in new (string, double)[]
+        {
+            ("INT(3.9)", 3), ("INT(-3.9)", -4), ("INT(-0.1)", -1),
+            ("INT(0.1)", 0), ("INT(0)", 0), ("INT(-3)", -3),
+            ("INT(-1E-20)", -1), ("INT(2147483648.9)", 2147483648d),
+            ("INT(-2147483648.1)", -2147483649d), ("INT(1E20)", 1e20)
+        })
+        {
+            host.Execute("RESULT=" + expression);
+            Assert.AreEqual(expected, host.Number("RESULT"), expression);
+        }
+        // Changing INT must not change truncation in other language operations.
+        host.Execute("I%=-3.9:Q=-7.9\\2.9:N=NOT -1.9");
+        Assert.AreEqual(-3d, host.Number("I%"));
+        Assert.AreEqual(-3d, host.Number("Q"));
+        Assert.AreEqual(0d, host.Number("N"));
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"));
+    }
+
+    [TestMethod]
+    public void IntWorksInProgramsAndRejectsStringsAndNonFiniteValues()
+    {
+        var host = new Host("10 DEF FNF(X)=INT(X)\n20 DIM A(3)\n30 A(INT(2.9))=FNF(-3.9)\n40 IF A(2)=-4 THEN B=1");
+        host.Execute("RUN");
+        Assert.AreEqual(-4, host.Session.GetRuntimeState().Arrays["A"].Get(2));
+        Assert.AreEqual(1d, host.Number("B"));
+        foreach (var expression in new[] { "INT(\"3\")", "INT(SQR(-1))", "INT(EXP(1000))" })
+        {
+            var invalid = new Host("");
+            invalid.Execute("RESULT=" + expression);
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "?Error", expression);
+            Assert.IsFalse(invalid.Session.GetRuntimeState().Variables.ContainsKey("RESULT"), expression);
+        }
+    }
+
+    [TestMethod]
     public void ContinueRestoresCursorModeAfterBreakDuringGetKey()
     {
         foreach (var visible in new[] { false, true })

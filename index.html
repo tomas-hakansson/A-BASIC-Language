@@ -104,7 +104,7 @@
                     <tr><td><a href="#abs">ABS(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Absolute value.</td></tr>
                     <tr><td><a href="#log">LOG(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Natural logarithm, x &gt; 0.</td></tr>
                     <tr><td><a href="#exp">EXP(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>e raised to the power x.</td></tr>
-                    <tr><td><a href="#int">INT(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Truncate toward zero to a 32-bit integer.</td></tr>
+                    <tr><td><a href="#int">INT(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Return the largest integer less than or equal to x.</td></tr>
                     <tr><td><a href="#rnd">RND / RND(x) / SRND(Min, Max)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Random number from 0 inclusive to 1 exclusive, or a pseudorandom integer from Min inclusive to Max exclusive.</td></tr>
                     <tr><td><a href="#sqr">SQR(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Square root.</td></tr>
                     <tr><td><a href="#tab">TAB(n)</a></td><td>Yes, intended for PRINT</td><td>Yes, intended for PRINT</td><td>Position output at an absolute column.</td></tr>
@@ -830,7 +830,7 @@ PRINT DATAPOINTER()</code></pre>
             </article>
             <article id="int">
                 <h3>INT(x)</h3>
-                <p>32-bit integer conversion that truncates the fractional part <strong>toward zero</strong>. INT(3.9) returns 3 and INT(-3.9) returns −3. Differs from BASIC dialects where INT rounds down. Keep the argument within the integer range; outside it, ABL has no defined numeric behavior.</p><pre><code>PRINT INT(3.9);INT(-3.9)</code></pre>
+                <p>Returns the largest integer less than or equal to the argument, rounding <strong>down toward negative infinity</strong>. INT(3.9) returns 3, INT(-3.9) returns −4, and INT(-0.1) returns −1. Whole numbers are unchanged. Results are not restricted to the 32-bit integer range, but retain ABL's floating-point precision limits. Strings and non-finite arguments produce an error. Integer-variable assignment, array subscript conversion, NOT and integer division retain their separate truncation rules.</p><pre><code>PRINT INT(3.9);INT(-3.9);INT(-0.1)</code></pre>
             </article>
             <article id="log">
                 <h3>LOG(x)</h3>
@@ -958,7 +958,7 @@ PRINT LOG(100)/LOG(10)</code></pre>
             <h2>12. Scope and compatibility</h2>
             <p>This reference follows the active parser and interpreter. Older parser files and historical ambitions in the README do not define current support. Bundled game sources are sample material: a bundled file does not guarantee that all its language features are supported.</p>
             <ul>
-                <li>No full Altair BASIC compatibility. INT, RND, string addition and automatic array creation have the deviations described above.</li>
+                <li>No full Altair BASIC compatibility. RND, string addition and automatic array creation have the deviations described above.</li>
                 <li>DATA and READ require numbered program lines. DATA supports numeric and quoted string literals; RESTORE resets to the beginning and does not accept a line number.</li>
                 <li>WHILE/WEND, DO/LOOP, multiline IF blocks, ELSEIF and SELECT CASE are not supported.</li>
                 <li>MERGE, DELETE, EDIT and CLEAR are not implemented terminal commands. Delete a line with a number on its own, clear the entire program with NEW, or renumber it with <a href="#renumber">RENUMBER</a>. Use <a href="#cont">CONT</a> to resume a program paused by STOP or Ctrl+C.</li>

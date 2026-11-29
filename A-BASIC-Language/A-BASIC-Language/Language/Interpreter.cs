@@ -892,9 +892,10 @@ public class Interpreter
                             break;
                         case "INT":
                             {
-                                var value = _data.Pop();
-                                var result = (int)value.GetValueAsType<IntValue>();
-                                _data.Push(new IntValue(result));
+                                var number = Number(_data.Pop());
+                                if (double.IsNaN(number) || double.IsInfinity(number))
+                                    throw new ArithmeticException("Illegal function call: INT requires a finite number.");
+                                _data.Push(ValueBase.GetValueType(Math.Floor(number)));
                             }
                             break;
                         case "#NEXT-LINE":
