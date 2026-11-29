@@ -1486,6 +1486,15 @@ public partial class TerminalMatrixControl : UserControl
     public void New() =>
         ProgramLines.Clear();
 
+    internal void CancelInput()
+    {
+        if (!TerminalState.InputMode)
+            return;
+        _inputBreakVersion++;
+        TerminalState.InputMode = false;
+        _lastInput = "";
+    }
+
     public void Quit() =>
         QuitFlag = true;
 }

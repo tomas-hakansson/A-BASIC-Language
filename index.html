@@ -249,8 +249,8 @@ RESET SOFT
 RESET HARD</code></pre>
                 <p>RESET and RESET SOFT perform the same operation. They reload the font selected in Tools → Options, restore the selected color scheme's text, background and border colors, and delete all block sprites. Reloading the font removes custom symbols and changes made with POKE.</p>
                 <p>Both forms also perform NEW's runtime cleanup, clearing variables, arrays, user-defined functions, the DATA pointer and the current program file and data-directory associations. SOFT keeps the loaded BASIC source. HARD also deletes the entire loaded source, just like NEW. Source deleted by HARD cannot be undone.</p>
-                <p>The command works in direct mode and in numbered programs, including IF branches and statements separated by colons. During program execution, RESET ends the run immediately. Statements after RESET are skipped, and ABL displays Ready. The blinking cursor is restored.</p>
-                <p>All forms of RESET restore automatic scrolling to its default setting, SCROLL 1. RESET preserves the current screen text, graphics and text window as NEW does. Session memory outside the font area is retained. Existing text cells receive the configured text color.</p>
+                <p>The command works in direct mode and in numbered programs, including IF branches and statements separated by colons. During program execution, RESET ends the run immediately. Statements after RESET are skipped. The reset dialog also stops an active run before applying the reset, including a pending INPUT or GETKEY wait. The blinking cursor is restored.</p>
+                <p>All forms of RESET restore automatic scrolling to SCROLL 1, restore the full text window and clear the screen. The cursor returns to the top-left cell. ABL displays only <code>Soft reset.</code> or <code>Hard reset.</code>, followed by a blank line and a single <code>Ready.</code> prompt. A reset requested during execution does not display a User break message. Session memory outside the font area is retained.</p>
                 <pre><code>RESET SOFT
 LIST
 RESET HARD

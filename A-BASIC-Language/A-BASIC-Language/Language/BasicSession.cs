@@ -12,6 +12,7 @@ public sealed class BasicSession
 {
     private readonly RuntimeState _state = new();
     private Interpreter? _interpreter;
+    private bool? _pendingReset;
     private Interpreter? _pausedInterpreter;
     private string? _pausedSource;
     private int _continuationVersion;
@@ -94,6 +95,34 @@ public sealed class BasicSession
     public void Break() =>
         _interpreter?.UserBreak = true;
 
+    public void Reset(bool hard, IBasicTerminal terminal, Action clearProgram)
+    {
+        if (IsRunning)
+        {
+            _pendingReset = (_pendingReset ?? false) || hard;
+            _interpreter?.RequestReset(_pendingReset.Value);
+            return;
+        }
+        ApplyReset(hard, terminal, clearProgram);
+    }
+
+    private void ApplyReset(bool hard, IBasicTerminal terminal, Action clearProgram)
+    {
+        InvalidateContinuation();
+        terminal.ResetAppearance();
+        if (hard)
+            clearProgram();
+        _state.Clear();
+        DataDirectory = null;
+        ProgramFile = null;
+        terminal.SetTextRenderLimit(0);
+        terminal.ClearScreen();
+        if (terminal is TerminalAdapter adapter)
+            adapter.HomeCursor();
+        terminal.WriteLine(hard ? "Hard reset." : "Soft reset.");
+        terminal.WriteLine(true, "Ready.");
+    }
+
     public void Execute(string command, Log log, IBasicTerminal terminal, Func<string> getProgram, Action<int?, int?> listProgram, Action clearProgram, Action<string> replaceProgram)
     {
         // WinForms message pumping can deliver another Enter while a program is running.
@@ -170,9 +199,12 @@ public sealed class BasicSession
             var runningSource = resume ? _pausedSource : source;
             _interpreter = resume ? _pausedInterpreter! : new Interpreter(source, runtime, log, _state);
             _interpreter.GetProgramFile = () => ProgramFile;
+
             if (resume)
                 InvalidateContinuation();
+            
             var continuationVersion = _continuationVersion;
+            
             if (resume)
             {
                 _interpreter.Continue(terminal);
@@ -182,29 +214,21 @@ public sealed class BasicSession
                 _interpreter.Run(terminal);
             }
 
-            if (_interpreter.CanContinue && continuationVersion == _continuationVersion &&
-                string.Equals(runningSource, getProgram(), StringComparison.Ordinal))
+            if (_interpreter.CanContinue && continuationVersion == _continuationVersion && string.Equals(runningSource, getProgram(), StringComparison.Ordinal))
             {
                 _pausedInterpreter = _interpreter;
                 _pausedSource = runningSource;
             }
 
-            if (_interpreter.ResetHardRequested is { } hard)
+            if ((_pendingReset ?? _interpreter.ResetHardRequested) is { } hard)
             {
-                InvalidateContinuation();
-                terminal.ResetAppearance();
-                
-                if (hard)
-                    clearProgram();
-                
-                _state.Clear();
-                DataDirectory = null;
-                ProgramFile = null;
-                terminal.WriteLine(true, "Ready.");
+                _pendingReset = null;
+                ApplyReset(hard, terminal, clearProgram);
             }
         }
         finally
         {
+            _pendingReset = null;
             terminal.SetKeyboardPolling(false);
             _interpreter = null;
             IsRunning = false;

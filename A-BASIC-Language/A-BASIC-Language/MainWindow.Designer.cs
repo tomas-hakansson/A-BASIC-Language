@@ -83,6 +83,7 @@ namespace A_BASIC_Language
             this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblUserAction = new System.Windows.Forms.ToolStripStatusLabel();
             this.terminalMatrixControl1 = new A_BASIC_Language.TerminalMatrix.TerminalMatrixControl();
+            this.resetToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
@@ -110,6 +111,7 @@ namespace A_BASIC_Language
             this.openToolStripMenuItem,
             this.saveToolStripMenuItem,
             this.toolStripMenuItem1,
+            this.resetToolStripMenuItem,
             this.openFrom101BASICComputerGamesToolStripMenuItem,
             this.sampleProgramsToolStripMenuItem,
             this.toolStripMenuItem3,
@@ -167,7 +169,7 @@ namespace A_BASIC_Language
             // spaceFlightToolStripMenuItem
             // 
             this.spaceFlightToolStripMenuItem.Name = "spaceFlightToolStripMenuItem";
-            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(136, 22);
+            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.spaceFlightToolStripMenuItem.Text = "Space flight";
             this.spaceFlightToolStripMenuItem.Click += new System.EventHandler(this.spaceFlightToolStripMenuItem_Click);
             // 
@@ -525,6 +527,13 @@ namespace A_BASIC_Language
             this.terminalMatrixControl1.Paint += new System.Windows.Forms.PaintEventHandler(this.terminalMatrixControl1_Paint);
             this.terminalMatrixControl1.Leave += new System.EventHandler(this.terminalMatrixControl1_Leave);
             // 
+            // resetToolStripMenuItem
+            // 
+            this.resetToolStripMenuItem.Name = "resetToolStripMenuItem";
+            this.resetToolStripMenuItem.Size = new System.Drawing.Size(293, 22);
+            this.resetToolStripMenuItem.Text = "Reset...";
+            this.resetToolStripMenuItem.Click += new System.EventHandler(this.resetToolStripMenuItem_Click);
+            // 
             // MainWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -606,5 +615,6 @@ namespace A_BASIC_Language
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripMenuItem sampleProgramsToolStripMenuItem;
         private ToolStripMenuItem spaceFlightToolStripMenuItem;
+        private ToolStripMenuItem resetToolStripMenuItem;
     }
 }

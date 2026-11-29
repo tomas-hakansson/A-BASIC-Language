@@ -73,7 +73,7 @@ public partial class MainWindow : Form
     private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
     {
 #if !DEBUG
-        if (e.CloseReason == CloseReason.UserClosing && !_msgBox.Ask("Are you sure you want to close this application?"))
+        if (e.CloseReason == CloseReason.UserClosing && !_msgBox.Ask("Are you sure you want to quit? Any unsaved changes will be lost."))
             e.Cancel = true;
 #endif
     }
@@ -251,7 +251,7 @@ public partial class MainWindow : Form
         x.Resolution = terminalMatrixControl1.Resolution;
         x.HighQualityRendering = highQualityRenderingToolStripMenuItem.Checked;
         x.ColorScheme = (ColorScheme)Settings.Default.ColorScheme;
-        x.TerminalFont = (CurrentFont)Settings.Default.Font;
+        x.TerminalFont = Settings.Default.Font;
         
         if (x.ShowDialog(this) != DialogResult.OK)
             return;
@@ -297,7 +297,7 @@ public partial class MainWindow : Form
     internal void ResetTerminalAppearance()
     {
         terminalMatrixControl1.ScrollText(1);
-        ApplyTerminalFont((CurrentFont)Settings.Default.Font);
+        ApplyTerminalFont(Settings.Default.Font);
         ApplyColorScheme((ColorScheme)Settings.Default.ColorScheme);
         terminalMatrixControl1.DeleteBlockSprite(null);
         terminalMatrixControl1.SetCursorVisible(true);
@@ -315,6 +315,8 @@ public partial class MainWindow : Form
 
     public bool LoadProgram(string source, bool list = true, bool showReady = true)
     {
+        _session.Break();
+
         try
         {
             terminalMatrixControl1.ProgramLines.Clear();
@@ -420,9 +422,15 @@ public partial class MainWindow : Form
     {
         using var x = new SourceCodeDialog();
         x.SourceCode = terminalMatrixControl1.GetProgramAsString();
-        
-        if (x.ShowDialog(this) == DialogResult.OK)
-            terminalMatrixControl1.SetProgramLines(x.SourceCode);
+
+        if (x.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        _session.Break();
+        terminalMatrixControl1.SetProgramLines(x.SourceCode);
+
+        if (SourceCodeDialog.Run)
+            RunProgram();
     }
 
     private void toolStripButton1_Click(object sender, EventArgs e) =>
@@ -478,6 +486,7 @@ public partial class MainWindow : Form
         if (!_msgBox.Ask("Are you sure you want to clear the current program from memory?"))
             return;
 
+        _session.Break();
         terminalMatrixControl1.New();
     }
 
@@ -542,7 +551,24 @@ public partial class MainWindow : Form
         using var x = new SourceCodeDialog();
         x.SourceCode = SampleProgramConstants.SpaceFlight;
 
-        if (x.ShowDialog(this) == DialogResult.OK)
-            terminalMatrixControl1.SetProgramLines(x.SourceCode);
+        if (x.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        _session.Break();
+        terminalMatrixControl1.SetProgramLines(x.SourceCode);
+
+        if (SourceCodeDialog.Run)
+            RunProgram();
+    }
+
+    private void resetToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        using var x = new ResetDialog();
+        
+        if (x.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        terminalMatrixControl1.CancelInput();
+        _session.Reset(x.Hard, new TerminalAdapter(this, terminalMatrixControl1), terminalMatrixControl1.New);
     }
 }

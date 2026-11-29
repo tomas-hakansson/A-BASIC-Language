@@ -133,6 +133,12 @@
     <Compile Include="Gui\Dialogs\ProgramPropertiesDialog.Designer.cs">
       <DependentUpon>ProgramPropertiesDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="Gui\Dialogs\ResetDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Gui\Dialogs\ResetDialog.Designer.cs">
+      <DependentUpon>ResetDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Gui\MsgBox.cs" />
     <Compile Include="Gui\Multimedia\ColorScheme.cs" />
     <Compile Include="Gui\PreProcessor\PreProcessorParser.cs" />
@@ -252,6 +258,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\Dialogs\ProgramPropertiesDialog.resx">
       <DependentUpon>ProgramPropertiesDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gui\Dialogs\ResetDialog.resx">
+      <DependentUpon>ResetDialog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\SourceCodeDialog.resx">
       <DependentUpon>SourceCodeDialog.cs</DependentUpon>

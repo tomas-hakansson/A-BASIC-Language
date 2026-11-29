@@ -38,6 +38,12 @@ public class Interpreter
     public bool CanContinue { get; private set; }
     private bool _resuming;
     private bool _programCursorVisible = true;
+
+    internal void RequestReset(bool hard)
+    {
+        ResetHardRequested = hard;
+        UserBreak = true;
+    }
     private InstructionList? _instructions;
     private readonly Stack<LoopFrame> _loops = new();
     private readonly CallStack _calls = new();
@@ -1255,6 +1261,9 @@ public class Interpreter
                     throw new NotImplementedException("The operation has either not been implemented or there's another bug");
             }
         }
+
+        if (ResetHardRequested.HasValue)
+            return;
 
         // A break inside the final blocking instruction must also leave a continuation.
         if (UserBreak && !CanContinue && !_terminal.QuitFlag)

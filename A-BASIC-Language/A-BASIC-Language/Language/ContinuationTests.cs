@@ -15,6 +15,33 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void DialogResetClearsRuntimeStateAndOptionallySourceWhileIdleOrRunning()
+    {
+        foreach (var hard in new[] { false, true })
+        {
+            var idle = new Host("10 STOP");
+            idle.Execute("RUN");
+            idle.Execute("A=7");
+            idle.Session.Reset(hard, idle.Terminal, () => idle.Source = "");
+            Assert.AreEqual(hard ? "" : "10 STOP", idle.Source);
+            Assert.AreEqual(0, idle.Session.GetRuntimeState().Variables.Count);
+            Assert.IsFalse(idle.Session.CanContinue);
+            Assert.AreEqual((hard ? "Hard reset." : "Soft reset.") + Environment.NewLine + Environment.NewLine + "Ready." + Environment.NewLine,
+                idle.Terminal.Output.ToString());
+
+            var running = new Host("10 A=7:GETKEY:B=99");
+            running.Terminal.OnReadKey = () => running.Session.Reset(hard, running.Terminal, () => running.Source = "");
+            running.Execute("RUN");
+            Assert.AreEqual(hard ? "" : "10 A=7:GETKEY:B=99", running.Source);
+            Assert.AreEqual(0, running.Session.GetRuntimeState().Variables.Count);
+            Assert.IsFalse(running.Session.CanContinue);
+            Assert.IsFalse(running.Session.IsRunning);
+            Assert.AreEqual((hard ? "Hard reset." : "Soft reset.") + Environment.NewLine + Environment.NewLine + "Ready." + Environment.NewLine,
+                running.Terminal.Output.ToString());
+        }
+    }
+
+    [TestMethod]
     public void CharAtDefaultsToSpritesAndValidatesTheOptionalLayer()
     {
         var host = new Host("");
@@ -536,7 +563,12 @@ public class ContinuationTests
         public void SetScreenResolution(Resolution resolution, bool preserveContents = false) { }
         public void Write(string text) => Output.Append(text);
         public void WriteLine(string text) => Output.AppendLine(text);
-        public void WriteLine(bool blankLineFirst, string text) => WriteLine(text);
+        public void WriteLine(bool blankLineFirst, string text)
+        {
+            if (blankLineFirst)
+                WriteLine("");
+            WriteLine(text);
+        }
 
         public string InputString(string prompt)
         {
@@ -554,7 +586,11 @@ public class ContinuationTests
             else OnPump?.Invoke();
         }
         
-        public void ClearScreen() { }
+        public void ClearScreen()
+        {
+            Output.Clear();
+            Screen.Clear();
+        }
         public void SetTextRenderLimit(int limit) { }
         public bool CursorVisible = true;
         public void SetCursorVisible(bool visible) => CursorVisible = visible;
