@@ -15,6 +15,54 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void CharAtDefaultsToSpritesAndValidatesTheOptionalLayer()
+    {
+        var host = new Host("");
+        host.Execute("A=CHARAT(0,0)");
+        Assert.IsTrue(host.Terminal.LastIncludeSprites);
+        host.Execute("A=CHARAT(0,0,0)");
+        Assert.IsFalse(host.Terminal.LastIncludeSprites);
+        host.Execute("A=CHARAT(0,0,1)");
+        Assert.IsTrue(host.Terminal.LastIncludeSprites);
+        foreach (var layer in new[] { "-1", "2", "0.5", "SQR(-1)", "EXP(1000)", "\"1\"" })
+        {
+            var invalid = new Host("10 A=CHARAT(-1,0," + layer + "):B=99");
+            invalid.Execute("RUN");
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "?Argument out of range");
+            Assert.IsFalse(invalid.Session.GetRuntimeState().Variables.ContainsKey("A"));
+            Assert.IsFalse(invalid.Session.GetRuntimeState().Variables.ContainsKey("B"));
+            Assert.IsFalse(invalid.Session.CanContinue);
+        }
+        foreach (var layer in new[] { 0, 1 })
+        {
+            host.Execute("A=CHARAT(-1,0," + layer + ")");
+            Assert.AreEqual(-1d, host.Number("A"));
+        }
+    }
+
+    [TestMethod]
+    public void CharAtReadsScreenCodesAndReturnsMinusOneOutsideTheScreen()
+    {
+        var host = new Host("10 PRINTAT 3,4,ASC(\"Å\")\n20 A=CHARAT(3,4)\n30 B=CHARAT(0,0)\n40 IF CHARAT(3,4)=128 THEN C=1");
+        host.Execute("RUN");
+        Assert.AreEqual(128d, host.Number("A"));
+        Assert.AreEqual(32d, host.Number("B"));
+        Assert.AreEqual(1d, host.Number("C"));
+        foreach (var arguments in new[] { "-1,0", "0,-1", "80,0", "0,25", "2147483648,0", "0.5,0", "SQR(-1),0", "EXP(1000),0" })
+        {
+            host.Execute("RESULT=CHARAT(" + arguments + ")");
+            Assert.AreEqual(-1d, host.Number("RESULT"), arguments);
+        }
+        foreach (var expression in new[] { "CHARAT()", "CHARAT(1)", "CHARAT(1,2,3)", "CHARAT(\"X\",0)" })
+        {
+            var invalid = new Host("");
+            invalid.Execute("RESULT=" + expression);
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "?", expression);
+            Assert.IsFalse(invalid.Session.GetRuntimeState().Variables.ContainsKey("RESULT"));
+        }
+    }
+
+    [TestMethod]
     public void IntReturnsTheLargestIntegerNotGreaterThanItsArgument()
     {
         var host = new Host("");
@@ -517,7 +565,14 @@ public class ContinuationTests
         public void MainWindowLoadProgram(string source) { }
         public bool MainWindowSaveProgram(string source) => false;
         public void MainWindowSessionSetFolders(FileInfo basicFileInfo) { }
-        public void WriteCharacterAt(int x, int y, char character, int? color = null) { }
+        public readonly Dictionary<Point, char> Screen = new();
+        public void WriteCharacterAt(int x, int y, char character, int? color = null) => Screen[new Point(x, y)] = character;
+        public bool LastIncludeSprites;
+        public int CharacterAt(int x, int y, bool includeSprites = true)
+        {
+            LastIncludeSprites = includeSprites;
+            return Screen.TryGetValue(new Point(x, y), out var character) ? Petscii.Encode(character) : 32;
+        }
         public void CreateBlockSprite(int number, int x, int y, char character, int color) { }
         public void MoveBlockSprite(int number, int x, int y, char? character) { }
         public void MoveBlockSpriteRelative(int number, int relativeX, int relativeY) { }

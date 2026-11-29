@@ -599,6 +599,23 @@ public partial class TerminalMatrixControl : UserControl
         Invalidate();
     }
 
+    internal int CharacterAt(int x, int y, bool includeSprites = true)
+    {
+        if (x < 0 || x >= CharacterWidth || y < 0 || y >= CharacterHeight)
+            return -1;
+
+        var character = _characterMap[x, y];
+        // Sprites are painted in ascending ID order; the last matching one is visible.
+        if (includeSprites)
+            foreach (var sprite in _blockSprites.Values)
+                if (sprite.X == x && sprite.Y == y)
+                    character = sprite.Character;
+
+        if (character < 128)
+            return character >= 'a' && character <= 'z' ? character - 'a' + 'A' : character;
+        return Language.Petscii.Encode(character);
+    }
+
     internal void MoveBlockSprite(int number, int x, int y, char? character, bool relative = false)
     {
         if (!_blockSprites.TryGetValue(number, out var sprite))
@@ -1477,6 +1494,43 @@ public partial class TerminalMatrixControl : UserControl
 [Microsoft.VisualStudio.TestTools.UnitTesting.TestClass]
 public class KeyboardPollingTests
 {
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void CharAtUsesCurrentResolutionAndVisibleSpriteOrderWithoutMovingCursor()
+    {
+        using var terminal = new KeyboardTerminal();
+        foreach (var resolution in new[] { Resolution.Pixels160X200Characters20X25,
+            Resolution.Pixels320X200Characters40X25, Resolution.Pixels480X200Characters60X25,
+            Resolution.Pixels640X200Characters80X25 })
+        {
+            terminal.SetResolution(resolution);
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(32, terminal.CharacterAt(0, 0));
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(-1, terminal.CharacterAt(-1, 0));
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(-1, terminal.CharacterAt(0, -1));
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(-1, terminal.CharacterAt(terminal.CharacterWidth, 0));
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(-1, terminal.CharacterAt(0, 25));
+            terminal.WriteCharacterAt(terminal.CharacterWidth - 1, 24, 'ö');
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(133, terminal.CharacterAt(terminal.CharacterWidth - 1, 24));
+        }
+        terminal.WriteCharacterAt(2, 3, 'a');
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(65, terminal.CharacterAt(2, 3));
+        terminal.WriteCharacterAt(2, 3, '\\');
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(92, terminal.CharacterAt(2, 3));
+        terminal.WriteCharacterAt(2, 3, Language.Petscii.Decode(250));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(250, terminal.CharacterAt(2, 3));
+        terminal.CreateBlockSprite(2, 2, 3, 'Å', 1);
+        terminal.CreateBlockSprite(1, 2, 3, 'X', 1);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(128, terminal.CharacterAt(2, 3));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(128, terminal.CharacterAt(2, 3, true));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(250, terminal.CharacterAt(2, 3, false));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(-1, terminal.CharacterAt(-1, 0, false));
+        terminal.MoveBlockSprite(2, -1, 3, null);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(88, terminal.CharacterAt(2, 3));
+        terminal.DeleteBlockSprite(1);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(250, terminal.CharacterAt(2, 3));
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(0, terminal.CursorPosition.X);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(0, terminal.CursorPosition.Y);
+    }
+
     private sealed class KeyboardTerminal : TerminalMatrixControl
     {
         public KeyboardTerminal() => SetResolution(Resolution.Pixels320X200Characters40X25);

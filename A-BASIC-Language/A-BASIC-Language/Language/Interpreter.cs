@@ -553,6 +553,24 @@ public class Interpreter
                                 _data.Push(new IntValue(_terminal.IsKeyDown((int)code) ? -1 : 0));
                             }
                             break;
+                        case "CHARAT":
+                            {
+                                var layerValue = _data.Pop();
+                                var layer = layerValue is StringValue ? double.NaN : Number(layerValue);
+                                if (layer != 0 && layer != 1)
+                                {
+                                    End("?Argument out of range");
+                                    return;
+                                }
+                                var y = Number(_data.Pop());
+                                var x = Number(_data.Pop());
+                                var size = ResolutionHelper.GetCharacterMapSize(_terminal.ScreenResolution);
+                                var valid = !double.IsNaN(x) && !double.IsNaN(y) &&
+                                    x >= 0 && x < size.Width && y >= 0 && y < size.Height &&
+                                    x == Math.Truncate(x) && y == Math.Truncate(y);
+                                _data.Push(new IntValue(valid ? _terminal.CharacterAt((int)x, (int)y, layer == 1) : -1));
+                            }
+                            break;
                         case "#NEGATE":
                             _data.Push(new FloatValue(-Number(_data.Pop())));
                             break;

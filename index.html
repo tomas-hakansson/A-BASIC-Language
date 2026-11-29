@@ -72,6 +72,7 @@
                     <tr><td><a href="#let">LET / assignment without LET</a></td><td>Yes</td><td>Yes</td><td>Assign a value to a scalar or array element.</td></tr>
                     <tr><td><a href="#print">PRINT</a></td><td>Yes</td><td>Yes</td><td>Print expressions and control padding/line breaks.</td></tr>
                     <tr><td><a href="#printat">PRINTAT</a></td><td>Yes</td><td>Yes</td><td>Replace a character at a screen position while keeping the cursor in place.</td></tr>
+                    <tr><td><a href="#charat">CHARAT(x, y[, layer])</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read a screen character code, optionally ignoring blocksprites, or −1 outside the screen.</td></tr>
                     <tr><td><a href="#cls">CLS / SCNCLR</a></td><td>Yes, without an argument</td><td>Yes</td><td>Clear the screen. Numbered programs can also select the number of columns.</td></tr>
                     <tr><td><a href="#window">WINDOW</a></td><td>Yes</td><td>Yes</td><td>Clear the screen and select the number of text rows at the bottom. Without an argument, all 25 rows are restored.</td></tr>
                     <tr><td><a href="#scroll">SCROLL</a></td><td>Yes</td><td>Yes</td><td>Set automatic scrolling or shift the text area by one row or column.</td></tr>
@@ -750,6 +751,23 @@ STOP</code></pre>
         </section>
         <section id="functions">
             <h2>9. Working built-in functions</h2>
+            <article id="charat">
+                <h3>CHARAT(x, y[, layer]) – read a screen character</h3>
+                <pre><code>CHARAT(x, y[, layer])</code></pre>
+                <p>Returns the ABL/PETSCII-style code of the visible character at column x and row y. Coordinates start at (0, 0) in the top-left cell and use the current screen width and all 25 rows, independently of the text WINDOW. A blank cell returns 32. Positions outside the screen, fractional coordinates and non-finite numeric coordinates return −1; string arguments produce a type error.</p>
+                <p>The optional LAYER argument defaults to 1. CHARAT(x, y) and CHARAT(x, y, 1) read the visible character, including the highest-ID block sprite if sprites overlap there. CHARAT(x, y, 0) ignores all blocksprites and reads the underlying text cell. Moving or deleting a sprite exposes the character below it. Neither form moves the cursor or changes the screen. A blinking cursor does not change the returned code, and POKE font edits change the glyph's appearance without changing its code.</p>
+                <p>LAYER must be the numeric value 0 or 1. Any other value, including a fraction, string or non-finite number, stops execution with <code>?Argument out of range</code>. LAYER is validated even when the coordinates are outside the screen; with a valid LAYER those positions still return −1.</p>
+                <p>Codes follow ASC/CHR$ conventions, including A/a = 65, the separate Swedish codes 128–133 and codes for custom characters. Backslash returns 92. The function works in direct commands and numbered programs.</p>
+                <pre><code>10 PRINTAT 5,3,ASC("Å")
+20 C=CHARAT(5,3)
+30 PRINT C
+40 PRINT CHARAT(-1,0)</code></pre>
+                <p>This prints 128 for Å and −1 for the position outside the screen.</p>
+                <pre><code>10 PRINTAT 5,3,ASC("A")
+20 CREATEBLOCKSPRITE 1,5,3,ASC("B"),2
+30 PRINT CHARAT(5,3);CHARAT(5,3,1);CHARAT(5,3,0)</code></pre>
+                <p>This prints 66, 66 and 65: both default and explicit LAYER 1 read the sprite's B, while LAYER 0 reads the A underneath.</p>
+            </article>
             <article id="keydown">
                 <h3>KEYDOWN(code) – test a held key</h3>
                 <p>Returns −1 while the specified physical key is held down, or 0 otherwise. Unlike INKEY$ and GET, repeated calls keep returning true until the key is released and do not consume buffered characters. Multiple keys can be tested independently.</p>

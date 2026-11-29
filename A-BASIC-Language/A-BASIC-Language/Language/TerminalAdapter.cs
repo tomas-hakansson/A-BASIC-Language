@@ -111,6 +111,8 @@ public sealed class TerminalAdapter : IBasicTerminal
     internal void UpdateFontMemory(int address, byte value) =>
         _terminal.UpdateFontMemory(address, value);
 
+    public int CharacterAt(int x, int y, bool includeSprites = true) => _terminal.CharacterAt(x, y, includeSprites);
+
     public void WriteCharacterAt(int x, int y, char character, int? color = null) =>
         _terminal.WriteCharacterAt(x, y, character, color.HasValue ? (byte?)(color.Value - 1) : null);
 

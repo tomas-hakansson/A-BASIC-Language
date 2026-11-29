@@ -1575,7 +1575,7 @@ public class BasicParser
         }
 
         //Note: If function
-        Regex regex = new(@"\G(?<fun>KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        Regex regex = new(@"\G(?<fun>CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var isFunction = regex.Match(_source, _index);
 
         if (isFunction.Success) //e.g. sqr(n)
@@ -1614,19 +1614,19 @@ public class BasicParser
             if (functionName != "DATAPOINTER")
                 Expression();
 
-            if (functionName is "LEFT$" or "RIGHT$" or "MID$" or "SRND" or "BLOCKSPRITECOLLIDE")
+            if (functionName is "LEFT$" or "RIGHT$" or "MID$" or "SRND" or "BLOCKSPRITECOLLIDE" or "CHARAT")
             {
                 if (!Maybe(','))
                     throw new InvalidOperationException($"Expected a second argument in {functionName}.");
 
                 Expression();
                 
-                if (functionName == "MID$")
+                if (functionName is "MID$" or "CHARAT")
                 {
                     if (Maybe(','))
                         Expression();
                     else
-                        Generate(new AblNumber(int.MaxValue));
+                        Generate(new AblNumber(functionName == "CHARAT" ? 1 : int.MaxValue));
                 }
             }
 
