@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using A_BASIC_Language.Language.InterpreterImplementations;
 
 namespace A_BASIC_Language.Language;
 
@@ -537,6 +538,9 @@ public class Interpreter
                         case "RESTORE":
                             _state.DataPointer = 0;
                             break;
+                        case "DIRECTORY":
+                            Directory();
+                            break;
                         case "DATAPOINTER":
                             _data.Push(new IntValue(_state.DataPointer));
                             break;
@@ -616,10 +620,12 @@ public class Interpreter
                                 {
                                     var x = _data.Pop();
                                     var y = _data.Pop();
-
                                     //TODO: Type checking
                                     var divisor = Number(x);
-                                    if (divisor == 0) throw new DivideByZeroException("Division by zero.");
+                                    
+                                    if (divisor == 0)
+                                        throw new DivideByZeroException("Division by zero.");
+                                    
                                     var result = Number(y) / divisor;
                                     _data.Push(new FloatValue(result));
                                 }
@@ -633,11 +639,15 @@ public class Interpreter
                             {
                                 var right = IntegerDivisionOperand(_data.Pop());
                                 var left = IntegerDivisionOperand(_data.Pop());
+
                                 if (right == 0)
                                     throw new DivideByZeroException("Division by zero.");
+                                
                                 // The one overflowing signed division must report a BASIC error.
+                                
                                 if (left == int.MinValue && right == -1)
                                     throw new OverflowException("Integer division overflow.");
+                                
                                 _data.Push(new IntValue(left / right));
                             }
                             break;
@@ -669,9 +679,10 @@ public class Interpreter
                         case "NOT":
                             {
                                 var operand = Math.Truncate(Number(_data.Pop()));
-                                if (double.IsNaN(operand) || double.IsInfinity(operand) ||
-                                    operand < int.MinValue || operand > int.MaxValue)
+                                
+                                if (double.IsNaN(operand) || double.IsInfinity(operand) || operand < int.MinValue || operand > int.MaxValue)
                                     throw new ArithmeticException("NOT requires a number in the 32-bit integer range.");
+                                
                                 _data.Push(new IntValue(~(int)operand));
                             }
                             break;
@@ -1031,7 +1042,7 @@ public class Interpreter
                                     throw new InvalidOperationException("BSAVE requires a whole start address from 0 to 65534.");
                                 if (!end.IsInt((int)start + 1, ushort.MaxValue))
                                     throw new InvalidOperationException("BSAVE requires a whole end address greater than the start address and at most 65535.");
-                                BinarySave(name.Value, (int)start, (int)end);
+                                BinarySave.Do(name.Value, (int)start, (int)end, GetProgramFile, _state);
                             }
                             break;
                         case "POKE":
@@ -1429,28 +1440,6 @@ public class Interpreter
         }
     }
 
-    private void BinarySave(string fileName, int start, int end)
-    {
-        if (string.IsNullOrWhiteSpace(fileName) || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || fileName.EndsWith(".", StringComparison.Ordinal) || fileName.EndsWith(" ", StringComparison.Ordinal))
-            throw new InvalidOperationException("BSAVE requires a valid file name.");
-
-        var programFile = GetProgramFile?.Invoke() ?? throw new InvalidOperationException("Save or load a program before using BSAVE.");
-        
-        try
-        {
-            var directory = Paths.GetProgramDataPath(programFile);
-            var bytes = new byte[end - start + 3];
-            bytes[0] = (byte)start;
-            bytes[1] = (byte)(start >> 8);
-            Array.Copy(_state.Memory, start, bytes, 2, end - start + 1);
-            File.WriteAllBytes(Path.Combine(directory.FullName, fileName + ".bin"), bytes);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            throw new InvalidOperationException("BSAVE failed: " + ex.Message, ex);
-        }
-    }
-
     private static int MemoryAddress(ValueBase value)
     {
         var address = Number(value);
@@ -1563,5 +1552,13 @@ public class Interpreter
 
         if (showReady)
             _terminal.WriteLine(true, "Ready.");
+    }
+
+    private void Directory()
+    {
+        if (_terminal == null)
+            return;
+
+        _terminal.WriteLine("Hello!");
     }
 }
