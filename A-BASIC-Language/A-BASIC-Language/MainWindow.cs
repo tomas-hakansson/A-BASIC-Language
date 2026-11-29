@@ -433,7 +433,7 @@ public partial class MainWindow : Form
             RunProgram();
     }
 
-    private void toolStripButton1_Click(object sender, EventArgs e) =>
+    private void btnTextEditor_Click(object sender, EventArgs e) =>
         textEditorToolStripMenuItem_Click(sender, e);
 
     private void MainWindow_Enter(object sender, EventArgs e) =>
@@ -571,4 +571,7 @@ public partial class MainWindow : Form
         terminalMatrixControl1.CancelInput();
         _session.Reset(x.Hard, new TerminalAdapter(this, terminalMatrixControl1), terminalMatrixControl1.New);
     }
+
+    private void btnFullscreen_Click(object sender, EventArgs e) =>
+        fullscreenToolStripMenuItem_Click(sender, e);
 }

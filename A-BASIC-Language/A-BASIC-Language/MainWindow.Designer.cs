@@ -40,6 +40,7 @@ namespace A_BASIC_Language
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
+            this.resetToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openFrom101BASICComputerGamesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.sampleProgramsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.spaceFlightToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -71,19 +72,19 @@ namespace A_BASIC_Language
             this.btnOpen = new System.Windows.Forms.ToolStripButton();
             this.btnSave = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnFullscreen = new System.Windows.Forms.ToolStripButton();
             this.btnDebug = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.btnPlay = new System.Windows.Forms.ToolStripButton();
             this.btnProgramProperties = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.toolStripButton1 = new System.Windows.Forms.ToolStripButton();
+            this.btnTextEditor = new System.Windows.Forms.ToolStripButton();
             this.btnOptions = new System.Windows.Forms.ToolStripButton();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.lblCursPos = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblUserAction = new System.Windows.Forms.ToolStripStatusLabel();
             this.terminalMatrixControl1 = new A_BASIC_Language.TerminalMatrix.TerminalMatrixControl();
-            this.resetToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
@@ -151,6 +152,13 @@ namespace A_BASIC_Language
             this.toolStripMenuItem1.Name = "toolStripMenuItem1";
             this.toolStripMenuItem1.Size = new System.Drawing.Size(290, 6);
             // 
+            // resetToolStripMenuItem
+            // 
+            this.resetToolStripMenuItem.Name = "resetToolStripMenuItem";
+            this.resetToolStripMenuItem.Size = new System.Drawing.Size(293, 22);
+            this.resetToolStripMenuItem.Text = "Reset...";
+            this.resetToolStripMenuItem.Click += new System.EventHandler(this.resetToolStripMenuItem_Click);
+            // 
             // openFrom101BASICComputerGamesToolStripMenuItem
             // 
             this.openFrom101BASICComputerGamesToolStripMenuItem.Name = "openFrom101BASICComputerGamesToolStripMenuItem";
@@ -169,7 +177,7 @@ namespace A_BASIC_Language
             // spaceFlightToolStripMenuItem
             // 
             this.spaceFlightToolStripMenuItem.Name = "spaceFlightToolStripMenuItem";
-            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(136, 22);
             this.spaceFlightToolStripMenuItem.Text = "Space flight";
             this.spaceFlightToolStripMenuItem.Click += new System.EventHandler(this.spaceFlightToolStripMenuItem_Click);
             // 
@@ -234,6 +242,7 @@ namespace A_BASIC_Language
             // 
             // fullscreenToolStripMenuItem
             // 
+            this.fullscreenToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.monitor_16;
             this.fullscreenToolStripMenuItem.Name = "fullscreenToolStripMenuItem";
             this.fullscreenToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F11;
             this.fullscreenToolStripMenuItem.Size = new System.Drawing.Size(193, 22);
@@ -242,6 +251,7 @@ namespace A_BASIC_Language
             // 
             // debugOutputToolStripMenuItem
             // 
+            this.debugOutputToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.debug;
             this.debugOutputToolStripMenuItem.Name = "debugOutputToolStripMenuItem";
             this.debugOutputToolStripMenuItem.Size = new System.Drawing.Size(193, 22);
             this.debugOutputToolStripMenuItem.Text = "Debug output";
@@ -360,12 +370,13 @@ namespace A_BASIC_Language
             this.btnOpen,
             this.btnSave,
             this.toolStripSeparator3,
+            this.btnFullscreen,
             this.btnDebug,
             this.toolStripSeparator2,
             this.btnPlay,
             this.btnProgramProperties,
             this.toolStripSeparator1,
-            this.toolStripButton1,
+            this.btnTextEditor,
             this.btnOptions});
             this.toolStrip1.Location = new System.Drawing.Point(0, 24);
             this.toolStrip1.Name = "toolStrip1";
@@ -408,6 +419,16 @@ namespace A_BASIC_Language
             this.toolStripSeparator3.Name = "toolStripSeparator3";
             this.toolStripSeparator3.Size = new System.Drawing.Size(6, 25);
             // 
+            // btnFullscreen
+            // 
+            this.btnFullscreen.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnFullscreen.Image = global::A_BASIC_Language.Properties.Resources.monitor_16;
+            this.btnFullscreen.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnFullscreen.Name = "btnFullscreen";
+            this.btnFullscreen.Size = new System.Drawing.Size(23, 22);
+            this.btnFullscreen.Text = "Fullscreen";
+            this.btnFullscreen.Click += new System.EventHandler(this.btnFullscreen_Click);
+            // 
             // btnDebug
             // 
             this.btnDebug.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -448,15 +469,15 @@ namespace A_BASIC_Language
             this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
             // 
-            // toolStripButton1
+            // btnTextEditor
             // 
-            this.toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.toolStripButton1.Image = global::A_BASIC_Language.Properties.Resources.TextboxHS;
-            this.toolStripButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.toolStripButton1.Name = "toolStripButton1";
-            this.toolStripButton1.Size = new System.Drawing.Size(23, 22);
-            this.toolStripButton1.Text = "Text editor...";
-            this.toolStripButton1.Click += new System.EventHandler(this.toolStripButton1_Click);
+            this.btnTextEditor.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnTextEditor.Image = global::A_BASIC_Language.Properties.Resources.TextboxHS;
+            this.btnTextEditor.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnTextEditor.Name = "btnTextEditor";
+            this.btnTextEditor.Size = new System.Drawing.Size(23, 22);
+            this.btnTextEditor.Text = "Text editor...";
+            this.btnTextEditor.Click += new System.EventHandler(this.btnTextEditor_Click);
             // 
             // btnOptions
             // 
@@ -527,13 +548,6 @@ namespace A_BASIC_Language
             this.terminalMatrixControl1.Paint += new System.Windows.Forms.PaintEventHandler(this.terminalMatrixControl1_Paint);
             this.terminalMatrixControl1.Leave += new System.EventHandler(this.terminalMatrixControl1_Leave);
             // 
-            // resetToolStripMenuItem
-            // 
-            this.resetToolStripMenuItem.Name = "resetToolStripMenuItem";
-            this.resetToolStripMenuItem.Size = new System.Drawing.Size(293, 22);
-            this.resetToolStripMenuItem.Text = "Reset...";
-            this.resetToolStripMenuItem.Click += new System.EventHandler(this.resetToolStripMenuItem_Click);
-            // 
             // MainWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -596,7 +610,7 @@ namespace A_BASIC_Language
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripButton btnPlay;
         private ToolStripMenuItem textEditorToolStripMenuItem;
-        private ToolStripButton toolStripButton1;
+        private ToolStripButton btnTextEditor;
         private ToolStripSeparator toolStripMenuItem2;
         private ToolStripMenuItem propertiesToolStripMenuItem;
         private ToolStripSeparator toolStripMenuItem3;
@@ -616,5 +630,6 @@ namespace A_BASIC_Language
         private ToolStripMenuItem sampleProgramsToolStripMenuItem;
         private ToolStripMenuItem spaceFlightToolStripMenuItem;
         private ToolStripMenuItem resetToolStripMenuItem;
+        private ToolStripButton btnFullscreen;
     }
 }
