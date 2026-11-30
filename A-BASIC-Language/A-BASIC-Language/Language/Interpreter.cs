@@ -12,6 +12,7 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using A_BASIC_Language.Language.InterpreterImplementations;
+using Directory = A_BASIC_Language.Language.InterpreterImplementations.Directory;
 
 namespace A_BASIC_Language.Language;
 
@@ -539,7 +540,7 @@ public class Interpreter
                             _state.DataPointer = 0;
                             break;
                         case "DIRECTORY":
-                            Directory();
+                            Directory.Do(_terminal);
                             break;
                         case "DATAPOINTER":
                             _data.Push(new IntValue(_state.DataPointer));
@@ -558,7 +559,7 @@ public class Interpreter
                         case "KEYDOWN":
                             {
                                 var code = Number(_data.Pop());
-                                if (double.IsNaN(code) || double.IsInfinity(code) || code != Math.Truncate(code) || code < 0 || code > 262)
+                                if (code.NanOrInfinity() || Math.Abs(code - Math.Truncate(code)) > 0.0001 || code < 0 || code > 262)
                                     throw new ArgumentException("KEYDOWN requires a whole-number code from 0 to 262.");
                                 _data.Push(new IntValue(_terminal.IsKeyDown((int)code) ? -1 : 0));
                             }
@@ -577,8 +578,8 @@ public class Interpreter
                                 var size = ResolutionHelper.GetCharacterMapSize(_terminal.ScreenResolution);
                                 var valid = !double.IsNaN(x) && !double.IsNaN(y) &&
                                     x >= 0 && x < size.Width && y >= 0 && y < size.Height &&
-                                    x == Math.Truncate(x) && y == Math.Truncate(y);
-                                _data.Push(new IntValue(valid ? _terminal.CharacterAt((int)x, (int)y, layer == 1) : -1));
+                                    Math.Abs(x - Math.Truncate(x)) < 0.0001 && Math.Abs(y - Math.Truncate(y)) < 0.0001;
+                                _data.Push(new IntValue(valid ? _terminal.CharacterAt((int)x, (int)y, Math.Abs(layer - 1) < 0.0001) : -1));
                             }
                             break;
                         case "#NEGATE":
@@ -1085,7 +1086,7 @@ public class Interpreter
                             }
                             break;
                         case "CLS":
-                            ClearScreen((int)Number(_data.Pop()));
+                            ClearScreen.Go(_terminal, (int)Number(_data.Pop()));
                             break;
                         case "RESET":
                             ResetHardRequested = Number(_data.Pop()) != 0;
@@ -1499,31 +1500,6 @@ public class Interpreter
         return (double)value.GetValueAsType<FloatValue>();
     }
 
-    private void ClearScreen(int columns)
-    {
-        if (_terminal == null)
-            return;
-
-        var resolution = columns switch
-        {
-            20 => Resolution.Pixels160X200Characters20X25,
-            40 => Resolution.Pixels320X200Characters40X25,
-            60 => Resolution.Pixels480X200Characters60X25,
-            80 => Resolution.Pixels640X200Characters80X25,
-            _ => _terminal.ScreenResolution
-        };
-
-        if (_terminal.ScreenResolution == resolution)
-            _terminal.ClearScreen();
-        else
-            _terminal.SetScreenResolution(resolution);
-
-        if (_terminal is TerminalAdapter screen)
-            screen.HomeCursor();
-
-        _terminal.SetTextRenderLimit(0);
-    }
-
     private void RestoreScreenResolution()
     {
         if (_terminal == null || _programStartResolution is not { } resolution)
@@ -1552,13 +1528,5 @@ public class Interpreter
 
         if (showReady)
             _terminal.WriteLine(true, "Ready.");
-    }
-
-    private void Directory()
-    {
-        if (_terminal == null)
-            return;
-
-        _terminal.WriteLine("Hello!");
     }
 }

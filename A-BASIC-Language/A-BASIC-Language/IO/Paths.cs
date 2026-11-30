@@ -91,8 +91,7 @@ public static class Paths
         if (string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(fileName)))
             throw new ArgumentException("Expected a file name in the User Programs folder.");
 
-        var directory = GetUserProgramsPath()
-            ?? throw new InvalidOperationException("Could not open the User Programs folder.");
+        var directory = GetUserProgramsPath() ?? throw new InvalidOperationException("Could not open the User Programs folder.");
         return new FileInfo(Path.Combine(directory.FullName, fileName));
     }
 
@@ -100,7 +99,6 @@ public static class Paths
     {
         var directory = programFile.Directory ?? GetUserProgramsPath();
         var name = Path.GetFileNameWithoutExtension(programFile.Name);
-
         var path = Path.Combine(directory!.FullName, name);
 
         if (!Directory.Exists(path))
