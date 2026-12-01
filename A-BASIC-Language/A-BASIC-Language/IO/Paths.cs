@@ -85,7 +85,7 @@ public static class Paths
             fileName.EndsWith(" ", StringComparison.Ordinal))
             throw new ArgumentException("Expected a file name in the User Programs folder.");
 
-        if (!Path.HasExtension(fileName))
+        if (!fileName.EndsWith(".bas", StringComparison.OrdinalIgnoreCase))
             fileName += ".bas";
 
         if (string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(fileName)))
@@ -101,10 +101,8 @@ public static class Paths
         var name = Path.GetFileNameWithoutExtension(programFile.Name);
         var path = Path.Combine(directory!.FullName, name);
 
-        if (!Directory.Exists(path))
-            Directory.CreateDirectory(path);
-
-        return new DirectoryInfo(path);
+        // CreateDirectory also succeeds when the directory already exists.
+        return Directory.CreateDirectory(path);
     }
 
     public static DirectoryInfo? GetGamesSourceDirectory()

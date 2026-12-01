@@ -92,8 +92,18 @@ public sealed class BasicSession
         }
     }
 
-    public void Break() =>
-        _interpreter?.UserBreak = true;
+    public void Break(bool silent = false)
+    {
+        if (silent)
+        {
+            InvalidateContinuation();
+            _interpreter?.RequestSilentBreak();
+        }
+        else if (_interpreter != null)
+        {
+            _interpreter.UserBreak = true;
+        }
+    }
 
     public void Reset(bool hard, IBasicTerminal terminal, Action clearProgram)
     {
@@ -264,18 +274,11 @@ public sealed class BasicSession
 
     public bool SetFolders(FileInfo basicFileInfo)
     {
-        DataDirectory = Paths.GetProgramDataPath(basicFileInfo);
-        ProgramFile = basicFileInfo;
-
         try
         {
-            var programDirectory = ProgramFile.Directory;
-
-            if (programDirectory == null)
-                return false;
-
-            if (!DataDirectory.Exists)
-                DataDirectory.Create();
+            var dataDirectory = Paths.GetProgramDataPath(basicFileInfo);
+            DataDirectory = dataDirectory;
+            ProgramFile = basicFileInfo;
         }
         catch
         {

@@ -313,9 +313,10 @@ public partial class MainWindow : Form
     private void btnOptions_Click(object sender, EventArgs e) =>
         optionsToolStripMenuItem_Click(sender, e);
 
-    public bool LoadProgram(string source, bool list = true, bool showReady = true)
+    public bool LoadProgram(string source, bool list = true, bool showReady = true, bool breakExecution = true)
     {
-        _session.Break();
+        if (breakExecution)
+            _session.Break(silent: true);
 
         try
         {
@@ -342,6 +343,7 @@ public partial class MainWindow : Form
         {
             var file = Paths.GetUserProgramFile(filename);
             File.WriteAllText(file.FullName, terminalMatrixControl1.GetProgramAsString());
+            _ = Paths.GetProgramDataPath(file);
             return true;
         }
         catch
@@ -385,6 +387,7 @@ public partial class MainWindow : Form
 
             var fileInfo = new FileInfo(x.FileName);
             var source = File.ReadAllText(fileInfo.FullName);
+            _ = Paths.GetProgramDataPath(fileInfo);
             LoadProgram(source);
             SessionSetFolders(fileInfo);
         }
@@ -507,6 +510,7 @@ public partial class MainWindow : Form
 
             var fileInfo = new FileInfo(x.FileName);
             var source = File.ReadAllText(fileInfo.FullName);
+            _ = Paths.GetProgramDataPath(fileInfo);
             LoadProgram(source);
             SessionSetFolders(fileInfo);
         }
@@ -533,7 +537,12 @@ public partial class MainWindow : Form
             if (dialog.ShowDialog(this) != DialogResult.OK)
                 return;
 
-            var file = new FileInfo(dialog.FileName);
+            var selectedFilename = dialog.FileName;
+
+            if (!selectedFilename.EndsWith(".bas", StringComparison.OrdinalIgnoreCase))
+                selectedFilename = $@"{selectedFilename}.bas";
+
+            var file = new FileInfo(selectedFilename);
             File.WriteAllText(file.FullName, terminalMatrixControl1.GetProgramAsString());
             SessionSetFolders(file);
         }

@@ -36,6 +36,14 @@ public class Interpreter
     internal Func<FileInfo?>? GetProgramFile { get; set; }
     private Resolution? _programStartResolution;
     public bool UserBreak { get; set; }
+    private bool _silentBreak;
+
+    internal void RequestSilentBreak()
+    {
+        _silentBreak = true;
+        UserBreak = true;
+        CanContinue = false;
+    }
     public bool? ResetHardRequested { get; private set; }
     public bool CanContinue { get; private set; }
     private bool _resuming;
@@ -166,6 +174,7 @@ public class Interpreter
                 }
 
                 var source = File.ReadAllText(fileInfo.FullName);
+                _ = Paths.GetProgramDataPath(fileInfo);
                 _terminal.MainWindowLoadProgram(source);
                 _terminal.MainWindowSessionSetFolders(fileInfo);
             }
@@ -376,6 +385,8 @@ public class Interpreter
 
             if (UserBreak)
             {
+                if (_silentBreak)
+                    break;
                 Pause(instructions, i);
                 _log.Write("User break.");
                 break;
@@ -541,6 +552,13 @@ public class Interpreter
                             break;
                         case "DIRECTORY":
                             Directory.Do(_terminal);
+                            break;
+                        case "#DIRECTORY-ARGUMENT":
+                            {
+                                var argument = _data.Pop() as StringValue
+                                    ?? throw new InvalidOperationException("DIRECTORY requires a string argument.");
+                                Directory.Do(_terminal, argument.Value);
+                            }
                             break;
                         case "DATAPOINTER":
                             _data.Push(new IntValue(_state.DataPointer));
@@ -1274,7 +1292,7 @@ public class Interpreter
             }
         }
 
-        if (ResetHardRequested.HasValue)
+        if (ResetHardRequested.HasValue || _silentBreak)
             return;
 
         // A break inside the final blocking instruction must also leave a continuation.

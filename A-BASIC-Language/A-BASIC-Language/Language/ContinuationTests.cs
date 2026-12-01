@@ -15,6 +15,127 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void SilentBreakStopsExecutionWithoutMessagesOrContinuation()
+    {
+        foreach (var source in new[] { "10 GETKEY:A=99", "10 GETKEY" })
+        {
+            var host = new Host(source);
+            host.Terminal.OnReadKey = () =>
+            {
+                host.Session.Break(silent: true);
+                host.Source = "10 PRINT \"NEW\"";
+                host.Terminal.WriteLine(host.Source);
+                host.Terminal.WriteLine(true, "Ready.");
+            };
+            host.Execute("RUN");
+            Assert.AreEqual("10 PRINT \"NEW\"" + Environment.NewLine + Environment.NewLine + "Ready." + Environment.NewLine,
+                host.Terminal.Output.ToString());
+            Assert.IsFalse(host.Session.CanContinue);
+            Assert.IsFalse(host.Session.IsRunning);
+            Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("A"));
+        }
+        var normal = new Host("10 GETKEY:A=99");
+        normal.Terminal.OnReadKey = () => normal.Session.Break();
+        normal.Execute("RUN");
+        StringAssert.Contains(normal.Terminal.Output.ToString(), "User break.");
+        Assert.IsTrue(normal.Session.CanContinue);
+    }
+
+    [TestMethod]
+    public void LoadingThroughTerminalDoesNotBreakTheExecutingLoadCommand()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        var fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var session = (BasicSession)typeof(MainWindow).GetField("_session", fields)!.GetValue(window)!;
+        var interpreter = new Interpreter("LOAD \"hej\"", false,
+            new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont), new RuntimeState());
+        typeof(BasicSession).GetField("_interpreter", fields)!.SetValue(session, interpreter);
+
+        new TerminalAdapter(window, terminal).MainWindowLoadProgram("10 PRINT \"HEJ\"");
+        Assert.IsFalse(interpreter.UserBreak);
+
+        // Opening a program externally must still interrupt an active execution.
+        Assert.IsTrue(window.LoadProgram("10 END", list: false, showReady: false));
+        Assert.IsTrue(interpreter.UserBreak);
+    }
+
+    [TestMethod]
+    public void ProgramFileNamesAlwaysEndInBasAndDataFoldersOnlyStripThatExtension()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "AblExtension-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (var name in new[] { "hej", "hej.bas", "hej.BAS", "hej.txt", "hej.txt.bas", "load.txt" })
+            {
+                var file = IO.Paths.GetUserProgramFile(name);
+                var expectedFile = name.EndsWith(".bas", StringComparison.OrdinalIgnoreCase) ? name : name + ".bas";
+                Assert.AreEqual(expectedFile, file.Name);
+                var data = IO.Paths.GetProgramDataPath(new FileInfo(Path.Combine(root, file.Name)));
+                Assert.AreEqual(Path.Combine(root, expectedFile.Substring(0, expectedFile.Length - 4)), data.FullName);
+                Assert.IsTrue(data.Exists);
+                System.IO.Directory.Delete(data.FullName);
+                Assert.IsTrue(IO.Paths.GetProgramDataPath(new FileInfo(Path.Combine(root, file.Name))).Exists);
+            }
+        }
+        finally
+        {
+            if (System.IO.Directory.Exists(root))
+                System.IO.Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public void ProgramDataDirectoryIsSharedWithExtensionAndRecreatedWhenMissing()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "AblLoad-" + Guid.NewGuid().ToString("N"));
+        var session = new BasicSession();
+        try
+        {
+            foreach (var name in new[] { "hej.bas", "hej", "hej.bas", "hej" })
+            {
+                var file = new FileInfo(Path.Combine(root, name));
+                Assert.IsTrue(session.SetFolders(file));
+                Assert.AreEqual(Path.Combine(root, "hej"), session.DataDirectory!.FullName);
+                Assert.IsTrue(System.IO.Directory.Exists(session.DataDirectory.FullName));
+                Assert.AreEqual(file.FullName, session.ProgramFile!.FullName);
+                // Loading again must also work while the directory already exists.
+                Assert.IsTrue(session.SetFolders(file));
+                System.IO.Directory.Delete(session.DataDirectory.FullName);
+            }
+        }
+        finally
+        {
+            if (System.IO.Directory.Exists(root))
+                System.IO.Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public void DirectoryAliasesDispatchByArgumentCountAndRequireAString()
+    {
+        foreach (var command in new[] { "DIRECTORY", "DIR", "CATALOG" })
+        {
+            var noArgument = new Parser(command, direct: true).Result;
+            Assert.IsTrue(noArgument.Success);
+            Assert.IsTrue(noArgument.EvalValues.OfType<LanguageParts.AblProcedure>().Any(p => p.Name == "DIRECTORY"));
+            var oneArgument = new Parser(command + " \"test\"", direct: true).Result;
+            Assert.IsTrue(oneArgument.Success);
+            Assert.IsTrue(oneArgument.EvalValues.OfType<LanguageParts.AblProcedure>().Any(p => p.Name == "#DIRECTORY-ARGUMENT"));
+            var host = new Host("10 P$=\"test\"\n20 IF 1 THEN " + command + " P$ ELSE END\n30 A=7");
+            host.Execute("RUN");
+            Assert.AreEqual(7d, host.Number("A"));
+            Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"));
+            foreach (var arguments in new[] { "1", "1.5", "\"one\",\"two\"", "\"one\",", ",", "\"one\" \"two\"" })
+            {
+                var invalid = new Host("");
+                invalid.Execute(command + " " + arguments);
+                StringAssert.Contains(invalid.Terminal.Output.ToString(), "?", command + " " + arguments);
+            }
+        }
+    }
+
+    [TestMethod]
     public void DialogResetClearsRuntimeStateAndOptionallySourceWhileIdleOrRunning()
     {
         foreach (var hard in new[] { false, true })

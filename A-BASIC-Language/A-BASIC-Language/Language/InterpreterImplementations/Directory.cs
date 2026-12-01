@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using A_BASIC_Language.IO;
 
 namespace A_BASIC_Language.Language.InterpreterImplementations;
@@ -47,5 +48,35 @@ public static class Directory
 
         terminal.WriteLine("");
         terminal.WriteLine($@"{count} program files found");
+    }
+
+    public static void Do(IBasicTerminal? terminal, string programName)
+    {
+        if (terminal == null)
+            return;
+
+        var originalName = programName;
+
+        if (originalName.EndsWith(".bas", StringComparison.CurrentCultureIgnoreCase))
+            originalName = originalName.Substring(0, originalName.Length - 4);
+
+        if (programName.IndexOf('.') < 0)
+            programName = $"{programName}.bas";
+
+        var programPath = new FileInfo(Path.Combine(Paths.GetUserProgramsRootPath().FullName, programName));
+        var dataPath = Paths.GetProgramDataPath(programPath);
+        terminal.WriteLine("");
+        terminal.WriteLine($@"Files used by ""{originalName}"":");
+        terminal.WriteLine("");
+        var count = 0;
+
+        foreach (var fileInfo in dataPath.GetFiles())
+        {
+            count++;
+            terminal.WriteLine($@"""{fileInfo.Name}"" ({fileInfo.Length} bytes)");
+        }
+
+        terminal.WriteLine("");
+        terminal.WriteLine($@"{count} files found");
     }
 }

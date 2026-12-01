@@ -188,6 +188,14 @@
                 <p>Enter RUN: the program prints BEFORE and pauses. Enter PRINT A to inspect the value, then A=5 and CONT. The program prints AFTER followed by 5, without repeating the earlier statements.</p>
                 <p>Editing, adding or deleting a program line, replacing the program, NEW, LOAD, RENUMBER, RESET or a fresh RUN discards the saved continuation. END, normal completion and runtime errors do not leave a continuation. CONT then reports <code>?Can't continue.</code>. STOP or Ctrl+C in a direct command does not create a resumable program.</p>
             </article>
+            <article id="directory">
+                <h3>DIRECTORY / DIR / CATALOG</h3>
+                <pre><code>DIRECTORY [string-expression]
+DIR [string-expression]
+CATALOG [string-expression]</code></pre>
+                <p>Without an argument, lists BASIC program files in the user programs folder. All three spellings are aliases and accept either no arguments or one string expression. A numeric argument produces a type error; additional arguments produce a syntax error. The command is accepted in direct mode and numbered programs.</p>
+                <p>The one-string form calls a separate implementation that is currently empty and therefore performs no action.</p>
+            </article>
             <article id="list">
                 <h3>LIST</h3>
                 <table>

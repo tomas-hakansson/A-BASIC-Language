@@ -269,7 +269,17 @@ public class BasicParser
                     case "DIRECTORY":
                     case "DIR":
                     case "CATALOG":
-                        Generate(new AblProcedure("DIRECTORY"));
+                        if (AtStatementEnd())
+                        {
+                            Generate(new AblProcedure("DIRECTORY"));
+                        }
+                        else
+                        {
+                            Expression();
+                            if (!AtStatementEnd())
+                                throw new InvalidOperationException("DIRECTORY accepts zero arguments or one string argument.");
+                            Generate(new AblProcedure("#DIRECTORY-ARGUMENT"));
+                        }
                         break;
                     case "READ":
                         Read();

@@ -88,7 +88,7 @@ public sealed class TerminalAdapter : IBasicTerminal
         _terminal.SetBorderColor((byte)(color - 1));
 
     public void MainWindowLoadProgram(string source) =>
-        _owner.LoadProgram(source, showReady: false);
+        _owner.LoadProgram(source, showReady: false, breakExecution: false);
 
     public bool MainWindowSaveProgram(string source) =>
         _owner.SaveProgram(source);
