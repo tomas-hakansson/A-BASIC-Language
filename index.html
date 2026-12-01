@@ -75,6 +75,7 @@
                     <tr><td><a href="#charat">CHARAT(x, y[, layer])</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read a screen character code, optionally ignoring blocksprites, or −1 outside the screen.</td></tr>
                     <tr><td><a href="#cls">CLS / SCNCLR</a></td><td>Yes, without an argument</td><td>Yes</td><td>Clear the screen. Numbered programs can also select the number of columns.</td></tr>
                     <tr><td><a href="#window">WINDOW</a></td><td>Yes</td><td>Yes</td><td>Clear the screen and select the number of text rows at the bottom. Without an argument, all 25 rows are restored.</td></tr>
+                    <tr><td><a href="#scrlock">SCRLOCK</a></td><td>Yes</td><td>Yes</td><td>Pause text output one page at a time or allow continuous scrolling.</td></tr>
                     <tr><td><a href="#scroll">SCROLL</a></td><td>Yes</td><td>Yes</td><td>Set automatic scrolling or shift the text area by one row or column.</td></tr>
                     <tr><td><a href="#cursor">CURSOR</a></td><td>Yes (no effect)</td><td>Yes</td><td>Show or hide the blinking text cursor during program execution.</td></tr>
                     <tr><td><a href="#color">COLOR</a></td><td>Yes</td><td>Yes</td><td>Set background (0), text (1), or border (2) with COLOR target, color. Color values 1–16 select one of the 16 available colors.</td></tr>
@@ -675,6 +676,14 @@ CURSOR OFF</code></pre>
 40 CURSOR ON
 50 END</code></pre>
                 <p>The argument must be the keyword ON or OFF. CURSOR also works in IF branches and in statements separated by colons.</p>
+            </article>
+            <article id="scrlock">
+                <h3>SCRLOCK – paged text output</h3>
+                <pre><code>SCRLOCK ON
+SCRLOCK OFF</code></pre>
+                <p>ON is the default. With <code>SCROLL 1</code>, text output pauses after 24 screen rows, including automatic line wraps, and displays <code>...more...</code> on row 25. Press any key to clear the message and continue for up to 24 more rows. This applies to PRINT, LIST (including ranges), and other sequential text output. A smaller WINDOW uses one fewer row than the height of its text area.</p>
+                <p>Ctrl+C clears the message and stops the output. During runtime it also stops the program and displays <code>User break.</code>; in direct mode it displays <code>User interrupt.</code>.</p>
+                <p>OFF allows continuous scrolling. With <code>SCROLL 0</code>, SCRLOCK has no effect, but its setting is retained for when <code>SCROLL 1</code> is enabled again. The argument must be ON or OFF.</p>
             </article>
             <article id="scroll">
                 <h3>SCROLL – scroll the text area</h3>

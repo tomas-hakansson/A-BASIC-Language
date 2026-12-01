@@ -360,6 +360,9 @@ public class BasicParser
                     case "WINDOW":
                         Window();
                         break;
+                    case "SCRLOCK":
+                        ScrollLock();
+                        break;
                     case "CURSOR":
                         Cursor();
                         break;
@@ -1225,6 +1228,18 @@ public class BasicParser
         Generate(new AblNumber(hard ? 1 : 0), new AblProcedure("RESET"));
     }
 
+    private void ScrollLock()
+    {
+        var enabled = Maybe("ON");
+        if ((!enabled && !Maybe("OFF")) || !AtStatementEnd())
+        {
+            ParseError("SCRLOCK requires ON or OFF.");
+            SkipStatement();
+            return;
+        }
+        Generate(new AblNumber(enabled ? 1 : 0), new AblProcedure("SCRLOCK"));
+    }
+
     private void Cursor()
     {
         var visible = Maybe("ON");
@@ -1856,7 +1871,7 @@ public class BasicParser
     }
 
     private static Regex StatementRegex() =>
-        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|SCNCLR|SCROLL|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|SCNCLR|SCRLOCK|SCROLL|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static Regex VariableRegex() =>
         new(@"\G(?<var>[A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);

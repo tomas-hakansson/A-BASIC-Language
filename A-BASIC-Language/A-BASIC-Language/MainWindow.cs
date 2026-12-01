@@ -131,22 +131,7 @@ public partial class MainWindow : Form
             _log,
             new TerminalAdapter(this, terminalMatrixControl1),
             terminalMatrixControl1.GetProgramAsString,
-            (first, last) =>
-            {
-                if (!first.HasValue && !last.HasValue)
-                {
-                    terminalMatrixControl1.List();
-                    return;
-                }
-
-                var lines = terminalMatrixControl1.ProgramLines
-                    .Where(line => (!first.HasValue || line.Key >= first.Value) && (!last.HasValue || line.Key <= last.Value))
-                    .OrderBy(line => line.Key);
-
-                foreach (var line in lines)
-                    terminalMatrixControl1.WriteLine(line.Value.RawString);
-
-            },
+            (first, last) => terminalMatrixControl1.List(first, last),
             terminalMatrixControl1.New,
             source => terminalMatrixControl1.SetProgramLines(source));
     }

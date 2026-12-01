@@ -33,6 +33,68 @@ public partial class TerminalMatrixControl : UserControl
     private DateTime _tickTime;
     private bool[] _terminations;
     private bool _automaticScroll = true;
+    private bool _scrollLock = true;
+    private bool _pagedOutput;
+    private int _pageRows;
+    private bool _morePending;
+    private bool _moreInterrupted;
+
+    internal void BeginPagedOutput()
+    {
+        _pagedOutput = true;
+        _pageRows = 0;
+    }
+
+    internal void EndPagedOutput() => _pagedOutput = false;
+
+    internal void SetScrollLock(bool enabled)
+    {
+        _scrollLock = enabled;
+        _pageRows = 0;
+    }
+
+    private void CompleteOutputRow()
+    {
+        if (!_pagedOutput || !_automaticScroll || !_scrollLock || TerminalState.InputMode)
+            return;
+        if (++_pageRows < Math.Min(24, CharacterHeight - TextRenderLimit - 1))
+            return;
+
+        var row = CharacterHeight - 1;
+        var savedX = CursorPosition.X;
+        var savedY = CursorPosition.Y;
+        _moreInterrupted = false;
+        _morePending = true;
+        _pendingKeys.Clear();
+        ClearLine(_characterMap, row, CharacterMatrixDefinition.CharacterEmpty);
+        ClearLine(_characterColorMap, row, CurrentCursorColor);
+        const string message = "...more...";
+        for (var x = 0; x < message.Length && x < CharacterWidth; x++)
+            _characterMap[x, row] = message[x];
+        try
+        {
+            UpdateBitmap();
+            Refresh();
+            while (_morePending && !QuitFlag && !IsDisposed)
+            {
+                Application.DoEvents();
+                Thread.Sleep(1);
+            }
+        }
+        finally
+        {
+            _morePending = false;
+            ClearLine(_characterMap, row, CharacterMatrixDefinition.CharacterEmpty);
+            _terminations[row] = true;
+            CursorPosition.X = savedX;
+            CursorPosition.Y = savedY;
+            _pageRows = 0;
+            UpdateBitmap();
+            Invalidate();
+        }
+        if (_moreInterrupted || QuitFlag || IsDisposed)
+            throw new OperationCanceledException();
+    }
     private byte[,] _characterColorMap;
     private char[,] _characterMap;
     private readonly SortedDictionary<int, (int X, int Y, char Character, byte Color)> _blockSprites = new();
@@ -481,6 +543,7 @@ public partial class TerminalMatrixControl : UserControl
 
     public void Clear()
     {
+        _pageRows = 0;
         ClearColorMap();
         ClearCharacterMap();
         ClearPixelMap();
@@ -893,8 +956,24 @@ public partial class TerminalMatrixControl : UserControl
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (_morePending)
+        {
+            // Wait for the chord's actual key so Ctrl+C can interrupt the page.
+            if (e.KeyCode is Keys.ControlKey or Keys.ShiftKey or Keys.Menu)
+            {
+                e.SuppressKeyPress = true;
+                return;
+            }
+            _moreInterrupted = e.KeyCode == Keys.C && e.Control;
+            _morePending = false;
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            return;
+        }
+
         if (_keyboardPolling)
             _heldKeys.Add(e.KeyCode);
+        
         if (_keyboardPolling && !TerminalState.InputMode && !(e.KeyCode == Keys.C && e.Control))
         {
             var character = e.KeyCode switch
@@ -905,6 +984,7 @@ public partial class TerminalMatrixControl : UserControl
                 Keys.Escape => '\u001b',
                 _ => '\0'
             };
+
             if (character != '\0')
             {
                 _pendingKeys.Enqueue(character);
@@ -914,6 +994,7 @@ public partial class TerminalMatrixControl : UserControl
             {
                 e.SuppressKeyPress = true;
             }
+
             // Printable keys arrive through KeyPress; do not run the line editor.
             return;
         }
@@ -1231,8 +1312,11 @@ public partial class TerminalMatrixControl : UserControl
         if (mode < 2)
         {
             _automaticScroll = mode == 1;
+            _pageRows = 0;
+
             if (_automaticScroll)
                 _terminations[CharacterHeight - 1] = true;
+            
             return;
         }
 
@@ -1244,6 +1328,7 @@ public partial class TerminalMatrixControl : UserControl
             5 => (-1, 0),
             _ => throw new ArgumentOutOfRangeException(nameof(mode))
         };
+
         ShiftText(dx, dy);
         UpdateBitmap();
     }
@@ -1259,6 +1344,7 @@ public partial class TerminalMatrixControl : UserControl
         {
             var sourceY = y - dy;
             var hasSourceRow = sourceY >= TextRenderLimit && sourceY < CharacterHeight;
+
             if (dy != 0)
                 _terminations[y] = !hasSourceRow || _terminations[sourceY];
 
@@ -1310,17 +1396,33 @@ public partial class TerminalMatrixControl : UserControl
             map[x, y] = clear;
     }
 
-    public void List()
+    public void List(int? first = null, int? last = null)
     {
-        var lines = new List<ProgramLine>(ProgramLines.Values);
-        var i = 0;
+        var lines = ProgramLines.Where(line => (!first.HasValue || line.Key >= first.Value) &&
+            (!last.HasValue || line.Key <= last.Value)).Select(line => line.Value.RawString).ToArray();
 
-        foreach (var programLine in lines)
+        BeginPagedOutput();
+        
+        try
         {
+            foreach (var line in lines)
+            {
                 for (var offset = 0; offset < line.Length; offset += CharacterWidth)
                     WriteLine(line.Substring(offset, Math.Min(CharacterWidth, line.Length - offset)));
-            Application.DoEvents();
-            i++;
+
+                Application.DoEvents();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            EndPagedOutput();
+
+            if (!QuitFlag)
+                WriteLine("User interrupt.");
+        }
+        finally
+        {
+            EndPagedOutput();
         }
 
         Refresh();
@@ -1353,6 +1455,7 @@ public partial class TerminalMatrixControl : UserControl
         {
             if (x + xStart >= CharacterWidth)
                 break;
+
             _characterMap[x + xStart, y] = text[x];
             _characterColorMap[x + xStart, y] = CurrentCursorColor;
         }
@@ -1377,6 +1480,7 @@ public partial class TerminalMatrixControl : UserControl
         CursorPosition.X = 0;
         _terminations[CursorPosition.Y] = true;
         AdvanceTextRow();
+        CompleteOutputRow();
 
         if (!refresh)
             return;
@@ -1441,6 +1545,7 @@ public partial class TerminalMatrixControl : UserControl
         {
             var breakVersion = _inputBreakVersion;
             var inputResult = InputString(prompt, defaultValue, promptColor, valueColor);
+
             if (QuitFlag || breakVersion != _inputBreakVersion)
                 return 0;
 
@@ -1507,6 +1612,7 @@ public class KeyboardPollingTests
     public void CharAtUsesCurrentResolutionAndVisibleSpriteOrderWithoutMovingCursor()
     {
         using var terminal = new KeyboardTerminal();
+
         foreach (var resolution in new[] { Resolution.Pixels160X200Characters20X25,
             Resolution.Pixels320X200Characters40X25, Resolution.Pixels480X200Characters60X25,
             Resolution.Pixels640X200Characters80X25 })
@@ -1568,8 +1674,10 @@ public class KeyboardPollingTests
         terminal.Press(Keys.Escape);
         terminal.Press(Keys.Left);
         terminal.Press(Keys.Control | Keys.C);
+
         foreach (var expected in new[] { "a", "å", "\r", "\b", "\t", "\u001b", "" })
             Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(expected, terminal.ReadKey());
+        
         Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(cursorX, terminal.CursorPosition.X);
         Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(cursorY, terminal.CursorPosition.Y);
         Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(0, typedLines);

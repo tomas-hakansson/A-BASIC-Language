@@ -75,6 +75,15 @@ public sealed class TerminalAdapter : IBasicTerminal
     internal void HomeCursor() =>
         _terminal.SetStartPosition(0, 0);
 
+    internal void BeginPagedOutput() =>
+        _terminal.BeginPagedOutput();
+
+    internal void EndPagedOutput() =>
+        _terminal.EndPagedOutput();
+
+    internal void SetScrollLock(bool enabled) =>
+        _terminal.SetScrollLock(enabled);
+
     internal void Scroll(int mode) =>
         _terminal.ScrollText(mode);
 

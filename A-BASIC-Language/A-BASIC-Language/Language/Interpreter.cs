@@ -134,7 +134,18 @@ public class Interpreter
                     _programCursorVisible = true;
                 terminal.SetCursorVisible(_programCursorVisible);
             }
+
+            (terminal as TerminalAdapter)?.BeginPagedOutput();
             Eval();
+        }
+        catch (OperationCanceledException)
+        {
+            (terminal as TerminalAdapter)?.EndPagedOutput();
+            CanContinue = false;
+            UserBreak = false;
+
+            if (!terminal.QuitFlag)
+                End(_runtime ? "User break." : "User interrupt.");
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or ArithmeticException or NotImplementedException)
         {
@@ -147,6 +158,7 @@ public class Interpreter
         }
         finally
         {
+            (terminal as TerminalAdapter)?.EndPagedOutput();
             if (_runtime)
                 terminal.SetCursorVisible(true);
             RestoreScreenResolution();
@@ -1119,6 +1131,11 @@ public class Interpreter
                                 }
                             }
                             break;
+                        case "SCRLOCK":
+                            var scrollLock = Number(_data.Pop()) != 0;
+                            if (_terminal is TerminalAdapter lockingTerminal)
+                                lockingTerminal.SetScrollLock(scrollLock);
+                            break;
                         case "SCROLL":
                             {
                                 var mode = Number(_data.Pop());
@@ -1305,7 +1322,7 @@ public class Interpreter
             if (UserBreak)
             {
                 UserBreak = false;
-                End("User break.");
+                End(_runtime ? "User break." : "User interrupt.");
             }
             else if (CanContinue)
             {
@@ -1531,6 +1548,7 @@ public class Interpreter
 
     private void End(string message, bool showReady = true)
     {
+        (_terminal as TerminalAdapter)?.EndPagedOutput();
         EndMessageDisplayed = true;
 
         if (_runtime)

@@ -15,6 +15,113 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void ScrollLockCountsPhysicalRowsAndConsumesContinuationKeys()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        terminal.SetStartPosition(0, 0);
+        adapter.BeginPagedOutput();
+        var pages = 0;
+        using var timer = PageKeyTimer(terminal, () => { pages++; return Keys.Right; });
+        adapter.Write(new string('X', terminal.CharacterWidth * 49));
+        adapter.EndPagedOutput();
+        Assert.AreEqual(2, pages);
+        Assert.AreEqual("", adapter.ReadKey());
+        Assert.IsFalse(ScreenText(terminal).Contains("...more..."));
+    }
+
+    [TestMethod]
+    public void ScrollLockSettingSurvivesScrollZeroAndRejectsInvalidArguments()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        new Interpreter("SCROLL 0:SCRLOCK OFF", false, log).Run(adapter);
+        new Interpreter("SCROLL 1", false, log).Run(adapter);
+        var pages = 0;
+        using var timer = PageKeyTimer(terminal, () => { pages++; return Keys.Space; });
+        adapter.BeginPagedOutput();
+        for (var i = 0; i < 50; i++) adapter.WriteLine("X");
+        adapter.EndPagedOutput();
+        Assert.AreEqual(0, pages);
+        new Interpreter("SCROLL 0:SCRLOCK ON", false, log).Run(adapter);
+        adapter.BeginPagedOutput();
+        for (var i = 0; i < 50; i++) adapter.WriteLine("X");
+        adapter.EndPagedOutput();
+        Assert.AreEqual(0, pages);
+        new Interpreter("SCROLL 1", false, log).Run(adapter);
+        adapter.BeginPagedOutput();
+        for (var i = 0; i < 24; i++) adapter.WriteLine("X");
+        adapter.EndPagedOutput();
+        Assert.AreEqual(1, pages);
+        foreach (var argument in new[] { "", "1", "ON OFF" })
+        {
+            var host = new Host("");
+            host.Execute("SCRLOCK " + argument);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "Syntax error");
+        }
+    }
+
+    [TestMethod]
+    public void ScrollLockInterruptStopsRuntimeDirectPrintAndRangedList()
+    {
+        foreach (var runtime in new[] { false, true })
+        {
+            using var window = new MainWindow();
+            using var terminal = new TerminalMatrixControl();
+            terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+            var adapter = new TerminalAdapter(window, terminal);
+            var pages = 0;
+            using var timer = PageKeyTimer(terminal, () => { pages++; return Keys.Control | Keys.C; });
+            var source = runtime
+                ? "10 FOR I=1 TO 100:PRINT I:NEXT I\n20 PRINT \"SHOULD NOT APPEAR\""
+                : "PRINT \"" + new string('X', terminal.CharacterWidth * 50) + "\":PRINT \"SHOULD NOT APPEAR\"";
+            new Interpreter(source, runtime, new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont)).Run(adapter);
+            Assert.AreEqual(1, pages);
+            var screen = ScreenText(terminal);
+            StringAssert.Contains(screen, runtime ? "User break." : "User interrupt.");
+            Assert.IsFalse(screen.Contains("...more...") || screen.Contains("SHOULD NOT APPEAR"));
+        }
+        using var listing = new TerminalMatrixControl();
+        listing.SetResolution(Resolution.Pixels320X200Characters40X25);
+        listing.SetProgramLines(string.Join("\n", Enumerable.Range(1, 60).Select(i => $"{i * 10} PRINT {i}")));
+        using var listTimer = PageKeyTimer(listing, () => Keys.Control | Keys.C);
+        listing.List(100, 600);
+        StringAssert.Contains(ScreenText(listing), "User interrupt.");
+        Assert.IsFalse(ScreenText(listing).Contains("600 PRINT 60"));
+    }
+
+    private static string ScreenText(TerminalMatrixControl terminal)
+    {
+        var characters = (char[,])typeof(TerminalMatrixControl).GetField("_characterMap",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(terminal)!;
+        return string.Join("\n", Enumerable.Range(0, terminal.CharacterHeight).Select(y =>
+            new string(Enumerable.Range(0, terminal.CharacterWidth).Select(x => characters[x, y]).ToArray())));
+    }
+
+    private static Timer PageKeyTimer(TerminalMatrixControl terminal, Func<Keys> key)
+    {
+        var fields = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var pending = typeof(TerminalMatrixControl).GetField("_morePending", fields)!;
+        var keyDown = typeof(TerminalMatrixControl).GetMethod("OnKeyDown", fields)!;
+        var timer = new Timer { Interval = 1 };
+        timer.Tick += (_, _) =>
+        {
+            if (!(bool)pending.GetValue(terminal)!) return;
+            StringAssert.Contains(ScreenText(terminal), "...more...");
+            keyDown.Invoke(terminal, new object[] { new KeyEventArgs(Keys.ControlKey) });
+            Assert.IsTrue((bool)pending.GetValue(terminal)!);
+            keyDown.Invoke(terminal, new object[] { new KeyEventArgs(key()) });
+        };
+        timer.Start();
+        return timer;
+    }
+
+    [TestMethod]
     public void SilentBreakStopsExecutionWithoutMessagesOrContinuation()
     {
         foreach (var source in new[] { "10 GETKEY:A=99", "10 GETKEY" })
