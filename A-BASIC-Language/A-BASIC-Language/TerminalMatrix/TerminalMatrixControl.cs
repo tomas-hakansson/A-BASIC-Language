@@ -1317,8 +1317,8 @@ public partial class TerminalMatrixControl : UserControl
 
         foreach (var programLine in lines)
         {
-            // TODO: Split lines that are too long to fit on the screen, and display them in multiple lines.
-            WriteLine(programLine.RawString, i%4 == 0);
+                for (var offset = 0; offset < line.Length; offset += CharacterWidth)
+                    WriteLine(line.Substring(offset, Math.Min(CharacterWidth, line.Length - offset)));
             Application.DoEvents();
             i++;
         }
