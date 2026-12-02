@@ -34,25 +34,6 @@ public class Pixelmap
     public static Bitmap CreateCompatibleBitmap(int width, int height) =>
         new(width, height, Format);
 
-    public static Bitmap CreateCompatibleBitmap(string filename)
-    {
-        using var bitmap = new Bitmap(filename);
-        var result = new Bitmap(bitmap.Width, bitmap.Height, Format);
-
-        try
-        {
-            using var graphics = Graphics.FromImage(result);
-            graphics.Clear(Color.Black);
-            graphics.DrawImageUnscaled(bitmap, 0, 0);
-            return result;
-        }
-        catch
-        {
-            result.Dispose();
-            throw;
-        }
-    }
-
     public void LockBits()
     {
         if (_data != null)
@@ -99,53 +80,6 @@ public class Pixelmap
         }
     }
 
-    public Color GetPixel(int x, int y)
-    {
-        GetRgb(x, y, out var r, out var g, out var b);
-        return Color.FromArgb(r, g, b);
-    }
-
-    public Color RangeSafeGetPixel(int x, int y)
-    {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
-            return Color.Black;
-
-        GetRgb(x, y, out var r, out var g, out var b);
-        return Color.FromArgb(r, g, b);
-    }
-
-    public void GetRgb(int x, int y, out int r, out int g, out int b)
-    {
-        var i = (y * Width + x) * BytesPerPixel;
-
-        if (i > _pixels!.Length - BytesPerPixel)
-            throw new IndexOutOfRangeException();
-
-        b = _pixels[i];
-        g = _pixels[i + 1];
-        r = _pixels[i + 2];
-    }
-
-    public void RangeSafeGetRgb(int x, int y, out int r, out int g, out int b)
-    {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
-        {
-            r = 0;
-            g = 0;
-            b = 0;
-            return;
-        }
-
-        var i = (y * Width + x) * BytesPerPixel;
-
-        if (i > _pixels!.Length - BytesPerPixel)
-            throw new IndexOutOfRangeException();
-
-        b = _pixels[i];
-        g = _pixels[i + 1];
-        r = _pixels[i + 2];
-    }
-
     public void SetPixel(int x, int y, Color color)
     {
         var i = (y * Width + x) * BytesPerPixel;
@@ -165,70 +99,11 @@ public class Pixelmap
         _pixels[i + 2] = color.R;
     }
 
-    public void SetPixel(int x, int y, int r, int g, int b)
-    {
-        var i = (y * Width + x) * BytesPerPixel;
-        _pixels![i] = (byte)b;
-        _pixels[i + 1] = (byte)g;
-        _pixels[i + 2] = (byte)r;
-    }
-
     public void Clear(Color color)
     {
         for (var y = 0; y < Height; y++)
             for (var x = 0; x < Width; x++)
                 SetPixel(x, y, color);
-    }
-
-    public void RangeSafeSetPixel(int x, int y, int r, int g, int b)
-    {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
-            return;
-
-        var i = (y * Width + x) * BytesPerPixel;
-        _pixels![i] = (byte)b;
-        _pixels[i + 1] = (byte)g;
-        _pixels[i + 2] = (byte)r;
-    }
-
-    public void AddColor(int x, int y, int r, int g, int b)
-    {
-        GetRgb(x, y, out var sr, out var sg, out var sb);
-        sr += r;
-        sg += g;
-        sb += b;
-
-        if (sr < 0)
-            sr = 0;
-        else if (sr > 255)
-            sr = 255;
-
-        if (sg < 0)
-            sg = 0;
-        else if (sg > 255)
-            sg = 255;
-
-        if (sb < 0)
-            sb = 0;
-        else if (sb > 255)
-            sb = 255;
-
-        SetPixel(x, y, sr, sg, sb);
-    }
-
-    public void RangeSafeAddColor(int x, int y, int r, int g, int b)
-    {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
-            return;
-
-        AddColor(x, y, r, g, b);
-    }
-
-    public void DrawSprite(StillImageSprite s, int x, int y)
-    {
-        for (var yp = 0; yp < s.Height; yp++)
-            for (var xp = 0; xp < s.Width; xp++)
-                    RangeSafeSetPixel(xp + x, yp + y, s.GetColor(xp, yp));
     }
 
     public void DrawSprite(MonochromeSprite s, int plane, int x, int y, Color color)

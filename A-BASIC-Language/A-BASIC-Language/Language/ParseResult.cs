@@ -13,8 +13,12 @@ public class ParseResult
     public InstructionList EvalValues { get; set; } = [];
     public List<ValueBase> DataValues { get; } = [];
     public Dictionary<int, int> LabelIndex { get; set; } = new();
-    public IReadOnlyDictionary<string, int> NamedLabels { get; internal set; } =
-        new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase));
+    public IReadOnlyDictionary<string, int> NamedLabels { get; internal set; }
+
+    public ParseResult()
+    {
+        NamedLabels = new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase));
+    }
 
     public string ToString(PrintThe selection)
     {

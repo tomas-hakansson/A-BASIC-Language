@@ -164,7 +164,6 @@ public class Coordinate
     public bool CanMoveDown() =>
         Y < Height - 1;
 
-
     public bool AtEnd()
     {
         if (Y < Height - 1)
