@@ -37,6 +37,7 @@
                 <li><a href="#on-goto">ON … GOTO – select a jump target</a></li>
                 <li><a href="#on-gosub">ON … GOSUB – select a subroutine</a></li>
                 <li><a href="#functions">Working functions</a></li>
+                <li><a href="#resolution-functions">TRES and GRES – terminal dimensions</a></li>
                 <li><a href="#charat">CHARAT – read a screen character</a></li>
                 <li><a href="#keyboard-polling">INKEY$ and GET – keyboard polling</a></li>
                 <li><a href="#keydown">KEYDOWN – held keys</a></li>
@@ -80,6 +81,7 @@
                     <tr><td><a href="#scroll">SCROLL</a></td><td>Yes</td><td>Yes</td><td>Set automatic scrolling or shift the text area by one row or column.</td></tr>
                     <tr><td><a href="#cursor">CURSOR</a></td><td>Yes (no effect)</td><td>Yes</td><td>Show or hide the blinking text cursor during program execution.</td></tr>
                     <tr><td><a href="#graphics">GRAPHICS</a></td><td>Yes</td><td>Yes</td><td>Show or hide the graphics layer, optionally clearing it when enabled.</td></tr>
+                    <tr><td><a href="#resolution-functions">TRES(axis) / GRES(axis)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read the current text or pixel dimensions; axis 0 selects width and 1 selects height.</td></tr>
                     <tr><td><a href="#pset">PSET / PLOT</a></td><td>Yes</td><td>Yes</td><td>Draw one pixel and update the graphics cursor and optional foreground color.</td></tr>
                     <tr><td><a href="#color">COLOR</a></td><td>Yes</td><td>Yes</td><td>Set background (0), text (1), or border (2) with COLOR target, color. Color values 1–16 select one of the 16 available colors.</td></tr>
                     <tr><td><a href="#input">INPUT</a></td><td>Yes</td><td>Yes</td><td>Read a separate response for each target variable.</td></tr>
@@ -838,6 +840,25 @@ GET()</code></pre>
                     <tr><td><code>RIGHT$(text, length)</code></td><td>Up to <var>length</var> characters from the end of the string.</td></tr>
                 </tbody>
             </table>
+            <article id="resolution-functions">
+                <h3>TRES(axis) and GRES(axis) – terminal dimensions</h3>
+                <p>These functions return the current logical terminal dimensions as integers. Both accept one numeric whole-number argument: 0 selects width and 1 selects height. Other values and string arguments produce an error. Both functions work in direct mode and numbered programs.</p>
+                <table>
+                    <thead><tr><th>Function</th><th>Result</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>TRES(0)</code></td><td>Text columns: 20, 40, 60 or 80, according to the current resolution.</td></tr>
+                        <tr><td><code>TRES(1)</code></td><td>Text rows: always 25, including rows outside a restricted WINDOW.</td></tr>
+                        <tr><td><code>GRES(0)</code></td><td>Pixels per row (width): 160, 320, 480 or 640.</td></tr>
+                        <tr><td><code>GRES(1)</code></td><td>Pixels per column (height): always 200.</td></tr>
+                    </tbody>
+                </table>
+                <p>The dimensions exclude the border and do not depend on the application window's size or whether graphics are enabled. Each call reads the current terminal resolution. Pixel coordinates run from 0 to GRES(0) − 1 horizontally and 0 to GRES(1) − 1 vertically.</p>
+                <pre><code>10 PRINT "TEXT: ";TRES(0);" COLUMNS, ";TRES(1);" ROWS"
+20 PRINT "GRAPHICS: ";GRES(0);" BY ";GRES(1)
+30 GRAPHICS 1
+40 PSET GRES(0)-1,GRES(1)-1</code></pre>
+                <p>The example reports both dimensions and draws a white pixel in the bottom-right corner.</p>
+            </article>
             <article id="trigonometry">
                 <h3>ATN(x), COS(x), SIN(x) and TAN(x)</h3>
                 <p>These functions require a numeric argument and return a floating-point value. COS, SIN and TAN take angles in radians. ATN returns the arctangent of <var>x</var> in radians, between −π/2 and π/2.</p>
@@ -1021,6 +1042,7 @@ PLOT color, x, y</code></pre>
 40 PSET 2,160,100</code></pre>
                 <p>This clears and enables graphics, draws two red pixels using color 3, and then draws a white pixel using color 2.</p>
             </article>
+            <p>Use <a href="#resolution-functions">TRES() and GRES()</a> to query the current text and graphics dimensions and adapt a program to the terminal resolution.</p>
             <h3>Clearing, reset and resolution changes</h3>
             <p>CLS without a resolution change and text scrolling leave graphics intact. RESET SOFT and RESET HARD clear and disable graphics, restore the graphics foreground color to 2, and return the graphics cursor to (0, 0). A standalone GCLS command is not yet implemented; use GRAPHICS 1,1 to clear and enable the layer.</p>
             <p>Resolution changes preserve or clear graphics in the same way as text. A preserving change keeps pixels at the same coordinates, crops them when shrinking, and leaves newly added space transparent when enlarging. A clearing change clears the graphics layer. Resolution changes retain the graphics visibility setting.</p>

@@ -15,6 +15,45 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void ResolutionFunctionsReportCurrentLogicalDimensionsInAllModes()
+    {
+        foreach (Resolution resolution in Enum.GetValues(typeof(Resolution)))
+        {
+            var host = new Host("10 C=TRES(0):R=TRES(1):W=GRES(0):H=GRES(1)");
+            host.Terminal.ScreenResolution = resolution;
+            var expected = ResolutionHelper.GetCharacterMapSize(resolution);
+            foreach (var command in new[] { "C=TRES(0):R=TRES(1):W=GRES(0):H=GRES(1)", "RUN" })
+            {
+                host.Execute(command);
+                Assert.AreEqual((double)expected.Width, host.Number("C"));
+                Assert.AreEqual(25d, host.Number("R"));
+                Assert.AreEqual(expected.Width * 8d, host.Number("W"));
+                Assert.AreEqual(200d, host.Number("H"));
+            }
+            host.Terminal.ScreenResolution = Resolution.Pixels160X200Characters20X25;
+            host.Execute("C=tres(1-1):W=gres(0)");
+            Assert.AreEqual(20d, host.Number("C"));
+            Assert.AreEqual(160d, host.Number("W"));
+            host.Execute("TRESVALUE=7:GRESVALUE=9");
+            Assert.AreEqual(7d, host.Number("TRESVALUE"));
+            Assert.AreEqual(9d, host.Number("GRESVALUE"));
+        }
+    }
+
+    [TestMethod]
+    public void ResolutionFunctionsRejectInvalidSelectorsAndArgumentCounts()
+    {
+        foreach (var function in new[] { "TRES", "GRES" })
+        foreach (var argument in new[] { "", "-1", "2", "0.5", "\"0\"", "0,1", "SQR(-1)" })
+        {
+            var host = new Host("");
+            host.Execute("RESULT=" + function + "(" + argument + ")");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?", function + "(" + argument + ")");
+            Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("RESULT"));
+        }
+    }
+
+    [TestMethod]
     public void PsetAndPlotShareColorAndCursorAndDrawWhileHidden()
     {
         using var window = new MainWindow();
@@ -937,7 +976,7 @@ public class ContinuationTests
         public int SkipPumps;
         public bool QuitFlag => false;
         public int OutputColumn => 0;
-        public Resolution ScreenResolution => Resolution.Pixels640X200Characters80X25;
+        public Resolution ScreenResolution { get; set; } = Resolution.Pixels640X200Characters80X25;
         public void SetScreenResolution(Resolution resolution, bool preserveContents = false) { }
         public void Write(string text) => Output.Append(text);
         public void WriteLine(string text) => Output.AppendLine(text);

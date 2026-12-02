@@ -586,6 +586,18 @@ public class Interpreter
                                         key[0] < 32 || key[0] == '\\' ? key[0] : Petscii.Encode(key[0])));
                             }
                             break;
+                        case "TRES":
+                        case "GRES":
+                            {
+                                var axis = Number(_data.Pop());
+                                if (!axis.IsInt(0, 1))
+                                    throw new InvalidOperationException($"{p.Name} requires 0 (width) or 1 (height).");
+                                var size = p.Name == "TRES"
+                                    ? ResolutionHelper.GetCharacterMapSize(_terminal.ScreenResolution)
+                                    : ResolutionHelper.GetPixelSize(_terminal.ScreenResolution, 0, 0);
+                                _data.Push(new IntValue(axis == 0 ? size.Width : size.Height));
+                            }
+                            break;
                         case "KEYDOWN":
                             {
                                 var code = Number(_data.Pop());
