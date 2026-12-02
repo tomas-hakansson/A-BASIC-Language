@@ -82,4 +82,17 @@ public static class SampleProgramConstants
 780 DATA 1,0,0,1,1,1,2,1,1,2
 ";
 
+    public const string SineWave = @"10 COLOR 0,10
+20 COLOR 2,10
+30 COLOR 1,2
+40 COLOR 3,8
+50 CLS
+60 GRAPHICS 1,1
+70 W=GRES(0):H=GRES(1)
+80 PI=4*ATN(1)
+90 FOR X=0 TO W-1
+100 Y=INT(H/2-(H/2-1)*SIN(2*PI*X/(W-1)))
+110 PSET X,Y
+120 NEXT X
+";
 }

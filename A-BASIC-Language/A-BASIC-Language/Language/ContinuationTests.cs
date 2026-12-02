@@ -54,6 +54,36 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void ColorTargetThreeSetsOnlyFutureGraphicsColorWithoutMovingCursor()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        new Interpreter("PSET 10,20:COLOR 3,3", false, log).Run(adapter);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(10, 20), terminal.GraphicsCursor);
+        Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[10, 20]);
+        new Interpreter("PLOT 11,20:COLOR 1,6:PSET 12,20", false, log).Run(adapter);
+        Assert.AreEqual(Color.FromArgb(136, 0, 0).ToArgb(), terminal.GraphicsPixels[11, 20]);
+        Assert.AreEqual(terminal.GraphicsPixels[11, 20], terminal.GraphicsPixels[12, 20]);
+        new Interpreter("10 COLOR 3,16\n20 PSET 13,20", true, log).Run(adapter);
+        Assert.AreEqual(16, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(Color.FromArgb(187, 187, 187).ToArgb(), terminal.GraphicsPixels[13, 20]);
+        foreach (var arguments in new[] { "3,0", "3,17", "3,1.5", "4,2", "-1,2", "3.5,2" })
+        {
+            new Interpreter("COLOR " + arguments, false, log).Run(adapter);
+            Assert.AreEqual(16, terminal.GraphicsForegroundColor);
+            Assert.AreEqual(new Point(13, 20), terminal.GraphicsCursor);
+            var host = new Host("");
+            host.Execute("COLOR " + arguments);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?");
+        }
+    }
+
+    [TestMethod]
     public void PsetAndPlotShareColorAndCursorAndDrawWhileHidden()
     {
         using var window = new MainWindow();
@@ -1017,6 +1047,7 @@ public class ContinuationTests
         public void SetCursorVisible(bool visible) => CursorVisible = visible;
         public void ResetAppearance() { }
         public void SetTextColor(int color) { }
+        public void SetGraphicsColor(int color) { }
         public void SetBackgroundColor(int color) { }
         public void SetBorderColor(int color) { }
         public void MainWindowLoadProgram(string source) { }

@@ -120,7 +120,7 @@
         </p>
         <p>
             <b><code>COLOR</code></b><br />
-            Changes the background, text or border color.
+            Changes the background (target 0), text (1), border (2), or graphics foreground (3) using COLOR target, color. Colors range from 1 to 16. COLOR 3 affects subsequent drawing without recoloring existing pixels or moving the graphics cursor.
         </p>
         <p>
             <b><code>CONT</code></b><br />
@@ -379,7 +379,7 @@
             <code>PSET [color,] x, y</code> (alias: <code>PLOT</code>)<br />
             Draws one pixel and moves the independent graphics cursor to (x, y).
             Coordinates are whole numbers with (0, 0) at the top left, excluding the border.
-            An optional color (1–16) also becomes the current graphics foreground color; its default is 2 (white).
+            An optional color (1–16) also becomes the current graphics foreground color; its default is 2 (white). COLOR 3,color sets the same graphics foreground color.
             Off-screen coordinates skip drawing but still update the cursor and any supplied color.
             Drawing updates graphics memory even while GRAPHICS 0 hides it.
             RESET restores the graphics color to 2 and the cursor to (0, 0).

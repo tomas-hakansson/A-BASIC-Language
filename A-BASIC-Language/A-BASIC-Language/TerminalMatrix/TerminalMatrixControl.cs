@@ -252,13 +252,20 @@ public partial class TerminalMatrixControl : UserControl
         UpdateBitmap();
     }
 
+    public void SetGraphicsColor(int color)
+    {
+        if (color < 1 || color > 16)
+            throw new ArgumentOutOfRangeException(nameof(color));
+        GraphicsForegroundColor = color;
+    }
+
     public void PlotPixel(int x, int y, int? color = null)
     {
         if (color.HasValue && (color.Value < 1 || color.Value > 16))
             throw new ArgumentOutOfRangeException(nameof(color));
 
         if (color.HasValue)
-            GraphicsForegroundColor = color.Value;
+            SetGraphicsColor(color.Value);
         GraphicsCursor = new Point(x, y);
 
         if (x < 0 || y < 0 || x >= PixelWidth || y >= PixelHeight)

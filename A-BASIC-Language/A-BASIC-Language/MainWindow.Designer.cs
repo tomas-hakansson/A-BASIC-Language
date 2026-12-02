@@ -44,6 +44,7 @@ namespace A_BASIC_Language
             this.openFrom101BASICComputerGamesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.sampleProgramsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.spaceFlightToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.sineWaveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripSeparator();
             this.shellToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.programDirectoryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -169,7 +170,8 @@ namespace A_BASIC_Language
             // sampleProgramsToolStripMenuItem
             // 
             this.sampleProgramsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.spaceFlightToolStripMenuItem});
+            this.spaceFlightToolStripMenuItem,
+            this.sineWaveToolStripMenuItem});
             this.sampleProgramsToolStripMenuItem.Name = "sampleProgramsToolStripMenuItem";
             this.sampleProgramsToolStripMenuItem.Size = new System.Drawing.Size(293, 22);
             this.sampleProgramsToolStripMenuItem.Text = "Sample programs";
@@ -177,9 +179,16 @@ namespace A_BASIC_Language
             // spaceFlightToolStripMenuItem
             // 
             this.spaceFlightToolStripMenuItem.Name = "spaceFlightToolStripMenuItem";
-            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(136, 22);
+            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.spaceFlightToolStripMenuItem.Text = "Space flight";
             this.spaceFlightToolStripMenuItem.Click += new System.EventHandler(this.spaceFlightToolStripMenuItem_Click);
+            // 
+            // sineWaveToolStripMenuItem
+            // 
+            this.sineWaveToolStripMenuItem.Name = "sineWaveToolStripMenuItem";
+            this.sineWaveToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.sineWaveToolStripMenuItem.Text = "Sine wave";
+            this.sineWaveToolStripMenuItem.Click += new System.EventHandler(this.sineWaveToolStripMenuItem_Click);
             // 
             // toolStripMenuItem3
             // 
@@ -631,5 +640,6 @@ namespace A_BASIC_Language
         private ToolStripMenuItem spaceFlightToolStripMenuItem;
         private ToolStripMenuItem resetToolStripMenuItem;
         private ToolStripButton btnFullscreen;
+        private ToolStripMenuItem sineWaveToolStripMenuItem;
     }
 }

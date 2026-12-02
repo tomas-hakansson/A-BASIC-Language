@@ -540,21 +540,6 @@ public partial class MainWindow : Form
     private void btnSave_Click(object sender, EventArgs e) =>
         saveToolStripMenuItem_Click(sender, e);
 
-    private void spaceFlightToolStripMenuItem_Click(object sender, EventArgs e)
-    {
-        using var x = new SourceCodeDialog();
-        x.SourceCode = SampleProgramConstants.SpaceFlight;
-
-        if (x.ShowDialog(this) != DialogResult.OK)
-            return;
-
-        _session.Break();
-        terminalMatrixControl1.SetProgramLines(x.SourceCode);
-
-        if (SourceCodeDialog.Run)
-            RunProgram();
-    }
-
     private void resetToolStripMenuItem_Click(object sender, EventArgs e)
     {
         using var x = new ResetDialog();
@@ -568,4 +553,25 @@ public partial class MainWindow : Form
 
     private void btnFullscreen_Click(object sender, EventArgs e) =>
         fullscreenToolStripMenuItem_Click(sender, e);
+
+    private void spaceFlightToolStripMenuItem_Click(object sender, EventArgs e) =>
+        RunSampleProgram(SampleProgramConstants.SpaceFlight);
+
+    private void sineWaveToolStripMenuItem_Click(object sender, EventArgs e) =>
+        RunSampleProgram(SampleProgramConstants.SineWave);
+
+    private void RunSampleProgram(string source)
+    {
+        using var x = new SourceCodeDialog();
+        x.SourceCode = source;
+
+        if (x.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        _session.Break();
+        terminalMatrixControl1.SetProgramLines(x.SourceCode);
+
+        if (SourceCodeDialog.Run)
+            RunProgram();
+    }
 }

@@ -1107,8 +1107,8 @@ public class Interpreter
                                 var color = Number(_data.Pop());
                                 var target = Number(_data.Pop());
 
-                                if (!target.IsInt(0, 2))
-                                    throw new InvalidOperationException("COLOR requires a whole number from 0 to 2 for the target.");
+                                if (!target.IsInt(0, 3))
+                                    throw new InvalidOperationException("COLOR requires a whole number from 0 to 3 for the target.");
                                 
                                 if (!color.IsInt(1, 16))
                                     throw new InvalidOperationException("COLOR requires a whole number from 1 to 16 for the color.");
@@ -1123,6 +1123,9 @@ public class Interpreter
                                         break;
                                     case 2:
                                         _terminal.SetBorderColor((int)color);
+                                        break;
+                                    case 3:
+                                        _terminal.SetGraphicsColor((int)color);
                                         break;
                                 }
                             }

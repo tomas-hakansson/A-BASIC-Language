@@ -34,6 +34,7 @@ public interface IBasicTerminal
     void SetCursorVisible(bool visible);
     void ResetAppearance();
     void SetTextColor(int color);
+    void SetGraphicsColor(int color);
     void SetBackgroundColor(int color);
     void SetBorderColor(int color);
     void MainWindowLoadProgram(string source);

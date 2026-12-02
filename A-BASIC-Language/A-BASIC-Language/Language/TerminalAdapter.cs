@@ -96,6 +96,9 @@ public sealed class TerminalAdapter : IBasicTerminal
     internal void Scroll(int mode) =>
         _terminal.ScrollText(mode);
 
+    public void SetGraphicsColor(int color) =>
+        _terminal.SetGraphicsColor(color);
+
     public void SetTextColor(int color) =>
         _terminal.CurrentCursorColor = (byte)(color - 1);
 
