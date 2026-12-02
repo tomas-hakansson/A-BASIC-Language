@@ -47,6 +47,7 @@
                 <li><a href="#datapointer">DATAPOINTER() – current data position</a></li>
                 <li><a href="#examples">Program examples</a></li>
                 <li><a href="#errors">Errors and troubleshooting</a></li>
+                <li><a href="#graphics">High resolution vector graphics</a></li>
                 <li><a href="#limits">Scope and compatibility</a></li>
             </ul>
         </nav>
@@ -78,6 +79,8 @@
                     <tr><td><a href="#scrlock">SCRLOCK</a></td><td>Yes</td><td>Yes</td><td>Pause text output one page at a time or allow continuous scrolling.</td></tr>
                     <tr><td><a href="#scroll">SCROLL</a></td><td>Yes</td><td>Yes</td><td>Set automatic scrolling or shift the text area by one row or column.</td></tr>
                     <tr><td><a href="#cursor">CURSOR</a></td><td>Yes (no effect)</td><td>Yes</td><td>Show or hide the blinking text cursor during program execution.</td></tr>
+                    <tr><td><a href="#graphics">GRAPHICS</a></td><td>Yes</td><td>Yes</td><td>Show or hide the graphics layer, optionally clearing it when enabled.</td></tr>
+                    <tr><td><a href="#pset">PSET / PLOT</a></td><td>Yes</td><td>Yes</td><td>Draw one pixel and update the graphics cursor and optional foreground color.</td></tr>
                     <tr><td><a href="#color">COLOR</a></td><td>Yes</td><td>Yes</td><td>Set background (0), text (1), or border (2) with COLOR target, color. Color values 1–16 select one of the 16 available colors.</td></tr>
                     <tr><td><a href="#input">INPUT</a></td><td>Yes</td><td>Yes</td><td>Read a separate response for each target variable.</td></tr>
                     <tr><td><a href="#keyboard-polling">INKEY$ / INKEY$()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read one buffered character or an empty string without waiting.</td></tr>
@@ -990,15 +993,48 @@ PRINT LOG(100)/LOG(10)</code></pre>
             </table>
             <p>Display intermediate values with PRINT, check lines with LIST and select sufficient screen width. Debug output shows internal operations but has no breakpoints or stepping commands. Floating-point overflow and negative square roots may produce Infinity/NaN instead of BASIC errors. Not all internal resource errors are guaranteed to be caught and presented in the terminal.</p>
         </section>
+        <section id="graphics">
+            <h2>12. High resolution vector graphics</h2>
+            <p>Graphics use a separate pixel layer that stays in place when text scrolls. The display is composed from the background color, graphics (when enabled), text and its cursor, then sprites. Text has a transparent background while graphics are enabled.</p>
+            <p>Coordinates are whole numbers measured in logical screen pixels, excluding the border. The origin (0, 0) is the top left; x increases to the right and y increases downwards. Available resolutions are 160 × 200, 320 × 200, 480 × 200 and 640 × 200 pixels. Resizing the application window scales the display without changing these coordinates.</p>
+            <article id="graphics-mode">
+                <h3>GRAPHICS – show, hide or clear graphics</h3>
+                <pre><code>GRAPHICS mode[, clear]</code></pre>
+                <ul>
+                    <li><code>GRAPHICS 0</code> is the default: graphics are hidden, but their contents are retained. The second argument is ignored.</li>
+                    <li><code>GRAPHICS 1</code> or <code>GRAPHICS 1,0</code> shows the existing graphics layer.</li>
+                    <li><code>GRAPHICS 1,1</code> clears the graphics layer and enables it. Clearing leaves transparent pixels through which the background is visible.</li>
+                </ul>
+                <p>Mode and the clear flag (when enabled) must be 0 or 1. Drawing commands update graphics memory even when graphics are hidden.</p>
+            </article>
+            <article id="pset">
+                <h3>PSET / PLOT – draw a point</h3>
+                <pre><code>PSET x, y
+PSET color, x, y
+PLOT x, y
+PLOT color, x, y</code></pre>
+                <p>PSET and its alias PLOT draw one pixel and move the independent graphics cursor to (x, y). The initial graphics cursor is (0, 0). Without a color argument, the current graphics foreground color is used; its initial value is 2 (white). Supplying a color also makes it the current graphics foreground color for subsequent drawing. Graphics color is independent of the text color set by COLOR.</p>
+                <p>Color must be a whole number from 1 to 16, using the <a href="#color">COLOR palette</a>. Coordinates must be signed 32-bit whole numbers. If a point lies outside the visible area, no pixel is drawn, but the graphics cursor and any supplied color are still updated.</p>
+                <pre><code>10 GRAPHICS 1,1
+20 PSET 3,100,50
+30 PLOT 101,50
+40 PSET 2,160,100</code></pre>
+                <p>This clears and enables graphics, draws two red pixels using color 3, and then draws a white pixel using color 2.</p>
+            </article>
+            <h3>Clearing, reset and resolution changes</h3>
+            <p>CLS without a resolution change and text scrolling leave graphics intact. RESET SOFT and RESET HARD clear and disable graphics, restore the graphics foreground color to 2, and return the graphics cursor to (0, 0). A standalone GCLS command is not yet implemented; use GRAPHICS 1,1 to clear and enable the layer.</p>
+            <p>Resolution changes preserve or clear graphics in the same way as text. A preserving change keeps pixels at the same coordinates, crops them when shrinking, and leaves newly added space transparent when enlarging. A clearing change clears the graphics layer. Resolution changes retain the graphics visibility setting.</p>
+            <p>Individual pixel drawing is currently supported. Further vector drawing commands such as LINE, DRAW and CIRCLE are not yet implemented.</p>
+        </section>
         <section id="limits">
-            <h2>12. Scope and compatibility</h2>
+            <h2>13. Scope and compatibility</h2>
             <p>This reference follows the active parser and interpreter. Older parser files and historical ambitions in the README do not define current support. Bundled game sources are sample material: a bundled file does not guarantee that all its language features are supported.</p>
             <ul>
                 <li>No full Altair BASIC compatibility. RND, string addition and automatic array creation have the deviations described above.</li>
                 <li>DATA and READ require numbered program lines. DATA supports numeric and quoted string literals; RESTORE resets to the beginning and does not accept a line number.</li>
                 <li>WHILE/WEND, DO/LOOP, multiline IF blocks, ELSEIF and SELECT CASE are not supported.</li>
                 <li>MERGE, DELETE, EDIT and CLEAR are not implemented terminal commands. Delete a line with a number on its own, clear the entire program with NEW, or renumber it with <a href="#renumber">RENUMBER</a>. Use <a href="#cont">CONT</a> to resume a program paused by STOP or Ctrl+C.</li>
-                <li>No implemented graphics, sound or cursor statements such as PLOT, DRAW, LINE, CIRCLE, SOUND, BEEP or LOCATE. COLOR supports background, text, and border colors. The resolutions' pixel dimensions are display modes, not a BASIC graphics API.</li>
+                <li>High resolution graphics support <a href="#graphics">GRAPHICS</a> and <a href="#pset">PSET / PLOT</a> for drawing individual pixels on an independent graphics layer. DRAW, LINE and CIRCLE are not implemented. SOUND, BEEP and LOCATE are not implemented. COLOR supports background, text, and border colors.</li>
                 <li>No BASIC file handling with OPEN, CLOSE, PRINT# or INPUT#.</li>
                 <li>No implemented machine code, networking, process or system commands in the language.</li>
                 <li>No implemented TIMER function; INKEY$ and GET support nonblocking keyboard polling.</li>
@@ -1006,7 +1042,7 @@ PRINT LOG(100)/LOG(10)</code></pre>
             </ul>
         </section>
     <section id="install">
-        <h2>13. Download and install</h2>
+        <h2>14. Download and install</h2>
         <p>An installer will be made available with version 1.0. Until then, please use the <a href="https://github.com/tomas-hakansson/A-BASIC-Language" target="_blank">source code</a> to compile and try it out.</p>
     </section>
     </main><footer><p>ABL – A BASIC Language · developed by Tomas Håkansson and Anders Hesselbom.</p></footer>
