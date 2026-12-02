@@ -369,6 +369,16 @@ public class BasicParser
                     case "RESET":
                         Reset();
                         break;
+                    case "GRAPHICS":
+                        Expression();
+
+                        if (Maybe(','))
+                            Expression();
+                        else
+                            Generate(new AblNumber(0));
+                        
+                        Generate(new AblProcedure("GRAPHICS"));
+                        break;
                     case "SCROLL":
                     case "SLEEP":
                         Expression();
@@ -385,13 +395,17 @@ public class BasicParser
                         break;
                     case "BLOAD":
                         Expression();
+
                         if (Maybe(','))
                         {
                             Expression();
                             Generate(new AblProcedure("BLOADAT"));
                         }
                         else
+                        {
                             Generate(new AblProcedure("BLOAD"));
+                        }
+
                         break;
                     case "RANDOMIZE":
                         Generate(new AblProcedure("RANDOMIZE"));
@@ -404,7 +418,9 @@ public class BasicParser
                             SkipStatement();
                             break;
                         }
+
                         Expression();
+
                         if (statement == "LOAD")
                         {
                             if (Maybe(','))
@@ -1871,7 +1887,7 @@ public class BasicParser
     }
 
     private static Regex StatementRegex() =>
-        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|SCNCLR|SCRLOCK|SCROLL|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|SCNCLR|SCRLOCK|SCROLL|GRAPHICS|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static Regex VariableRegex() =>
         new(@"\G(?<var>[A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);

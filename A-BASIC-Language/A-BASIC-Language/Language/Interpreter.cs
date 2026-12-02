@@ -1133,8 +1133,25 @@ public class Interpreter
                             break;
                         case "SCRLOCK":
                             var scrollLock = Number(_data.Pop()) != 0;
+
                             if (_terminal is TerminalAdapter lockingTerminal)
                                 lockingTerminal.SetScrollLock(scrollLock);
+                            break;
+                        case "GRAPHICS":
+                            {
+                                var clearValue = _data.Pop();
+                                var enabled = Number(_data.Pop());
+
+                                if (!enabled.IsInt(0, 1))
+                                    throw new InvalidOperationException("GRAPHICS requires 0 or 1 for the mode.");
+                                
+                                var clear = enabled == 1 ? Number(clearValue) : 0;
+
+                                if (enabled == 1 && !clear.IsInt(0, 1))
+                                    throw new InvalidOperationException("GRAPHICS requires 0 or 1 for the clear flag.");
+                                
+                                _terminal.SetGraphics(enabled == 1, enabled == 1 && clear == 1);
+                            }
                             break;
                         case "SCROLL":
                             {

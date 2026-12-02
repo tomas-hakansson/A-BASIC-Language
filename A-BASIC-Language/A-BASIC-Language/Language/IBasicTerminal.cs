@@ -27,6 +27,7 @@ public interface IBasicTerminal
     void SetKeyboardPolling(bool enabled);
     void PumpEvents();
     void ClearScreen();
+    void SetGraphics(bool enabled, bool clear);
     void SetTextRenderLimit(int limit);
     void SetCursorVisible(bool visible);
     void ResetAppearance();

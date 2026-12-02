@@ -239,6 +239,8 @@ public partial class TerminalMatrixControl : UserControl
     public ProgramLineDictionary ProgramLines { get; } = new();
     public int[,] Background24Bit { get; private set; }
     public bool UseBackground24Bit { get; set; }
+    public bool GraphicsEnabled { get; private set; }
+    internal int[,] GraphicsPixels { get; private set; } = new int[0, 0];
     public Action<Graphics>? ControlOverlayPainter { get; set; }
     public bool AutoProgramManagement { get; set; }
     public bool UnlimitedInput { get; set; }
@@ -259,6 +261,15 @@ public partial class TerminalMatrixControl : UserControl
         QuitFlag = false;
         HasFocus = true;
         InitializeComponent();
+    }
+
+    public void SetGraphics(bool enabled, bool clear)
+    {
+        if (enabled && clear)
+            Array.Clear(GraphicsPixels, 0, GraphicsPixels.Length);
+
+        GraphicsEnabled = enabled;
+        UpdateBitmap();
     }
 
     public void SetBackgroundColor(byte color)
@@ -450,6 +461,7 @@ public partial class TerminalMatrixControl : UserControl
         _pixelMap = new Pixelmap(_fastBitmap);
         _resolutionIncorrect = false;
         Background24Bit = new int[size.Width, size.Height];
+        GraphicsPixels = new int[PixelWidth, PixelHeight];
 
         Clear();
     }
@@ -460,6 +472,7 @@ public partial class TerminalMatrixControl : UserControl
         var colors = _characterColorMap;
         var terminations = _terminations;
         var background = Background24Bit;
+        var graphics = GraphicsPixels;
         var cursor = CursorPosition;
 
         SetResolution(resolution);
@@ -475,6 +488,9 @@ public partial class TerminalMatrixControl : UserControl
             }
 
         Array.Copy(terminations, _terminations, rows);
+        for (var x = 0; x < Math.Min(graphics.GetLength(0), PixelWidth); x++)
+            for (var y = 0; y < Math.Min(graphics.GetLength(1), PixelHeight); y++)
+                GraphicsPixels[x, y] = graphics[x, y];
 
         var pixelColumns = Math.Min(background.GetLength(0), Background24Bit.GetLength(0)) - BorderWidth;
         var pixelRows = Math.Min(background.GetLength(1), Background24Bit.GetLength(1)) - BorderHeight;
@@ -731,6 +747,7 @@ public partial class TerminalMatrixControl : UserControl
 
         try
         {
+            _pixelMap.Clear(_palette.GetColor(BackgroundColor));
             underText?.Invoke(_pixelMap);
 
             if (UseBackground24Bit)
@@ -739,6 +756,12 @@ public partial class TerminalMatrixControl : UserControl
                     for (var x = 0; x < _pixelMap.Width; x++)
                         _pixelMap.SetPixel(x, y, Color.FromArgb(Background24Bit[x, y]));
             }
+
+            if (GraphicsEnabled)
+                for (var y = 0; y < PixelHeight; y++)
+                    for (var x = 0; x < PixelWidth; x++)
+                        if (GraphicsPixels[x, y] != 0)
+                            _pixelMap.SetPixel(x + BorderWidth, y + BorderHeight, Color.FromArgb(GraphicsPixels[x, y]));
 
             for (var y = TextRenderLimit; y < CharacterHeight; y++)
             {
@@ -756,7 +779,10 @@ public partial class TerminalMatrixControl : UserControl
                     }
                     else if (_characterMap[x, y] > 0)
                     {
-                        _fontMonochromeSprite.DrawOpaque(_pixelMap, _characterMap[x, y], pixelX, pixelY, _palette.GetColor(_characterColorMap[x, y]), _palette.GetColor(BackgroundColor));
+                        if (GraphicsEnabled)
+                            _fontMonochromeSprite.Draw(_pixelMap, _characterMap[x, y], pixelX, pixelY, _palette.GetColor(_characterColorMap[x, y]));
+                        else
+                            _fontMonochromeSprite.DrawOpaque(_pixelMap, _characterMap[x, y], pixelX, pixelY, _palette.GetColor(_characterColorMap[x, y]), _palette.GetColor(BackgroundColor));
                     }
                 }
             }

@@ -15,6 +15,100 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void ResetClearsAndDisablesGraphicsEvenWhenAlreadyHidden()
+    {
+        foreach (var hard in new[] { false, true })
+        foreach (var enabled in new[] { false, true })
+        {
+            using var window = new MainWindow();
+            var field = typeof(MainWindow).GetField("terminalMatrixControl1",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var terminal = (TerminalMatrixControl)field!.GetValue(window)!;
+            terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+            var adapter = new TerminalAdapter(window, terminal);
+            terminal.GraphicsPixels[100, 50] = Color.Red.ToArgb();
+            terminal.SetGraphics(enabled, false);
+            var session = new BasicSession();
+            session.Reset(hard, adapter, () => { });
+            Assert.IsFalse(terminal.GraphicsEnabled);
+            Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == 0));
+            terminal.SetGraphics(true, false);
+            Assert.AreEqual(0, terminal.GraphicsPixels[100, 50]);
+        }
+    }
+
+    [TestMethod]
+    public void GraphicsResolutionChangesPreserveCropAndClearLikeText()
+    {
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        terminal.SetGraphics(true, false);
+        terminal.GraphicsPixels[100, 50] = Color.Red.ToArgb();
+        terminal.GraphicsPixels[300, 199] = Color.Blue.ToArgb();
+        terminal.ResizePreservingContents(Resolution.Pixels640X200Characters80X25);
+        Assert.IsTrue(terminal.GraphicsEnabled);
+        Assert.AreEqual(640, terminal.GraphicsPixels.GetLength(0));
+        Assert.AreEqual(200, terminal.GraphicsPixels.GetLength(1));
+        Assert.AreEqual(Color.Red.ToArgb(), terminal.GraphicsPixels[100, 50]);
+        Assert.AreEqual(Color.Blue.ToArgb(), terminal.GraphicsPixels[300, 199]);
+        Assert.AreEqual(0, terminal.GraphicsPixels[500, 50]);
+
+        terminal.SetGraphics(false, false);
+        terminal.ResizePreservingContents(Resolution.Pixels160X200Characters20X25);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Assert.AreEqual(160, terminal.GraphicsPixels.GetLength(0));
+        Assert.AreEqual(Color.Red.ToArgb(), terminal.GraphicsPixels[100, 50]);
+        terminal.ResizePreservingContents(Resolution.Pixels480X200Characters60X25);
+        Assert.AreEqual(0, terminal.GraphicsPixels[300, 199]);
+        Assert.AreEqual(Color.Red.ToArgb(), terminal.GraphicsPixels[100, 50]);
+
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Assert.AreEqual(320, terminal.GraphicsPixels.GetLength(0));
+        Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == 0));
+    }
+
+    [TestMethod]
+    public void GraphicsVisibilityPreservesPixelsAndClearOnlyAppliesWhenEnabled()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Color RenderedPixel()
+        {
+            var field = typeof(TerminalMatrixControl).GetField("_fastBitmap",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            return ((Bitmap)field!.GetValue(terminal)!).GetPixel(100 + terminal.BorderWidth, 50 + terminal.BorderHeight);
+        }
+        terminal.GraphicsPixels[100, 50] = Color.Red.ToArgb();
+
+        new Interpreter("GRAPHICS 1", false, log).Run(adapter);
+        Assert.IsTrue(terminal.GraphicsEnabled);
+        Assert.AreEqual(Color.Red.ToArgb(), RenderedPixel().ToArgb());
+        new Interpreter("GRAPHICS 0,1", false, log).Run(adapter);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Assert.AreNotEqual(Color.Red.ToArgb(), RenderedPixel().ToArgb());
+        Assert.AreEqual(Color.Red.ToArgb(), terminal.GraphicsPixels[100, 50]);
+        new Interpreter("GRAPHICS 1,0:CLS:SCROLL 2", false, log).Run(adapter);
+        Assert.IsTrue(terminal.GraphicsEnabled);
+        Assert.AreEqual(Color.Red.ToArgb(), terminal.GraphicsPixels[100, 50]);
+        new Interpreter("GRAPHICS 1,1", false, log).Run(adapter);
+        Assert.IsTrue(terminal.GraphicsEnabled);
+        Assert.AreEqual(0, terminal.GraphicsPixels[100, 50]);
+        Assert.AreNotEqual(Color.Red.ToArgb(), RenderedPixel().ToArgb());
+
+        foreach (var argument in new[] { "", "1,", "1,0,1" })
+        {
+            var host = new Host("");
+            host.Execute("GRAPHICS " + argument);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "Syntax error");
+        }
+    }
+
+    [TestMethod]
     public void ScrollLockCountsPhysicalRowsAndConsumesContinuationKeys()
     {
         using var window = new MainWindow();
@@ -821,6 +915,8 @@ public class ContinuationTests
         }
         public void SetTextRenderLimit(int limit) { }
         public bool CursorVisible = true;
+        public void SetGraphics(bool enabled, bool clear) { }
+
         public void SetCursorVisible(bool visible) => CursorVisible = visible;
         public void ResetAppearance() { }
         public void SetTextColor(int color) { }

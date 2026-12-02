@@ -63,6 +63,9 @@ public sealed class TerminalAdapter : IBasicTerminal
         _terminal.SetStartPosition(0, _terminal.CursorPosition.Y);
     }
 
+    public void SetGraphics(bool enabled, bool clear) =>
+        _terminal.SetGraphics(enabled, clear);
+
     public void SetTextRenderLimit(int limit) =>
         _terminal.SetTextRenderLimit(limit);
 

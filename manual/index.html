@@ -371,6 +371,12 @@
             ON is the default. With SCROLL 1, pauses text output after 24 screen rows and shows ...more... on the last row. Press any key to continue, or Ctrl+C to cancel. Cancellation reports User break. in a running program and User interrupt. in direct mode. OFF allows continuous scrolling. SCROLL 0 ignores this setting but retains it for SCROLL 1.
         </p>
         <p>
+            <b><code>GRAPHICS</code></b><br />
+            <code>GRAPHICS mode[, clear]</code><br />
+            Mode 0 (the default) hides graphics without erasing them. Mode 1 displays the independent graphics layer behind text and the cursor, with sprites on top.
+            The optional clear flag defaults to 0; 1 clears the graphics layer when enabling it. The second argument is ignored in mode 0.
+            Text scrolling and CLS do not erase graphics. RESET (SOFT or HARD) clears and disables graphics. Resolution changes preserve or clear graphics just like text; preserved graphics are cropped when shrinking and new pixels are transparent when enlarging. Coordinates use the screen's logical pixels, excluding the border.
+            <br /><br />
             <b><code>SCROLL</code></b><br />
             Controls automatic scrolling or shifts the text area.
         </p>

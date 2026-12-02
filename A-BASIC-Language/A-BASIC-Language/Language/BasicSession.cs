@@ -119,16 +119,22 @@ public sealed class BasicSession
     private void ApplyReset(bool hard, IBasicTerminal terminal, Action clearProgram)
     {
         InvalidateContinuation();
+        terminal.SetGraphics(true, clear: true);
+        terminal.SetGraphics(false, clear: false);
         terminal.ResetAppearance();
+
         if (hard)
             clearProgram();
+        
         _state.Clear();
         DataDirectory = null;
         ProgramFile = null;
         terminal.SetTextRenderLimit(0);
         terminal.ClearScreen();
+        
         if (terminal is TerminalAdapter adapter)
             adapter.HomeCursor();
+        
         terminal.WriteLine(hard ? "Hard reset." : "Soft reset.");
         terminal.WriteLine(true, "Ready.");
     }

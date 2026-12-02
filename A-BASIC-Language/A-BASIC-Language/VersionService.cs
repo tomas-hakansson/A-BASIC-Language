@@ -26,6 +26,7 @@ public class VersionService
     public string GetAboutBoxText()
     {
         var v = GetCurrentVersion();
+
         return $@"ABL - A BASIC Language v{v}
 
 An Altair BASIC player, written by Tomas Håkansson and Anders Hesselbom";
@@ -40,6 +41,7 @@ An Altair BASIC player, written by Tomas Håkansson and Anders Hesselbom";
                 FileName = "https://abl.winsoft.se/",
                 UseShellExecute = true
             };
+
             Process.Start(startInfo);
         }
         catch (Exception ex)
@@ -57,6 +59,7 @@ An Altair BASIC player, written by Tomas Håkansson and Anders Hesselbom";
                 FileName = "https://github.com/tomas-hakansson/A-BASIC-Language/blob/master/README.md",
                 UseShellExecute = true
             };
+
             Process.Start(startInfo);
         }
         catch (Exception ex)
