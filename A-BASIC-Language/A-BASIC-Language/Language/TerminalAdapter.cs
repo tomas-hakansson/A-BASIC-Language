@@ -66,6 +66,12 @@ public sealed class TerminalAdapter : IBasicTerminal
     public void SetGraphics(bool enabled, bool clear) =>
         _terminal.SetGraphics(enabled, clear);
 
+    public void ResetGraphics() =>
+        _terminal.ResetGraphics();
+
+    public void PlotPixel(int x, int y, int? color = null) =>
+        _terminal.PlotPixel(x, y, color);
+
     public void SetTextRenderLimit(int limit) =>
         _terminal.SetTextRenderLimit(limit);
 

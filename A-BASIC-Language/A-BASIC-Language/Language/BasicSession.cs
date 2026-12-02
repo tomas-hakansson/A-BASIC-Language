@@ -119,8 +119,7 @@ public sealed class BasicSession
     private void ApplyReset(bool hard, IBasicTerminal terminal, Action clearProgram)
     {
         InvalidateContinuation();
-        terminal.SetGraphics(true, clear: true);
-        terminal.SetGraphics(false, clear: false);
+        terminal.ResetGraphics();
         terminal.ResetAppearance();
 
         if (hard)

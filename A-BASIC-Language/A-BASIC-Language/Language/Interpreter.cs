@@ -1137,6 +1137,17 @@ public class Interpreter
                             if (_terminal is TerminalAdapter lockingTerminal)
                                 lockingTerminal.SetScrollLock(scrollLock);
                             break;
+                        case "PSET":
+                        case "#PSET-WITH-COLOR":
+                            {
+                                var y = GraphicsInteger(_data.Pop(), "y");
+                                var x = GraphicsInteger(_data.Pop(), "x");
+                                int? color = p.Name == "#PSET-WITH-COLOR"
+                                    ? GraphicsInteger(_data.Pop(), "color", 1, 16)
+                                    : null;
+                                _terminal.PlotPixel(x, y, color);
+                            }
+                            break;
                         case "GRAPHICS":
                             {
                                 var clearValue = _data.Pop();
@@ -1501,6 +1512,14 @@ public class Interpreter
             throw new InvalidOperationException("The memory address must be a whole number from 0 to 65535.");
 
         return (int)address;
+    }
+
+    private static int GraphicsInteger(ValueBase value, string argument, int min = int.MinValue, int max = int.MaxValue)
+    {
+        var number = Number(value);
+        if (!number.IsInt(min, max))
+            throw new InvalidOperationException($"PSET requires {argument} to be a whole number from {min} to {max}.");
+        return (int)number;
     }
 
     private static int BlockSpriteInteger(ValueBase value, string command, string argument, int min = int.MinValue, int max = int.MaxValue)

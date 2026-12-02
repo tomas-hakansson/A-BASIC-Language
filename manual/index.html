@@ -371,6 +371,15 @@
             ON is the default. With SCROLL 1, pauses text output after 24 screen rows and shows ...more... on the last row. Press any key to continue, or Ctrl+C to cancel. Cancellation reports User break. in a running program and User interrupt. in direct mode. OFF allows continuous scrolling. SCROLL 0 ignores this setting but retains it for SCROLL 1.
         </p>
         <p>
+            <b><code>PSET</code> / <code>PLOT</code></b><br />
+            <code>PSET [color,] x, y</code> (alias: <code>PLOT</code>)<br />
+            Draws one pixel and moves the independent graphics cursor to (x, y).
+            Coordinates are whole numbers with (0, 0) at the top left, excluding the border.
+            An optional color (1–16) also becomes the current graphics foreground color; its default is 2 (white).
+            Off-screen coordinates skip drawing but still update the cursor and any supplied color.
+            Drawing updates graphics memory even while GRAPHICS 0 hides it.
+            RESET restores the graphics color to 2 and the cursor to (0, 0).
+            <br /><br />
             <b><code>GRAPHICS</code></b><br />
             <code>GRAPHICS mode[, clear]</code><br />
             Mode 0 (the default) hides graphics without erasing them. Mode 1 displays the independent graphics layer behind text and the cursor, with sprites on top.

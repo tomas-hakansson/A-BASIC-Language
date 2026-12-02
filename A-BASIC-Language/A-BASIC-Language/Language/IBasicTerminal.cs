@@ -28,6 +28,8 @@ public interface IBasicTerminal
     void PumpEvents();
     void ClearScreen();
     void SetGraphics(bool enabled, bool clear);
+    void ResetGraphics();
+    void PlotPixel(int x, int y, int? color = null);
     void SetTextRenderLimit(int limit);
     void SetCursorVisible(bool visible);
     void ResetAppearance();

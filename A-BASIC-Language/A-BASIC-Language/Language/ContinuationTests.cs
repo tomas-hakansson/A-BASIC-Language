@@ -15,6 +15,60 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void PsetAndPlotShareColorAndCursorAndDrawWhileHidden()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        Assert.AreEqual(2, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(Point.Empty, terminal.GraphicsCursor);
+        new Interpreter("PSET 10,20", false, log).Run(adapter);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[10, 20]);
+        Assert.AreEqual(new Point(10, 20), terminal.GraphicsCursor);
+        new Interpreter("PLOT 3,30,40:PSET 31,41", false, log).Run(adapter);
+        Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(31, 41), terminal.GraphicsCursor);
+        Assert.AreEqual(Color.FromArgb(136, 0, 0).ToArgb(), terminal.GraphicsPixels[30, 40]);
+        Assert.AreEqual(terminal.GraphicsPixels[30, 40], terminal.GraphicsPixels[31, 41]);
+
+        var before = terminal.GraphicsPixels.Cast<int>().ToArray();
+        new Interpreter("PSET 7,-1,200", false, log).Run(adapter);
+        Assert.AreEqual(7, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(-1, 200), terminal.GraphicsCursor);
+        CollectionAssert.AreEqual(before, terminal.GraphicsPixels.Cast<int>().ToArray());
+        new Interpreter("PLOT 320,-1", false, log).Run(adapter);
+        Assert.AreEqual(new Point(320, -1), terminal.GraphicsCursor);
+        Assert.AreEqual(7, terminal.GraphicsForegroundColor);
+        CollectionAssert.AreEqual(before, terminal.GraphicsPixels.Cast<int>().ToArray());
+        new Interpreter("GRAPHICS 1:PLOT 319,199:PSET 1,0,0", false, log).Run(adapter);
+        Assert.AreEqual(Color.FromArgb(0, 0, 170).ToArgb(), terminal.GraphicsPixels[319, 199]);
+        Assert.AreEqual(Color.Black.ToArgb(), terminal.GraphicsPixels[0, 0]);
+        Assert.AreEqual(1, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(Point.Empty, terminal.GraphicsCursor);
+
+        new Interpreter("10 PLOT 16,2+3,4*2\n20 PSET 6,9", true, log).Run(adapter);
+        Assert.AreEqual(16, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(6, 9), terminal.GraphicsCursor);
+        Assert.AreEqual(terminal.GraphicsPixels[5, 8], terminal.GraphicsPixels[6, 9]);
+    }
+
+    [TestMethod]
+    public void PsetAndPlotRejectMalformedOrInvalidArguments()
+    {
+        foreach (var command in new[] { "PSET", "PLOT" })
+        foreach (var arguments in new[] { "", "1", "1,", "1,2,3,4", "0,1,2", "17,1,2",
+            "1.5,2", "1,2.5", "2.5,1,2", "2147483648,1", "1,-2147483649", "\"red\",1,2" })
+        {
+            var host = new Host("");
+            host.Execute(command + " " + arguments);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?", command + " " + arguments);
+        }
+    }
+
+    [TestMethod]
     public void ResetClearsAndDisablesGraphicsEvenWhenAlreadyHidden()
     {
         foreach (var hard in new[] { false, true })
@@ -26,11 +80,13 @@ public class ContinuationTests
             var terminal = (TerminalMatrixControl)field!.GetValue(window)!;
             terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
             var adapter = new TerminalAdapter(window, terminal);
-            terminal.GraphicsPixels[100, 50] = Color.Red.ToArgb();
+            terminal.PlotPixel(100, 50, 3);
             terminal.SetGraphics(enabled, false);
             var session = new BasicSession();
             session.Reset(hard, adapter, () => { });
             Assert.IsFalse(terminal.GraphicsEnabled);
+            Assert.AreEqual(2, terminal.GraphicsForegroundColor);
+            Assert.AreEqual(Point.Empty, terminal.GraphicsCursor);
             Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == 0));
             terminal.SetGraphics(true, false);
             Assert.AreEqual(0, terminal.GraphicsPixels[100, 50]);
@@ -916,6 +972,8 @@ public class ContinuationTests
         public void SetTextRenderLimit(int limit) { }
         public bool CursorVisible = true;
         public void SetGraphics(bool enabled, bool clear) { }
+        public void ResetGraphics() { }
+        public void PlotPixel(int x, int y, int? color = null) { }
 
         public void SetCursorVisible(bool visible) => CursorVisible = visible;
         public void ResetAppearance() { }

@@ -240,6 +240,34 @@ public partial class TerminalMatrixControl : UserControl
     public int[,] Background24Bit { get; private set; }
     public bool UseBackground24Bit { get; set; }
     public bool GraphicsEnabled { get; private set; }
+    public int GraphicsForegroundColor { get; private set; } = 2;
+    public Point GraphicsCursor { get; private set; } = Point.Empty;
+
+    public void ResetGraphics()
+    {
+        Array.Clear(GraphicsPixels, 0, GraphicsPixels.Length);
+        GraphicsEnabled = false;
+        GraphicsForegroundColor = 2;
+        GraphicsCursor = Point.Empty;
+        UpdateBitmap();
+    }
+
+    public void PlotPixel(int x, int y, int? color = null)
+    {
+        if (color.HasValue && (color.Value < 1 || color.Value > 16))
+            throw new ArgumentOutOfRangeException(nameof(color));
+
+        if (color.HasValue)
+            GraphicsForegroundColor = color.Value;
+        GraphicsCursor = new Point(x, y);
+
+        if (x < 0 || y < 0 || x >= PixelWidth || y >= PixelHeight)
+            return;
+
+        GraphicsPixels[x, y] = _palette.GetColor(GraphicsForegroundColor - 1).ToArgb();
+        if (GraphicsEnabled)
+            UpdateBitmap();
+    }
     internal int[,] GraphicsPixels { get; private set; } = new int[0, 0];
     public Action<Graphics>? ControlOverlayPainter { get; set; }
     public bool AutoProgramManagement { get; set; }
