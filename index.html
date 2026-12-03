@@ -37,6 +37,7 @@
                 <li><a href="#on-goto">ON … GOTO – select a jump target</a></li>
                 <li><a href="#on-gosub">ON … GOSUB – select a subroutine</a></li>
                 <li><a href="#functions">Working functions</a></li>
+                <li><a href="#timer">TIMER() – elapsed milliseconds and benchmarking</a></li>
                 <li><a href="#resolution-functions">TRES and GRES – terminal dimensions</a></li>
                 <li><a href="#charat">CHARAT – read a screen character</a></li>
                 <li><a href="#keyboard-polling">INKEY$ and GET – keyboard polling</a></li>
@@ -49,6 +50,7 @@
                 <li><a href="#examples">Program examples</a></li>
                 <li><a href="#errors">Errors and troubleshooting</a></li>
                 <li><a href="#graphics">High resolution vector graphics</a></li>
+                <li><a href="#screen-updates">FAST / SLOW – screen updates</a></li>
                 <li><a href="#limits">Scope and compatibility</a></li>
             </ul>
         </nav>
@@ -80,6 +82,7 @@
                     <tr><td><a href="#scrlock">SCRLOCK</a></td><td>Yes</td><td>Yes</td><td>Pause text output one page at a time or allow continuous scrolling.</td></tr>
                     <tr><td><a href="#scroll">SCROLL</a></td><td>Yes</td><td>Yes</td><td>Set automatic scrolling or shift the text area by one row or column.</td></tr>
                     <tr><td><a href="#cursor">CURSOR</a></td><td>Yes (no effect)</td><td>Yes</td><td>Show or hide the blinking text cursor during program execution.</td></tr>
+                    <tr><td><a href="#screen-updates">FAST / SLOW</a></td><td>No</td><td>Yes</td><td>Freeze screen updates or show all pending changes and resume automatic updates.</td></tr>
                     <tr><td><a href="#graphics">GRAPHICS</a></td><td>Yes</td><td>Yes</td><td>Show or hide the graphics layer, optionally clearing it when enabled.</td></tr>
                     <tr><td><a href="#resolution-functions">TRES(axis) / GRES(axis)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read the current text or pixel dimensions; axis 0 selects width and 1 selects height.</td></tr>
                     <tr><td><a href="#pset">PSET / PLOT</a></td><td>Yes</td><td>Yes</td><td>Draw one pixel and update the graphics cursor and optional foreground color.</td></tr>
@@ -92,6 +95,7 @@
                     <tr><td><a href="#data">DATA</a></td><td>No</td><td>Yes</td><td>Supply comma-separated numeric and quoted string literals.</td></tr>
                     <tr><td><a href="#read">READ</a></td><td>No</td><td>Yes</td><td>Assign successive DATA values to variables or array elements.</td></tr>
                     <tr><td><a href="#restore">RESTORE</a></td><td>Yes</td><td>Yes</td><td>Reset the data pointer to zero.</td></tr>
+                    <tr><td><a href="#timer">TIMER()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Return elapsed milliseconds since ABL started as a double-precision number.</td></tr>
                     <tr><td><a href="#datapointer">DATAPOINTER()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Return the zero-based data pointer as an integer.</td></tr>
                     <tr><td><a href="#if">IF … THEN … ELSE</a></td><td>Yes</td><td>Yes</td><td>Select a statement branch or jump to a calculated line number. THEN and ELSE are parts of IF, not standalone statements.</td></tr>
                     <tr><td><a href="#goto">GOTO / GO TO</a></td><td>Limited</td><td>Yes</td><td>Jump within the source currently being executed. A direct command cannot access line labels in the stored program.</td></tr>
@@ -112,6 +116,7 @@
                     <tr><td><a href="#abs">ABS(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Absolute value.</td></tr>
                     <tr><td><a href="#log">LOG(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Natural logarithm, x &gt; 0.</td></tr>
                     <tr><td><a href="#exp">EXP(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>e raised to the power x.</td></tr>
+                    <tr><td><a href="#round">ROUND(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Round to the nearest whole number as a double; halfway values round away from zero.</td></tr>
                     <tr><td><a href="#int">INT(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Return the largest integer less than or equal to x.</td></tr>
                     <tr><td><a href="#rnd">RND / RND(x) / SRND(Min, Max)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Random number from 0 inclusive to 1 exclusive, or a pseudorandom integer from Min inclusive to Max exclusive.</td></tr>
                     <tr><td><a href="#sqr">SQR(x)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Square root.</td></tr>
@@ -833,7 +838,7 @@ GET()</code></pre>
 30 PRINT "CODE: ";K
 40 END</code></pre>
             </article>
-            <p>Use parentheses around function arguments. RND can also be written without parentheses, and DATAPOINTER() takes no arguments.</p>
+            <p>Use parentheses around function arguments. RND can also be written without parentheses, and DATAPOINTER() and TIMER() take no arguments.</p>
             <table>
                 <thead><tr><th>Function</th><th>Result</th></tr></thead>
                 <tbody>
@@ -846,6 +851,18 @@ GET()</code></pre>
                     <tr><td><code>RIGHT$(text, length)</code></td><td>Up to <var>length</var> characters from the end of the string.</td></tr>
                 </tbody>
             </table>
+            <article id="timer">
+                <h3>TIMER() – elapsed milliseconds and benchmarking</h3>
+                <pre><code>TIMER()</code></pre>
+                <p>Returns elapsed milliseconds since ABL started as a double-precision floating-point number, including fractional milliseconds. TIMER() takes no arguments and works in direct mode and numbered programs. Use an ordinary numeric variable such as START, rather than an integer variable such as START%, to retain the full value.</p>
+                <p>The clock uses Stopwatch and is monotonic: changing the Windows date, time or time zone does not change it. RUN, NEW, RESET SOFT and RESET HARD do not restart the clock. It measures elapsed time, including SLEEP and waiting for input; it does not measure CPU time. The measurement resolution depends on the system timer.</p>
+                <pre><code>10 START=TIMER()
+20 FOR I=1 TO 10000
+30 X=SIN(I)
+40 NEXT I
+50 PRINT "TIME: ";TIMER()-START;" MS"</code></pre>
+                <p>Subtract the starting value from the ending value to measure a duration. For very short operations, repeat the operation many times and divide the elapsed time by the number of repetitions.</p>
+            </article>
             <article id="resolution-functions">
                 <h3>TRES(axis) and GRES(axis) – terminal dimensions</h3>
                 <p>These functions return the current logical terminal dimensions as integers. Both accept one numeric whole-number argument: 0 selects width and 1 selects height. Other values and string arguments produce an error. Both functions work in direct mode and numbered programs.</p>
@@ -897,6 +914,13 @@ PRINT DATAPOINTER()</code></pre>
             <article id="int">
                 <h3>INT(x)</h3>
                 <p>Returns the largest integer less than or equal to the argument, rounding <strong>down toward negative infinity</strong>. INT(3.9) returns 3, INT(-3.9) returns −4, and INT(-0.1) returns −1. Whole numbers are unchanged. Results are not restricted to the 32-bit integer range, but retain ABL's floating-point precision limits. Strings and non-finite arguments produce an error. Integer-variable assignment, array subscript conversion, NOT and integer division retain their separate truncation rules.</p><pre><code>PRINT INT(3.9);INT(-3.9);INT(-0.1)</code></pre>
+            </article>
+            <article id="round">
+                <h3>ROUND(x)</h3>
+                <p>Returns the nearest whole number as a double-precision floating-point value. Halfway values round away from zero: ROUND(2.5) returns 3 and ROUND(-2.5) returns −3. ROUND(3.2) returns 3 and ROUND(-3.2) returns −3; unlike <a href="#int">INT</a>, ROUND does not always round down. Whole numbers remain unchanged, and results are not restricted to the signed 32-bit integer range.</p>
+                <p>Accepts one finite numeric argument in direct mode and numbered programs. Strings, non-finite numbers, missing arguments and extra arguments produce an error. The result retains double-precision limits.</p>
+                <pre><code>PRINT ROUND(3.2);ROUND(3.8);ROUND(-3.2);ROUND(-3.8)
+PRINT ROUND(2.5);ROUND(-2.5)</code></pre>
             </article>
             <article id="log">
                 <h3>LOG(x)</h3>
@@ -1049,6 +1073,42 @@ PLOT color, x, y</code></pre>
                 <p>This clears and enables graphics, draws two red pixels using color 3, and then draws a white pixel using color 2.</p>
             </article>
             <p>Use <a href="#resolution-functions">TRES() and GRES()</a> to query the current text and graphics dimensions and adapt a program to the terminal resolution.</p>
+            <article id="screen-updates">
+                <h3>FAST / SLOW – screen updates</h3>
+                <pre><code>FAST
+SLOW</code></pre>
+                <p>SLOW is the default: screen changes are displayed automatically. FAST freezes the displayed image while the program continues changing text, graphics, sprites and colors in memory. PSET and PRINT still execute, but their results remain hidden. Repainting or resizing the window continues to show the frozen image.</p>
+                <p>SLOW immediately shows all pending changes and restores automatic updates. Repeated FAST calls retain the original frozen image. Neither command accepts arguments, and both are allowed only in numbered programs, including IF branches. Calling either in direct mode produces a syntax error.</p>
+                <p>Program completion, END, STOP, interruption, runtime errors and RESET restore SLOW and display pending changes. Direct mode always uses SLOW. Continuing a paused program starts with automatic updates enabled; use FAST again if needed.</p>
+                <h4>Compare automatic updates with FAST</h4>
+                <pre><code>10 COLOR 0,10
+20 COLOR 2,10
+30 COLOR 1,2
+40 COLOR 3,9
+50 CLS
+60 GRAPHICS 1,1
+70 W=GRES(0):H=GRES(1)
+80 PI=4*ATN(1)
+90 T=TIMER()
+100 FOR X=0 TO W-1
+110 Y=INT(H/2-(H/2-1)*SIN(2*PI*X/(W-1)))
+120 PSET X,Y
+130 NEXT X
+140 PRINT "Done after";ROUND(TIMER()-T);"ms."
+150 COLOR 3,8
+160 T=TIMER()
+170 FAST
+180 FOR X=0 TO W-1
+190 Y=INT(H/2-(H/3-1)*SIN(2*PI*X/(W-1)))
+200 PSET X,Y
+210 NEXT X
+220 SLOW
+230 PRINT "Done after";ROUND(TIMER()-T);"ms."</code></pre>
+                <p>The program selects a brown background and border (color 10), white text (2), and orange graphics (9). It clears the text and graphics, enables graphics, and reads the current pixel dimensions with GRES(). Both curves span one complete sine period from the left edge to the right edge, centered at H/2, which is always 100.</p>
+                <p>The first loop draws an orange curve with amplitude H/2−1 using automatic screen updates. TIMER() measures its elapsed time, and ROUND() rounds the reported milliseconds. The second loop selects yellow (8) and draws a smaller curve with amplitude H/3−1. FAST freezes the displayed image during this loop; SLOW then reveals the complete second curve, leaving the first curve visible as well. The second measurement includes FAST and the final screen update performed by SLOW.</p>
+                <p>Both loops calculate and draw W points. With automatic updates, each PSET rebuilds the screen image; FAST allows the points to be stored without rebuilding the image after each point, then SLOW performs the final update. This can make drawing substantially faster, especially at wider resolutions. The trigonometry and BASIC loop still execute normally.</p>
+                <p>To find the speedup on your computer, divide the first reported time by the second: <code>speedup = automatic-update time / FAST time</code>. For example, hypothetical results of 1000 ms and 20 ms mean a 50× speedup and 98% less elapsed time. These are illustrative numbers, not measurements or a guaranteed result. Actual timings depend on the computer, resolution and other activity. Repeat the program for a representative comparison; rounding makes ratios unreliable when a reported time is near zero.</p>
+            </article>
             <h3>Clearing, reset and resolution changes</h3>
             <p>CLS without a resolution change and text scrolling leave graphics intact. RESET SOFT and RESET HARD clear and disable graphics, restore the graphics foreground color to 2, and return the graphics cursor to (0, 0). A standalone GCLS command is not yet implemented; use GRAPHICS 1,1 to clear and enable the layer.</p>
             <p>Resolution changes preserve or clear graphics in the same way as text. A preserving change keeps pixels at the same coordinates, crops them when shrinking, and leaves newly added space transparent when enlarging. A clearing change clears the graphics layer. Resolution changes retain the graphics visibility setting.</p>
@@ -1065,7 +1125,7 @@ PLOT color, x, y</code></pre>
                 <li>High resolution graphics support <a href="#graphics">GRAPHICS</a> and <a href="#pset">PSET / PLOT</a> for drawing individual pixels on an independent graphics layer. DRAW, LINE and CIRCLE are not implemented. SOUND, BEEP and LOCATE are not implemented. COLOR supports background, text, border, and graphics foreground colors.</li>
                 <li>No BASIC file handling with OPEN, CLOSE, PRINT# or INPUT#.</li>
                 <li>No implemented machine code, networking, process or system commands in the language.</li>
-                <li>No implemented TIMER function; INKEY$ and GET support nonblocking keyboard polling.</li>
+                <li><a href="#timer">TIMER()</a> supports elapsed-time measurement and benchmarking in milliseconds; INKEY$ and GET support nonblocking keyboard polling.</li>
                 <li>No command-line support for a .bas file, automatic program execution or standalone BASIC compilation. Starting the application opens the Windows interface.</li>
             </ul>
         </section>

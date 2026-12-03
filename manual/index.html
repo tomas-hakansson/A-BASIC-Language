@@ -183,6 +183,10 @@
             Calls a user-defined numeric function.
         </p>
         <p>
+            <b><a href="../index.html#screen-updates"><code>FAST</code></a></b><br />
+            Freezes the displayed image while text and graphics continue changing in memory. Program-only; SLOW or leaving program execution reveals all pending changes.
+        </p>
+        <p>
             <b><code>FOR</code></b><br />
             Starts a counting loop with a limit and optional step.
         </p>
@@ -359,6 +363,10 @@
             Returns a pseudorandom number from zero inclusive to one exclusive.
         </p>
         <p>
+            <b><a href="../index.html#round"><code>ROUND()</code></a></b><br />
+            Rounds one finite numeric argument to the nearest whole number as a double. Halfway values round away from zero: ROUND(2.5) = 3 and ROUND(-2.5) = -3. Unlike INT, it does not always round down.
+        </p>
+        <p>
             <b><code>RUN</code></b><br />
             Clears runtime data and starts the stored program.
         </p>
@@ -414,6 +422,10 @@
             Makes RESET retain the stored program while clearing runtime data.
         </p>
         <p>
+            <b><a href="../index.html#screen-updates"><code>SLOW</code></a></b><br />
+            Immediately displays pending changes and restores automatic screen updates (the default). Program-only. Program termination or interruption also restores this mode.
+        </p>
+        <p>
             <b><code>SQR()</code></b><br />
             Returns the square root of a number.
         </p>
@@ -452,6 +464,10 @@
         <p>
             <b><code>TO</code></b><br />
             Specifies a FOR loop limit or forms the spaced GO TO jump.
+        </p>
+        <p>
+            <b><a href="../index.html#timer"><code>TIMER()</code></a></b><br />
+            Returns elapsed milliseconds since ABL started as a double-precision number, including fractional milliseconds. Takes no arguments. The monotonic clock continues across RUN and RESET; subtract two readings to benchmark elapsed time, including SLEEP and input waits.
         </p>
         <p>
             <b><a href="../index.html#resolution-functions"><code>TRES()</code></a></b><br />

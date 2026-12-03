@@ -686,12 +686,36 @@ public partial class TerminalMatrixControl : UserControl
     internal Point? GetBlockSpritePosition(int number) =>
         _blockSprites.TryGetValue(number, out var sprite) ? new Point(sprite.X, sprite.Y) : null;
 
+    private Bitmap? _frozenScreen;
+    internal bool AutomaticScreenUpdates => _frozenScreen == null;
+
+    public void SetAutomaticScreenUpdates(bool enabled)
+    {
+        if (enabled)
+        {
+            _frozenScreen?.Dispose();
+            _frozenScreen = null;
+            UpdateBitmap();
+            Update();
+            return;
+        }
+
+        if (_frozenScreen != null || _fastBitmap == null || QuitFlag)
+            return;
+
+        RenderBitmap(invalidate: false);
+        var snapshot = new Bitmap(_fastBitmap.Width, _fastBitmap.Height);
+        using (var graphics = Graphics.FromImage(snapshot))
+            PaintScreen(graphics, _fastBitmap, snapshot.Width, snapshot.Height);
+        _frozenScreen = snapshot;
+    }
+
     public void UpdateBitmap(Action<Pixelmap>? underText = null, Action<Pixelmap>? overText = null) =>
         RenderBitmap(invalidate: true, underText, overText);
 
     private void RenderBitmap(bool invalidate, Action<Pixelmap>? underText = null, Action<Pixelmap>? overText = null)
     {
-        if (QuitFlag)
+        if (QuitFlag || !AutomaticScreenUpdates)
             return;
 
         if (_resolutionIncorrect)
@@ -803,6 +827,12 @@ public partial class TerminalMatrixControl : UserControl
                 throw new ArgumentOutOfRangeException();
         }
 
+        if (_frozenScreen != null)
+        {
+            e.Graphics.DrawImage(_frozenScreen, 0, 0, Width, Height);
+            return;
+        }
+
         e.Graphics.Clear(_palette.GetColor(BorderColor));
 
         if (_fastBitmap != null)
@@ -833,15 +863,17 @@ public partial class TerminalMatrixControl : UserControl
         base.OnPaint(e);
     }
 
-    private void PaintScreen(Graphics graphics, Bitmap screen)
+    private void PaintScreen(Graphics graphics, Bitmap screen, int? targetWidth = null, int? targetHeight = null)
     {
+        var width = targetWidth ?? Width;
+        var height = targetHeight ?? Height;
         var visibleSprites = _blockSprites.Values
             .Where(sprite => sprite.X >= 0 && sprite.X < CharacterWidth && sprite.Y >= 0 && sprite.Y < CharacterHeight)
             .ToArray();
 
         if (visibleSprites.Length == 0)
         {
-            graphics.DrawImage(screen, 0, 0, Width, Height);
+            graphics.DrawImage(screen, 0, 0, width, height);
             return;
         }
 
@@ -864,7 +896,7 @@ public partial class TerminalMatrixControl : UserControl
             pixels.UnlockBits();
         }
 
-        graphics.DrawImage(frame, 0, 0, Width, Height);
+        graphics.DrawImage(frame, 0, 0, width, height);
     }
 
     private void ShowKeyboardActivity()

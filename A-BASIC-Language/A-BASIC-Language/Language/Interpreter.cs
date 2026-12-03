@@ -113,6 +113,7 @@ public class Interpreter
     {
         CanContinue = false;
         _terminal = terminal;
+        terminal.SetAutomaticScreenUpdates(true);
         if (terminal is TerminalAdapter adapter)
             adapter.AttachFontMemory(_state.Memory);
 
@@ -162,6 +163,7 @@ public class Interpreter
             if (_runtime)
                 terminal.SetCursorVisible(true);
             RestoreScreenResolution();
+            terminal.SetAutomaticScreenUpdates(true);
         }
     }
 
@@ -572,6 +574,9 @@ public class Interpreter
                                 Directory.Do(_terminal, argument.Value);
                             }
                             break;
+                        case "TIMER":
+                            _data.Push(new FloatValue(Program.ElapsedMilliseconds));
+                            break;
                         case "DATAPOINTER":
                             _data.Push(new IntValue(_state.DataPointer));
                             break;
@@ -968,6 +973,14 @@ public class Interpreter
                         case "#INPUT-STRING":
                             _data.Push(inputValues.Dequeue());
                             break;
+                        case "ROUND":
+                            {
+                                var number = Number(_data.Pop());
+                                if (double.IsNaN(number) || double.IsInfinity(number))
+                                    throw new ArithmeticException("Illegal function call: ROUND requires a finite number.");
+                                _data.Push(new FloatValue(Math.Round(number, MidpointRounding.AwayFromZero)));
+                            }
+                            break;
                         case "INT":
                             {
                                 var number = Number(_data.Pop());
@@ -1162,6 +1175,12 @@ public class Interpreter
                                     : null;
                                 _terminal.PlotPixel(x, y, color);
                             }
+                            break;
+                        case "FAST":
+                        case "SLOW":
+                            if (!_runtime)
+                                throw new InvalidOperationException(p.Name + " is only allowed in numbered program lines.");
+                            _terminal.SetAutomaticScreenUpdates(p.Name == "SLOW");
                             break;
                         case "GRAPHICS":
                             {

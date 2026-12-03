@@ -14,6 +14,176 @@ namespace A_BASIC_Language.Language;
 [TestClass]
 public class ContinuationTests
 {
+    private sealed class PaintableTerminal : TerminalMatrixControl
+    {
+        public Bitmap CaptureFrame()
+        {
+            var result = new Bitmap(Width, Height);
+            using var graphics = Graphics.FromImage(result);
+            OnPaint(new PaintEventArgs(graphics, ClientRectangle));
+            return result;
+        }
+    }
+
+    [TestMethod]
+    public void FastFreezesTextGraphicsSpritesAndBorderThroughResizeAndResolutionChange()
+    {
+        using var terminal = new PaintableTerminal();
+        terminal.BorderWidth = 8;
+        terminal.BorderHeight = 8;
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        terminal.Width = 400;
+        terminal.Height = 300;
+        terminal.SetCursorVisible(false);
+        terminal.SetGraphics(true, false);
+        terminal.PlotPixel(100, 50, 3);
+        terminal.CreateBlockSprite(1, 5, 5, 'A', 2);
+        terminal.SetAutomaticScreenUpdates(false);
+        using var original = terminal.CaptureFrame();
+        terminal.SetAutomaticScreenUpdates(false);
+        terminal.PlotPixel(100, 50, 7);
+        terminal.WriteLine("HIDDEN TEXT");
+        terminal.MoveBlockSprite(1, 10, 10, null);
+        terminal.SetBorderColor(4);
+        terminal.ResizePreservingContents(Resolution.Pixels640X200Characters80X25);
+        using var changed = terminal.CaptureFrame();
+        for (var y = 0; y < original.Height; y++)
+            for (var x = 0; x < original.Width; x++)
+                Assert.AreEqual(original.GetPixel(x, y), changed.GetPixel(x, y));
+        terminal.Width = 800;
+        terminal.Height = 600;
+        using var resized = terminal.CaptureFrame();
+        Assert.AreEqual(original.GetPixel(0, 0), resized.GetPixel(0, 0));
+        Assert.IsFalse(terminal.AutomaticScreenUpdates);
+        Assert.AreEqual(new Point(100, 50), terminal.GraphicsCursor);
+        Assert.AreEqual(Color.FromArgb(0, 0, 170).ToArgb(), terminal.GraphicsPixels[100, 50]);
+        terminal.SetAutomaticScreenUpdates(true);
+        Assert.IsTrue(terminal.AutomaticScreenUpdates);
+        using var visible = terminal.CaptureFrame();
+        Assert.AreNotEqual(resized.GetPixel(0, 0), visible.GetPixel(0, 0));
+    }
+
+    [TestMethod]
+    public void FastAndSlowAreProgramOnlyAndExitAlwaysRestoresUpdates()
+    {
+        foreach (var command in new[] { "FAST", "SLOW", "IF 1 THEN FAST", "PRINT 1:SLOW" })
+        {
+            var direct = new Host("");
+            direct.Execute(command);
+            StringAssert.Contains(direct.Terminal.Output.ToString(), "only allowed in numbered program lines");
+            Assert.IsTrue(direct.Terminal.AutomaticScreenUpdates);
+        }
+        foreach (var ending in new[] { "", "20 END", "20 STOP", "20 X=1/0", "20 RESET", "20 RESET HARD" })
+        {
+            var host = new Host("10 FAST\n" + ending);
+            host.Execute("RUN");
+            Assert.IsTrue(host.Terminal.AutomaticScreenUpdates, ending);
+        }
+        var observed = new List<bool>();
+        var running = new Host("10 FAST\n20 GETKEY A$\n30 SLOW\n40 GETKEY B$");
+        running.Terminal.OnReadKey = () =>
+        {
+            observed.Add(running.Terminal.AutomaticScreenUpdates);
+            running.Terminal.Keys.Enqueue("A");
+        };
+        running.Execute("RUN");
+        CollectionAssert.AreEqual(new[] { false, true }, observed);
+        Assert.IsTrue(running.Terminal.AutomaticScreenUpdates);
+        var interrupted = new Host("10 FAST\n20 GETKEY A$");
+        interrupted.Terminal.OnReadKey = () => interrupted.Session.Break();
+        interrupted.Execute("RUN");
+        Assert.IsTrue(interrupted.Terminal.AutomaticScreenUpdates);
+        var continuation = new Host("10 FAST\n20 STOP\n30 GETKEY A$");
+        continuation.Execute("RUN");
+        Assert.IsTrue(continuation.Terminal.AutomaticScreenUpdates);
+        continuation.Terminal.OnReadKey = () =>
+        {
+            Assert.IsTrue(continuation.Terminal.AutomaticScreenUpdates);
+            continuation.Terminal.Keys.Enqueue("A");
+        };
+        continuation.Execute("CONT");
+        foreach (var command in new[] { "FAST 1", "SLOW 0" })
+        {
+            var invalid = new Host("10 " + command);
+            invalid.Execute("RUN");
+            StringAssert.Contains(invalid.Terminal.Output.ToString(), "Syntax error");
+            Assert.IsTrue(invalid.Terminal.AutomaticScreenUpdates);
+        }
+    }
+
+    [TestMethod]
+    public void TimerMeasuresElapsedMillisecondsAndSurvivesRunAndReset()
+    {
+        var before = Program.ElapsedMilliseconds;
+        var host = new Host("10 SLEEP 20:RESULT=TIMER()");
+        host.Execute("START=TIMER():SLEEP 20:RESULT=timer()");
+        Assert.IsTrue(host.Number("START") >= before);
+        Assert.IsTrue(host.Number("RESULT") - host.Number("START") >= 15);
+        var previous = host.Number("RESULT");
+        host.Execute("RUN");
+        Assert.IsTrue(host.Number("RESULT") >= previous + 15);
+        previous = host.Number("RESULT");
+        host.Execute("RESET");
+        host.Execute("RESULT=TIMER()");
+        Assert.IsTrue(host.Number("RESULT") >= previous);
+        previous = host.Number("RESULT");
+        host.Execute("RESET HARD");
+        host.Execute("RESULT=TIMER()");
+        Assert.IsTrue(host.Number("RESULT") >= previous);
+        host.Execute("TIMERVALUE=7");
+        Assert.AreEqual(7d, host.Number("TIMERVALUE"));
+    }
+
+    [TestMethod]
+    public void RoundReturnsNearestWholeDoubleWithMidpointsAwayFromZero()
+    {
+        foreach (var (argument, expected) in new (string, double)[]
+        {
+            ("3.2", 3), ("3.8", 4), ("-3.2", -3), ("-3.8", -4),
+            ("2.5", 3), ("-2.5", -3), ("0.5", 1), ("-0.5", -1),
+            ("0", 0), ("7", 7), ("-7", -7), ("0.49", 0), ("-0.49", 0),
+            ("2147483648.6", 2147483649d), ("-2147483649.6", -2147483650d),
+            ("1E100", 1E100)
+        })
+        {
+            var host = new Host("10 RESULT=ROUND(" + argument + ")");
+            foreach (var command in new[] { "RESULT=round(" + argument + ")", "RUN" })
+            {
+                host.Execute(command);
+                Assert.AreEqual(expected, host.Number("RESULT"), argument);
+                Assert.IsInstanceOfType<ValueTypes.FloatValue>(host.Session.GetRuntimeState().Variables["RESULT"]);
+            }
+        }
+        var names = new Host("");
+        names.Execute("ROUNDVALUE=7:RESULT=ROUND(1+2.6)");
+        Assert.AreEqual(7d, names.Number("ROUNDVALUE"));
+        Assert.AreEqual(4d, names.Number("RESULT"));
+    }
+
+    [TestMethod]
+    public void RoundRejectsInvalidArguments()
+    {
+        foreach (var argument in new[] { "", "1,2", "\"3\"", "SQR(-1)", "EXP(10000)" })
+        {
+            var host = new Host("");
+            host.Execute("RESULT=ROUND(" + argument + ")");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?");
+            Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("RESULT"));
+        }
+    }
+
+    [TestMethod]
+    public void TimerRejectsArguments()
+    {
+        foreach (var argument in new[] { "0", "1,2", "\"text\"" })
+        {
+            var host = new Host("");
+            host.Execute("RESULT=TIMER(" + argument + ")");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?");
+            Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("RESULT"));
+        }
+    }
+
     [TestMethod]
     public void ResolutionFunctionsReportCurrentLogicalDimensionsInAllModes()
     {
@@ -1041,6 +1211,8 @@ public class ContinuationTests
         public void SetTextRenderLimit(int limit) { }
         public bool CursorVisible = true;
         public void SetGraphics(bool enabled, bool clear) { }
+        public bool AutomaticScreenUpdates = true;
+        public void SetAutomaticScreenUpdates(bool enabled) => AutomaticScreenUpdates = enabled;
         public void ResetGraphics() { }
         public void PlotPixel(int x, int y, int? color = null) { }
 

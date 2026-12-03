@@ -19,6 +19,8 @@ namespace A_BASIC_Language.TerminalMatrix
             {
                 QuitFlag = true;
                 _timer.Dispose();
+                _frozenScreen?.Dispose();
+                _frozenScreen = null;
                 _fastBitmap?.Dispose();
                 _fastBitmap = null;
             }
