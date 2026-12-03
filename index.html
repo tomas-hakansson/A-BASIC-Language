@@ -520,6 +520,7 @@ INPUT "prompt";variable[,variable ...]</code></pre>
 30 PRINT NAME$;": ";A+B</code></pre>
                 <p><strong>Each variable is read as a separate response followed by Enter.</strong> Enter A and press Enter, then B and Enter. Do not enter a comma-separated list. The statement prints the prompt and question mark once. Array elements may also be targets, for example INPUT A(2).</p>
                 <p>String responses do not require quotes; any quotes entered become part of the text. The terminal removes leading/trailing spaces. Use a decimal point; a comma is not treated as a Swedish decimal separator here. Numeric input uses culture-invariant .NET conversion and may accept exponent notation. Ctrl+C interrupts without assigning the interrupted response. Earlier assignments in the same INPUT list are not rolled back.</p>
+                <p>INPUT temporarily enables automatic screen updates (SLOW) before displaying its prompt, even if FAST is active. Pending screen changes become visible, and the prompt, typed characters and retry messages remain visible throughout input. After the statement finishes, the previous update mode is restored: a program that entered INPUT in FAST returns to FAST, with the completed input left on screen. Interruption or program termination leaves SLOW active, as usual.</p>
                 <p>After Ctrl+C in a numbered program, <a href="#cont">CONT</a> restarts this entire INPUT statement, including its prompt. Enter all responses for the statement again.</p>
             </article>
             <article id="getkey">
@@ -1080,6 +1081,12 @@ SLOW</code></pre>
                 <p>SLOW is the default: screen changes are displayed automatically. FAST freezes the displayed image while the program continues changing text, graphics, sprites and colors in memory. PSET and PRINT still execute, but their results remain hidden. Repainting or resizing the window continues to show the frozen image.</p>
                 <p>SLOW immediately shows all pending changes and restores automatic updates. Repeated FAST calls retain the original frozen image. Neither command accepts arguments, and both are allowed only in numbered programs, including IF branches. Calling either in direct mode produces a syntax error.</p>
                 <p>Program completion, END, STOP, interruption, runtime errors and RESET restore SLOW and display pending changes. Direct mode always uses SLOW. Continuing a paused program starts with automatic updates enabled; use FAST again if needed.</p>
+                <p>INPUT temporarily switches to SLOW for the entire input statement, including the prompt, typing and retries, then restores FAST if it was active before INPUT. It freezes the screen again with the completed input visible; subsequent PRINT or drawing operations wait for SLOW. If input is interrupted, the usual return to SLOW applies.</p>
+                <pre><code>10 FAST
+20 INPUT A$
+30 PRINT A$
+40 SLOW</code></pre>
+                <p>Here INPUT is visible while the user types. Once Enter completes input, FAST resumes; the output from line 30 appears when line 40 executes SLOW.</p>
                 <h4>Compare automatic updates with FAST</h4>
                 <pre><code>10 COLOR 0,10
 20 COLOR 2,10

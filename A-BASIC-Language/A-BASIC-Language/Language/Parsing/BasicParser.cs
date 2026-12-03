@@ -1002,7 +1002,7 @@ public class BasicParser
     //input => INPUT (prompt-string [;])? unset-variable (, unset-variable)*
     private void Input()
     {
-        Generate(new AblProcedure("#INPUT-START"));
+        Generate(new AblProcedure("#VISIBLE-INPUT-START"));
         Prompt();
         Generate(new AblString("? "), new AblProcedure("#WRITE"));
         var inputInstructions = _expressionTarget ?? _lines[_currentLabel];

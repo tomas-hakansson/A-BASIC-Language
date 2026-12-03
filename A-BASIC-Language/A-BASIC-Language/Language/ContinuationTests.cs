@@ -112,6 +112,51 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void InputTemporarilyEnablesUpdatesAndRestoresPreviousModeIncludingRetries()
+    {
+        foreach (var fast in new[] { false, true })
+        {
+            var host = new Host("10 " + (fast ? "FAST" : "SLOW") +
+                "\n20 INPUT \"VALUE\";A,B$\n30 GETKEY K$\n40 SLOW");
+            host.Terminal.Inputs.Enqueue("invalid");
+            host.Terminal.Inputs.Enqueue("7");
+            host.Terminal.Inputs.Enqueue("hello");
+            host.Terminal.OnReadKey = () =>
+            {
+                Assert.AreEqual(!fast, host.Terminal.AutomaticScreenUpdates);
+                host.Terminal.Keys.Enqueue("A");
+            };
+            host.Execute("RUN");
+            Assert.AreEqual(7d, host.Number("A"));
+            CollectionAssert.AreEqual(new[] { true, true, true }, host.Terminal.InputUpdateModes);
+            Assert.IsTrue(host.Terminal.AutomaticScreenUpdates);
+        }
+    }
+
+    [TestMethod]
+    public void InterruptedInputLeavesUpdatesEnabledAndContinuationUsesSlow()
+    {
+        var host = new Host("10 FAST\n20 INPUT A$\n30 GETKEY K$");
+        host.Terminal.OnInput = () =>
+        {
+            Assert.IsTrue(host.Terminal.AutomaticScreenUpdates);
+            host.Session.Break();
+        };
+        host.Execute("RUN");
+        Assert.IsTrue(host.Terminal.AutomaticScreenUpdates);
+        host.Terminal.OnInput = null;
+        host.Terminal.Inputs.Enqueue("hello");
+        host.Terminal.OnReadKey = () =>
+        {
+            Assert.IsTrue(host.Terminal.AutomaticScreenUpdates);
+            host.Terminal.Keys.Enqueue("A");
+        };
+        host.Execute("CONT");
+        CollectionAssert.AreEqual(new[] { true, true }, host.Terminal.InputUpdateModes);
+        Assert.IsTrue(host.Terminal.AutomaticScreenUpdates);
+    }
+
+    [TestMethod]
     public void TimerMeasuresElapsedMillisecondsAndSurvivesRunAndReset()
     {
         var before = Program.ElapsedMilliseconds;
@@ -1189,6 +1234,7 @@ public class ContinuationTests
 
         public string InputString(string prompt)
         {
+            InputUpdateModes.Add(AutomaticScreenUpdates);
             if (Inputs.Count > 0)
                 return Inputs.Dequeue();
             if (OnInput == null)
@@ -1211,7 +1257,8 @@ public class ContinuationTests
         public void SetTextRenderLimit(int limit) { }
         public bool CursorVisible = true;
         public void SetGraphics(bool enabled, bool clear) { }
-        public bool AutomaticScreenUpdates = true;
+        public bool AutomaticScreenUpdates { get; private set; } = true;
+        public readonly List<bool> InputUpdateModes = new();
         public void SetAutomaticScreenUpdates(bool enabled) => AutomaticScreenUpdates = enabled;
         public void ResetGraphics() { }
         public void PlotPixel(int x, int y, int? color = null) { }

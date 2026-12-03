@@ -28,6 +28,7 @@ public interface IBasicTerminal
     void PumpEvents();
     void ClearScreen();
     void SetGraphics(bool enabled, bool clear);
+    bool AutomaticScreenUpdates { get; }
     void SetAutomaticScreenUpdates(bool enabled);
     void ResetGraphics();
     void PlotPixel(int x, int y, int? color = null);

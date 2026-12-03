@@ -63,6 +63,8 @@ public sealed class TerminalAdapter : IBasicTerminal
         _terminal.SetStartPosition(0, _terminal.CursorPosition.Y);
     }
 
+    public bool AutomaticScreenUpdates => _terminal.AutomaticScreenUpdates;
+
     public void SetAutomaticScreenUpdates(bool enabled) =>
         _terminal.SetAutomaticScreenUpdates(enabled);
 

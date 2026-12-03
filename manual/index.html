@@ -184,7 +184,7 @@
         </p>
         <p>
             <b><a href="../index.html#screen-updates"><code>FAST</code></a></b><br />
-            Freezes the displayed image while text and graphics continue changing in memory. Program-only; SLOW or leaving program execution reveals all pending changes.
+            Freezes the displayed image while text and graphics continue changing in memory. Program-only; SLOW or leaving program execution reveals all pending changes. INPUT temporarily enables updates for its prompt and typing, then restores FAST if it was active.
         </p>
         <p>
             <b><code>FOR</code></b><br />
@@ -233,6 +233,7 @@
         <p>
             <b><code>INPUT</code></b><br />
             Reads values from the keyboard into variables or array elements.
+        INPUT temporarily uses SLOW so the prompt and typed response are visible, then restores the previous screen update mode.
         </p>
         <p>
             <b><a href="../index.html#resolution-functions"><code>GRES()</code></a></b><br />

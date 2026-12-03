@@ -59,6 +59,7 @@ public class Interpreter
     private readonly CallStack _calls = new();
     private Queue<ValueBase> _inputValues = new();
     private int _inputStart = -1;
+    private bool _restoreFastAfterInput;
     private ValueBase[]? _inputStack;
 
     public void Continue(IBasicTerminal terminal)
@@ -164,6 +165,7 @@ public class Interpreter
                 terminal.SetCursorVisible(true);
             RestoreScreenResolution();
             terminal.SetAutomaticScreenUpdates(true);
+            _restoreFastAfterInput = false;
         }
     }
 
@@ -956,11 +958,18 @@ public class Interpreter
                                     _data.Push(p.Name == "#GETKEY-STRING" ? new StringValue(key) : new IntValue(key[0] - '0'));
                             }
                             break;
+                        case "#VISIBLE-INPUT-START":
                         case "#INPUT-START":
+                            _restoreFastAfterInput = p.Name == "#VISIBLE-INPUT-START" && !_terminal.AutomaticScreenUpdates;
+                            if (p.Name == "#VISIBLE-INPUT-START")
+                                _terminal.SetAutomaticScreenUpdates(true);
                             _inputStart = i;
                             _inputStack = _data.ToArray();
                             break;
                         case "#INPUT-END":
+                            if (_restoreFastAfterInput)
+                                _terminal.SetAutomaticScreenUpdates(false);
+                            _restoreFastAfterInput = false;
                             _inputStart = -1;
                             _inputStack = null;
                             break;
