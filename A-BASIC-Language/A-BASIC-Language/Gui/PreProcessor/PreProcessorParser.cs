@@ -24,6 +24,9 @@ public class PreProcessorParser
             case 1:
                 switch (parts[0])
                 {
+                    case "HELP":
+                        message = "";
+                        return PreProcessorParserResult.Help;
                     case "COLORTHEME":
                         message = "";
                         return PreProcessorParserResult.ColorTheme;

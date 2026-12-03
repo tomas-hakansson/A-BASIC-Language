@@ -282,7 +282,7 @@ LIST</code></pre>
         <section id="appcommands">
             <h2>4. Application commands with !</h2>
             <p>Commands that start with <code>!</code> are shell commands outside the BASIC language. They let you control the ABL application and some features of the physical machine from the terminal.</p>
-            <p>Type the commands in the terminal without a line number and press Enter. Use <code>!HQ-RENDER</code> to switch rendering mode between high quality and faster rendering.</p>
+            <p>Type the commands in the terminal without a line number and press Enter. Use <code>!HELP</code> to open the online manual, just like Help → Online help... or F1. Use <code>!HQ-RENDER</code> to switch rendering mode between high quality and faster rendering.</p>
             <p>Type <code>!101</code> to display all games from the 1974 book <strong>101 BASIC Computer Games</strong>. Load a game by typing the following, where <code>name</code> is the game's name in the list:</p>
             <pre><code>!LOAD101 "weekday"</code></pre>
             <p>Both <code>!LOAD101</code> and <code>!RUN101</code> accept game names with or without double quotes.</p>
@@ -290,6 +290,7 @@ LIST</code></pre>
             <table>
                 <thead><tr><th>Syntax</th><th>Function</th><th>Alternative</th></tr></thead>
                 <tbody>
+                    <tr><td><code>!HELP</code></td><td>Open the online manual in the default browser, using the same action as Online help. Takes no arguments.</td><td>F1 or Help → Online help...</td></tr>
                     <tr><td><code>!FULLSCREEN</code></td><td>Toggle fullscreen.</td><td>F11 or View → Fullscreen.</td></tr>
                     <tr><td><code>!FULLSCREEN ON</code> / <code>!FULLSCREEN OFF</code></td><td>Turn fullscreen on/off.</td><td>View → Fullscreen.</td></tr>
                     <tr><td><code>!LOG</code></td><td>Toggle diagnostics.</td><td>View → Debug output.</td></tr>
@@ -329,7 +330,7 @@ LIST</code></pre>
                     <tr><td>View → High quality rendering</td><td>Toggle rendering quality/speed. Does not affect calculations. The setting is saved on exit.</td></tr>
                     <tr><td>Program → Run</td><td>Same as RUN. F5 or the run button on the toolbar.</td></tr>
                     <tr><td>Tools → Options...</td><td>Change the terminal resolution, rendering quality, default color theme, or <a href="#terminal-font">terminal font</a>. Select OK to apply your changes or Cancel to discard them.</td></tr>
-                    <tr><td>Help → Online help...</td><td>Opens the published help in the default browser. Changes to the local file are not published automatically.</td></tr>
+                    <tr><td>Help → Online help...</td><td>Opens the published help in the default browser, just like !HELP or F1. Changes to the local file are not published automatically.</td></tr>
                     <tr><td>Help → Version history...</td><td>Opens the project's README on GitHub.</td></tr>
                     <tr><td>Help → About...</td><td>Application name, version and authors.</td></tr>
                 </tbody>

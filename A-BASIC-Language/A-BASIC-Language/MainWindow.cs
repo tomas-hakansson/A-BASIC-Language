@@ -220,8 +220,8 @@ public partial class MainWindow : Form
         }
     }
 
-    private void onlineHelpToolStripMenuItem_Click(object sender, EventArgs e) =>
-        _versionService.GetOnlineHelp();
+    internal void onlineHelpToolStripMenuItem_Click(object sender, EventArgs e) =>
+        _versionService.GetOnlineHelp(terminalMatrixControl1.WriteLine);
 
     private void aboutToolStripMenuItem_Click(object sender, EventArgs e) =>
         _msgBox.Tell(_versionService.GetAboutBoxText(), @"About ABL");
@@ -573,4 +573,7 @@ public partial class MainWindow : Form
         if (SourceCodeDialog.Run)
             RunProgram();
     }
+
+    private void btnOnlineHelp_Click(object sender, EventArgs e) =>
+        onlineHelpToolStripMenuItem_Click(sender, e);
 }

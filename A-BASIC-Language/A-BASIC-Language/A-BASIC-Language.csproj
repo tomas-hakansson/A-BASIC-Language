@@ -614,6 +614,7 @@
     <None Include="Resources\openfolderHS.png" />
     <None Include="Resources\saveHS.png" />
     <None Include="Resources\monitor_16.png" />
+    <None Include="Resources\Help.png" />
     <Content Include="Resources\settings.png" />
   </ItemGroup>
   <ItemGroup />

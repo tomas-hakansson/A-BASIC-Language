@@ -24,5 +24,6 @@ public enum PreProcessorParserResult
     Run101Games,
     Quit,
     ColorTheme,
+    Help,
     CopySource
 }

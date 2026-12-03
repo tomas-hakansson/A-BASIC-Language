@@ -1482,7 +1482,10 @@ public partial class TerminalMatrixControl : UserControl
         Invalidate();
     }
 
-    public void WriteLine(string text, bool refresh = true)
+    public void WriteLine(string text) =>
+        WriteLine(text, true);
+
+    public void WriteLine(string text, bool refresh)
     {
         var y = CursorPosition.Y;
 

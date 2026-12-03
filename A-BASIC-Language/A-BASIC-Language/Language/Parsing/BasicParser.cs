@@ -471,9 +471,7 @@ public class BasicParser
         else
         {
             var name = VariableRegex().Match(_source, _index);
-            ParseError(name.Success
-                ? $"Unknown statement '{name.Value}'"
-                : "Expected a BASIC statement or variable assignment");
+            ParseError(name.Success ? $"Unknown statement '{name.Value}'" : "Expected a BASIC statement or variable assignment");
             SkipStatement();
         }
     }
@@ -590,6 +588,7 @@ public class BasicParser
 
                 if (literal.Length == 0)
                     throw new InvalidOperationException("Expected a numeric or quoted string literal in DATA.");
+
                 var number = double.Parse(literal, NumberStyles.Float, CultureInfo.InvariantCulture);
 
                 if (negative)
@@ -992,10 +991,11 @@ public class BasicParser
             // Each target is a restartable wait, including its array subscript calculation.
             Generate(new AblProcedure("#INPUT-START"));
             var variable = ASetVariable(true);
+
             if (!variable.Success)
                 return;
-            Generate(new AblProcedure(variable.TypeSpecifier == "$" ? "#GETKEY-STRING" : "#GETKEY-NUMBER"),
-                ASetVariable_Helper(variable), new AblProcedure("#INPUT-END"));
+            
+            Generate(new AblProcedure(variable.TypeSpecifier == "$" ? "#GETKEY-STRING" : "#GETKEY-NUMBER"), ASetVariable_Helper(variable), new AblProcedure("#INPUT-END"));
         } while (Maybe(','));
     }
 

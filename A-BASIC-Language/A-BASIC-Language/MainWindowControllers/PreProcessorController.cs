@@ -53,6 +53,9 @@ public class PreProcessorController
 
         switch (response)
         {
+            case PreProcessorParserResult.Help:
+                _owner.onlineHelpToolStripMenuItem_Click(this, EventArgs.Empty);
+                break;
             case PreProcessorParserResult.ColorTheme:
                 var themes = new ColorSchemeConfigurationList();
 

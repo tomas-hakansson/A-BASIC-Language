@@ -32,7 +32,7 @@ public class VersionService
 An Altair BASIC player, written by Tomas Håkansson and Anders Hesselbom";
     }
 
-    public void GetOnlineHelp()
+    public void GetOnlineHelp(Action<string> writeLine)
     {
         try
         {
@@ -43,6 +43,9 @@ An Altair BASIC player, written by Tomas Håkansson and Anders Hesselbom";
             };
 
             Process.Start(startInfo);
+            writeLine("Online help opened in default browser.");
+            writeLine("");
+            writeLine("Ready.");
         }
         catch (Exception ex)
         {
