@@ -11,4 +11,5 @@
     <File Path="../style.css" />
   </Folder>
   <Project Path="A-BASIC-Language/A-BASIC-Language.csproj" Id="e53e225a-6f21-403b-af6b-0d76d8d974ca" />
+  <Project Path="ABL.Tests/ABL.Tests.csproj" Id="78c27b5a-1ae5-4a77-aeaf-3375d90d663b" />
 </Solution>

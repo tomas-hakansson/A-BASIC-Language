@@ -1,4 +1,3 @@
-#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -626,7 +625,7 @@ public class ContinuationTests
             for (var i = 0; i < 48; i++) terminal.WriteLine("X");
             Assert.AreEqual(2, pages);
             Assert.AreEqual(!fast, terminal.AutomaticScreenUpdates);
-            Assert.IsFalse(ScreenText(terminal).Contains("...more..."));
+            Assert.IsFalse(ScreenText(terminal).Contains("More... ("));
             terminal.EndPagedOutput();
         }
     }
@@ -649,7 +648,7 @@ public class ContinuationTests
             new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont)).Run(adapter);
         Assert.AreEqual(1, pages);
         Assert.IsTrue(terminal.AutomaticScreenUpdates);
-        Assert.IsFalse(ScreenText(terminal).Contains("...more..."));
+        Assert.IsFalse(ScreenText(terminal).Contains("More... ("));
         StringAssert.Contains(ScreenText(terminal), "User break.");
     }
 
@@ -668,7 +667,7 @@ public class ContinuationTests
         adapter.EndPagedOutput();
         Assert.AreEqual(2, pages);
         Assert.AreEqual("", adapter.ReadKey());
-        Assert.IsFalse(ScreenText(terminal).Contains("...more..."));
+        Assert.IsFalse(ScreenText(terminal).Contains("More... ("));
     }
 
     [TestMethod]
@@ -723,7 +722,7 @@ public class ContinuationTests
             Assert.AreEqual(1, pages);
             var screen = ScreenText(terminal);
             StringAssert.Contains(screen, runtime ? "User break." : "User interrupt.");
-            Assert.IsFalse(screen.Contains("...more...") || screen.Contains("SHOULD NOT APPEAR"));
+            Assert.IsFalse(screen.Contains("More... (") || screen.Contains("SHOULD NOT APPEAR"));
         }
         using var listing = new TerminalMatrixControl();
         listing.SetResolution(Resolution.Pixels320X200Characters40X25);
@@ -751,7 +750,7 @@ public class ContinuationTests
         timer.Tick += (_, _) =>
         {
             if (!(bool)pending.GetValue(terminal)!) return;
-            StringAssert.Contains(ScreenText(terminal), "...more...");
+            StringAssert.Contains(ScreenText(terminal), "More... (");
             keyDown.Invoke(terminal, new object[] { new KeyEventArgs(Keys.ControlKey) });
             Assert.IsTrue((bool)pending.GetValue(terminal)!);
             keyDown.Invoke(terminal, new object[] { new KeyEventArgs(key()) });
@@ -1492,4 +1491,3 @@ public class ContinuationTests
         public Point? GetBlockSpritePosition(int number) => null;
     }
 }
-#endif
