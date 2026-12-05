@@ -750,6 +750,61 @@ public class Interpreter
                                 _data.Push(new IntValue(left & right));
                             }
                             break;
+                        case "DATEDIFF":
+                            {
+                                if (_data.Pop() is not StringValue interval
+                                    || _data.Pop() is not StringValue second || _data.Pop() is not StringValue first)
+                                    throw new InvalidOperationException("Type mismatch: DATEDIFF requires date and interval strings.");
+                                var today = DateTime.Today;
+                                var date1 = ParseCalendarDate(first.Value, today, "DATEDIFF");
+                                var date2 = ParseCalendarDate(second.Value, today, "DATEDIFF");
+                                var elapsed = date2 - date1;
+                                double result = interval.Value.ToUpperInvariant() switch
+                                {
+                                    "YEAR" => date2.Year - date1.Year,
+                                    "MONTH" => (date2.Year - date1.Year) * 12 + date2.Month - date1.Month,
+                                    "DAY" => elapsed.TotalDays,
+                                    "HOUR" => elapsed.TotalHours,
+                                    "MINUTE" => elapsed.TotalMinutes,
+                                    "SECOND" => elapsed.TotalSeconds,
+                                    _ => throw new InvalidOperationException("Illegal function call: DATEDIFF interval must be YEAR, MONTH, DAY, HOUR, MINUTE or SECOND.")
+                                };
+                                _data.Push(new FloatValue(result));
+                            }
+                            break;
+                        case "DATEADD$":
+                            {
+                                var amount = Number(_data.Pop());
+                                if (double.IsNaN(amount) || double.IsInfinity(amount) || amount != Math.Truncate(amount)
+                                    || amount < int.MinValue || amount > int.MaxValue)
+                                    throw new InvalidOperationException("Illegal function call: DATEADD$ requires a 32-bit integer VALUE.");
+                                if (_data.Pop() is not StringValue interval || _data.Pop() is not StringValue dateText)
+                                    throw new InvalidOperationException("Type mismatch: DATEADD$ requires date and interval strings.");
+                                var culture = CultureInfo.InvariantCulture;
+                                var date = ParseCalendarDate(dateText.Value, DateTime.Today, "DATEADD$");
+                                var count = (int)amount;
+                                var result = interval.Value.ToUpperInvariant() switch
+                                {
+                                    "YEAR" => date.AddYears(count),
+                                    "MONTH" => date.AddMonths(count),
+                                    "DAY" => date.AddDays(count),
+                                    "HOUR" => date.AddHours(count),
+                                    "MINUTE" => date.AddMinutes(count),
+                                    "SECOND" => date.AddSeconds(count),
+                                    _ => throw new InvalidOperationException("Illegal function call: DATEADD$ interval must be YEAR, MONTH, DAY, HOUR, MINUTE or SECOND.")
+                                };
+                                _data.Push(new StringValue(result.ToString("yyyy-MM-dd HH:mm:ss", culture)));
+                            }
+                            break;
+                        case "DATETIME$":
+                        case "DATE$":
+                        case "TIME$":
+                            {
+                                var format = p.Name == "DATETIME$" ? "yyyy-MM-dd HH:mm:ss"
+                                    : p.Name == "DATE$" ? "yyyy-MM-dd" : "HH:mm:ss";
+                                _data.Push(new StringValue(DateTime.Now.ToString(format, CultureInfo.InvariantCulture)));
+                            }
+                            break;
                         case "LEFT$":
                         case "RIGHT$":
                         case "MID$":
@@ -1604,6 +1659,15 @@ public class Interpreter
             number < int.MinValue || number > int.MaxValue)
             throw new OverflowException("Integer division requires operands in the 32-bit integer range.");
         return (int)number;
+    }
+
+    private static DateTime ParseCalendarDate(string text, DateTime today, string function)
+    {
+        if (!DateTime.TryParseExact(text,
+            new[] { "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "HH:mm:ss" },
+            CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out var date))
+            throw new InvalidOperationException($"Illegal function call: {function} requires yyyy-MM-dd HH:mm:ss, yyyy-MM-dd or hh:mm:ss.");
+        return text.Length == 8 ? today.Add(date.TimeOfDay) : date;
     }
 
     private static double Number(ValueBase value)

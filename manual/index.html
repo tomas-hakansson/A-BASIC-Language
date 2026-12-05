@@ -148,6 +148,22 @@
             Returns the current position in the program&#39;s DATA values.
         </p>
         <p>
+            <b><a href="../index.html#system-clock"><code>DATE$()</code></a></b><br />
+            Returns the current local date as a string in yyyy-MM-dd format, independent of regional settings. Takes no arguments.
+        </p>
+        <p>
+            <b><a href="../index.html#dateadd"><code>DATEADD$(DATUM$, INTERVAL$, VALUE)</code></a></b><br />
+            Adds a signed integer number of YEAR, MONTH, DAY, HOUR, MINUTE or SECOND units (case-insensitive) to a date/time string. Returns yyyy-MM-dd hh:mm:ss (24-hour). A date alone assumes midnight; a time alone assumes today's date.
+        </p>
+        <p>
+            <b><a href="../index.html#datediff"><code>DATEDIFF(D1$, D2$, INTERVAL$)</code></a></b><br />
+            Returns D2 minus D1 as a double in YEAR, MONTH, DAY, HOUR, MINUTE or SECOND units (case-insensitive). YEAR and MONTH compare calendar fields as in .NET Framework; shorter intervals include fractions. Date-only inputs assume midnight; time-only inputs assume today's date.
+        </p>
+        <p>
+            <b><a href="../index.html#system-clock"><code>DATETIME$()</code></a></b><br />
+            Returns the current local date and time as a string in yyyy-MM-dd hh:mm:ss (24-hour) format, independent of regional settings. Takes no arguments.
+        </p>
+        <p>
             <b><code>DEF</code></b><br />
             Defines a numeric function using FN.
         </p>
@@ -462,6 +478,10 @@
         <p>
             <b><code>THEN</code></b><br />
             Introduces the branch taken when an IF condition is true.
+        </p>
+        <p>
+            <b><a href="../index.html#system-clock"><code>TIME$()</code></a></b><br />
+            Returns the current local time as a string in hh:mm:ss (24-hour) format, independent of regional settings. Takes no arguments.
         </p>
         <p>
             <b><code>TO</code></b><br />

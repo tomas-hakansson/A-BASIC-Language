@@ -1635,7 +1635,7 @@ public class BasicParser
         }
 
         //Note: If function
-        Regex regex = new(@"\G(?<fun>ROUND(?=[ \t]*\()|TIMER(?=[ \t]*\()|(?:TRES|GRES)(?=[ \t]*\()|CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        Regex regex = new(@"\G(?<fun>(?:DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$)(?=[ \t]*\()|ROUND(?=[ \t]*\()|TIMER(?=[ \t]*\()|(?:TRES|GRES)(?=[ \t]*\()|CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var isFunction = regex.Match(_source, _index);
 
         if (isFunction.Success) //e.g. sqr(n)
@@ -1671,8 +1671,18 @@ public class BasicParser
                 return;
             }
 
-            if (functionName is not ("DATAPOINTER" or "TIMER"))
+            if (functionName is not ("DATAPOINTER" or "TIMER" or "DATETIME$" or "DATE$" or "TIME$"))
                 Expression();
+
+            if (functionName is "DATEADD$" or "DATEDIFF")
+            {
+                if (!Maybe(','))
+                    throw new InvalidOperationException($"Expected a second argument in {functionName}.");
+                Expression();
+                if (!Maybe(','))
+                    throw new InvalidOperationException($"Expected a third argument in {functionName}.");
+                Expression();
+            }
 
             if (functionName is "LEFT$" or "RIGHT$" or "MID$" or "SRND" or "BLOCKSPRITECOLLIDE" or "CHARAT")
             {

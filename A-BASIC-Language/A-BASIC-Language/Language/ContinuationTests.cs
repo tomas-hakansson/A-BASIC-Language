@@ -157,6 +157,165 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void DateDiffReturnsSignedDoubleAndUsesCalendarYearsAndMonths()
+    {
+        foreach (var (first, second, interval, expected) in new[]
+        {
+            ("2025-12-31 23:59:59", "2026-01-01", "YEAR", 1d),
+            ("2025-12-31 23:59:59", "2026-01-01", "month", 1d),
+            ("2024-01-31", "2025-02-01", "MONTH", 13d),
+            ("2026-01-01", "2026-01-02 12:00:00", "DaY", 1.5d),
+            ("2026-01-01", "2026-01-01 01:30:00", "HOUR", 1.5d),
+            ("12:00:00", "12:01:30", "MINUTE", 1.5d),
+            ("12:00:00", "12:01:30", "SECOND", 90d),
+            ("2024-02-28", "2024-03-01", "DAY", 2d),
+            ("2026-01-01", "2026-12-31", "YEAR", 0d),
+            ("0001-01-01", "9999-12-31 23:59:59", "SECOND", 315537897599d)
+        })
+        {
+            foreach (var reverse in new[] { false, true })
+            {
+                var expression = "datediff(\"" + (reverse ? second : first) + "\",\""
+                    + (reverse ? first : second) + "\",\"" + interval + "\")";
+                var host = new Host("10 RESULT=" + expression);
+                foreach (var command in new[] { "RESULT=" + expression, "RUN" })
+                {
+                    host.Execute(command);
+                    Assert.AreEqual(reverse ? -expected : expected, host.Number("RESULT"), expression);
+                    Assert.IsInstanceOfType<ValueTypes.FloatValue>(host.Session.GetRuntimeState().Variables["RESULT"]);
+                }
+            }
+        }
+        var equal = new Host("");
+        equal.Execute("A$=DATE$():RESULT=DATEDIFF(A$,A$,\"DAY\")");
+        Assert.AreEqual(0d, equal.Number("RESULT"));
+    }
+
+    [TestMethod]
+    public void DateDiffRejectsInvalidArguments()
+    {
+        foreach (var arguments in new[]
+        {
+            "", "\"2026-01-01\"", "\"2026-01-01\",\"2026-01-02\"",
+            "\"2026-01-01\",\"2026-01-02\",\"DAY\",1",
+            "1,\"2026-01-02\",\"DAY\"", "\"2026-01-01\",1,\"DAY\"",
+            "\"2026-01-01\",\"2026-01-02\",1",
+            "\"2026-02-30\",\"2026-01-02\",\"DAY\"",
+            "\"2026-01-01\",\"24:00:00\",\"DAY\"",
+            "\"2026-01-01\",\"2026-01-02\",\"WEEK\""
+        })
+        {
+            var host = new Host("");
+            host.Execute("RESULT=DATEDIFF(" + arguments + ")");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?", arguments);
+            Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("RESULT"), arguments);
+        }
+    }
+
+    [TestMethod]
+    public void DateAddSupportsCalendarIntervalsAndDateAndTimeInputs()
+    {
+        foreach (var (date, interval, amount, expected) in new[]
+        {
+            ("2024-02-29 12:34:56", "year", "1", "2025-02-28 12:34:56"),
+            ("2024-01-31", "MoNtH", "1", "2024-02-29 00:00:00"),
+            ("2025-01-31", "MONTH", "1", "2025-02-28 00:00:00"),
+            ("2026-01-01", "DAY", "-1", "2025-12-31 00:00:00"),
+            ("2026-12-31 23:00:00", "HOUR", "2", "2027-01-01 01:00:00"),
+            ("2026-12-05 12:00:00", "MINUTE", "-1", "2026-12-05 11:59:00"),
+            ("2026-12-05 23:59:59", "SECOND", "1+1", "2026-12-06 00:00:01"),
+            ("2026-12-05", "DAY", "0", "2026-12-05 00:00:00")
+        })
+        {
+            var expression = "dateadd$(\"" + date + "\",\"" + interval + "\"," + amount + ")";
+            var host = new Host("10 RESULT$=" + expression);
+            foreach (var command in new[] { "RESULT$=" + expression, "RUN" })
+            {
+                host.Execute(command);
+                Assert.AreEqual(expected, ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["RESULT$"]).Value);
+            }
+        }
+        var time = new Host("");
+        var before = DateTime.Today;
+        time.Execute("D$=\"23:59:59\":I$=\"SECOND\":N=1:RESULT$=DATEADD$(D$,I$,N)");
+        var actual = ((ValueTypes.StringValue)time.Session.GetRuntimeState().Variables["RESULT$"]).Value;
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        Assert.IsTrue(actual == before.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss", culture)
+            || actual == DateTime.Today.AddDays(1).ToString("yyyy-MM-dd HH:mm:ss", culture));
+    }
+
+    [TestMethod]
+    public void DateAddRejectsInvalidInputsAndOutOfRangeResults()
+    {
+        foreach (var arguments in new[]
+        {
+            "", "\"2026-01-01\"", "\"2026-01-01\",\"DAY\"",
+            "\"2026-01-01\",\"DAY\",1,2", "1,\"DAY\",1",
+            "\"2026-01-01\",1,1", "\"2026-01-01\",\"DAY\",\"1\"",
+            "\"2026-02-30\",\"DAY\",1", "\"2026-1-01\",\"DAY\",1",
+            "\"24:00:00\",\"DAY\",1", "\"2026-01-01\",\"WEEK\",1",
+            "\"2026-01-01\",\"DAY\",0.5", "\"2026-01-01\",\"DAY\",1E100",
+            "\"9999-12-31 23:59:59\",\"SECOND\",1", "\"0001-01-01\",\"YEAR\",-1"
+        })
+        {
+            var host = new Host("");
+            host.Execute("RESULT$=DATEADD$(" + arguments + ")");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?", arguments);
+            Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("RESULT$"), arguments);
+        }
+    }
+
+    [TestMethod]
+    public void SystemClockFunctionsReturnLocalTimeInFixedFormats()
+    {
+        var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("ar-SA");
+            foreach (var (function, format) in new[]
+            {
+                ("DATETIME$", "yyyy-MM-dd HH:mm:ss"),
+                ("DATE$", "yyyy-MM-dd"),
+                ("TIME$", "HH:mm:ss")
+            })
+            {
+                var host = new Host("10 RESULT$=" + function + "()");
+                foreach (var command in new[] { "RESULT$=" + function.ToLowerInvariant() + " ()", "RUN" })
+                {
+                    var before = DateTime.Now;
+                    host.Execute(command);
+                    var after = DateTime.Now;
+                    var value = ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["RESULT$"]).Value;
+                    var culture = System.Globalization.CultureInfo.InvariantCulture;
+                    Assert.IsTrue(DateTime.TryParseExact(value, format, culture,
+                        System.Globalization.DateTimeStyles.None, out _), value);
+                    Assert.IsTrue(value == before.ToString(format, culture) || value == after.ToString(format, culture), value);
+                }
+            }
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = originalCulture;
+        }
+        var names = new Host("");
+        names.Execute("DATE$=\"date\":TIME$=\"time\":DATETIME$=\"both\"");
+        Assert.AreEqual(3, names.Session.GetRuntimeState().Variables.Count);
+    }
+
+    [TestMethod]
+    public void SystemClockFunctionsRejectArguments()
+    {
+        foreach (var function in new[] { "DATETIME$", "DATE$", "TIME$" })
+            foreach (var argument in new[] { "0", "1,2", "\"text\"" })
+            {
+                var host = new Host("");
+                host.Execute("RESULT$=" + function + "(" + argument + ")");
+                StringAssert.Contains(host.Terminal.Output.ToString(), "?");
+                Assert.IsFalse(host.Session.GetRuntimeState().Variables.ContainsKey("RESULT$"));
+            }
+    }
+
+    [TestMethod]
     public void TimerMeasuresElapsedMillisecondsAndSurvivesRunAndReset()
     {
         var before = Program.ElapsedMilliseconds;
