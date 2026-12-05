@@ -576,4 +576,38 @@ public partial class MainWindow : Form
 
     private void btnOnlineHelp_Click(object sender, EventArgs e) =>
         onlineHelpToolStripMenuItem_Click(sender, e);
+
+    private void typeToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        if (!_session.IsRunning || (_session.IsRunning && terminalMatrixControl1.IsInInputState))
+        {
+
+            return;
+        }
+
+        _msgBox.Tell("Wrong state.", "Cannot type");
+    }
+
+    private void btnType_Click(object sender, EventArgs e) =>
+        typeToolStripMenuItem_Click(sender, e);
+
+    private void lineEditToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+
+    }
+
+    private void btnLineEdit_Click(object sender, EventArgs e) =>
+        lineEditToolStripMenuItem_Click(sender, e);
+
+    private void editToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
+    {
+        typeToolStripMenuItem.Enabled = !_session.IsRunning || (_session.IsRunning && terminalMatrixControl1.IsInInputState);
+        lineEditToolStripMenuItem.Enabled = !_session.IsRunning;
+    }
+
+    private void timer1_Tick(object sender, EventArgs e)
+    {
+        btnType.Enabled = !_session.IsRunning || (_session.IsRunning && terminalMatrixControl1.IsInInputState);
+        btnLineEdit.Enabled = !_session.IsRunning;
+    }
 }

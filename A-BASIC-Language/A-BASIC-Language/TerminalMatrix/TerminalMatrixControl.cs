@@ -22,14 +22,6 @@ public partial class TerminalMatrixControl : UserControl
 {
     private const int FontMemoryStart = 53248;
     private const int FontMemorySize = FontMonochromeSprite.GlyphCount * FontMonochromeSprite.GlyphSize;
-
-    public event TypedLineDelegate? TypedLine;
-    public event InputCompletedDelegate? InputCompleted;
-    public event UserBreakDelegate? UserBreak;
-    public event RequestToggleFullscreenDelegate? RequestToggleFullscreen;
-    public event FunctionKeyPressedDelegate? FunctionKeyPressed;
-    public event TickDelegate? Tick;
-
     private DateTime _tickTime;
     private bool[] _terminations;
     private bool _automaticScroll = true;
@@ -38,6 +30,33 @@ public partial class TerminalMatrixControl : UserControl
     private int _pageRows;
     private bool _morePending;
     private bool _moreInterrupted;
+    private byte[,] _characterColorMap;
+    private char[,] _characterMap;
+    private readonly SortedDictionary<int, (int X, int Y, char Character, byte Color)> _blockSprites = new();
+    private Pixelmap? _pixelMap;
+    private Bitmap? _fastBitmap;
+    private bool _cursorVisibleBlink;
+    private bool _cursorVisible = true;
+    private readonly System.Windows.Forms.Timer _timer = new();
+    private string _lastInput;
+    private int _inputBreakVersion;
+    private readonly Queue<char> _pendingKeys = new();
+    private bool _keyboardPolling;
+    private readonly HashSet<Keys> _heldKeys = new();
+    private Form? _keyboardForm;
+    public event TypedLineDelegate? TypedLine;
+    public event InputCompletedDelegate? InputCompleted;
+    public event UserBreakDelegate? UserBreak;
+    public event RequestToggleFullscreenDelegate? RequestToggleFullscreen;
+    public event FunctionKeyPressedDelegate? FunctionKeyPressed;
+    public event TickDelegate? Tick;
+    public bool IsInInputState => TerminalState.InputMode;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern short VkKeyScan(char character);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetKeyState(int virtualKey);
 
     internal void BeginPagedOutput()
     {
@@ -57,24 +76,31 @@ public partial class TerminalMatrixControl : UserControl
     {
         if (!_pagedOutput || !_automaticScroll || !_scrollLock || TerminalState.InputMode)
             return;
+        
         if (++_pageRows < Math.Min(24, CharacterHeight - TextRenderLimit - 1))
             return;
 
         var row = CharacterHeight - 1;
         var savedX = CursorPosition.X;
         var savedY = CursorPosition.Y;
+        var restoreFast = !AutomaticScreenUpdates;
         _moreInterrupted = false;
         _morePending = true;
         _pendingKeys.Clear();
         ClearLine(_characterMap, row, CharacterMatrixDefinition.CharacterEmpty);
         ClearLine(_characterColorMap, row, CurrentCursorColor);
-        const string message = "...more...";
+        var message = $"More... ({DateTime.Now:HH:mm:ss})";
+
         for (var x = 0; x < message.Length && x < CharacterWidth; x++)
             _characterMap[x, row] = message[x];
+
         try
         {
+            if (restoreFast)
+                SetAutomaticScreenUpdates(true);
             UpdateBitmap();
             Refresh();
+
             while (_morePending && !QuitFlag && !IsDisposed)
             {
                 Application.DoEvents();
@@ -91,30 +117,13 @@ public partial class TerminalMatrixControl : UserControl
             _pageRows = 0;
             UpdateBitmap();
             Invalidate();
+            if (restoreFast && !QuitFlag && !IsDisposed)
+                SetAutomaticScreenUpdates(false);
         }
+
         if (_moreInterrupted || QuitFlag || IsDisposed)
             throw new OperationCanceledException();
     }
-    private byte[,] _characterColorMap;
-    private char[,] _characterMap;
-    private readonly SortedDictionary<int, (int X, int Y, char Character, byte Color)> _blockSprites = new();
-    private Pixelmap? _pixelMap;
-    private Bitmap? _fastBitmap;
-    private bool _cursorVisibleBlink;
-    private bool _cursorVisible = true;
-    private readonly System.Windows.Forms.Timer _timer = new();
-    private string _lastInput;
-    private int _inputBreakVersion;
-    private readonly Queue<char> _pendingKeys = new();
-    private bool _keyboardPolling;
-    private readonly HashSet<Keys> _heldKeys = new();
-    private Form? _keyboardForm;
-
-    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-    private static extern short VkKeyScan(char character);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern short GetKeyState(int virtualKey);
 
     protected override void OnHandleCreated(EventArgs e)
     {

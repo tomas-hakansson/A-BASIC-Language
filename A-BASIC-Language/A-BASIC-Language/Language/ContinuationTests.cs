@@ -608,6 +608,52 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void ScrollLockTemporarilyEnablesUpdatesAndRestoresPreviousMode()
+    {
+        foreach (var fast in new[] { false, true })
+        {
+            using var terminal = new PaintableTerminal();
+            terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+            terminal.SetAutomaticScreenUpdates(!fast);
+            terminal.BeginPagedOutput();
+            var pages = 0;
+            using var timer = PageKeyTimer(terminal, () =>
+            {
+                pages++;
+                Assert.IsTrue(terminal.AutomaticScreenUpdates);
+                return Keys.Space;
+            });
+            for (var i = 0; i < 48; i++) terminal.WriteLine("X");
+            Assert.AreEqual(2, pages);
+            Assert.AreEqual(!fast, terminal.AutomaticScreenUpdates);
+            Assert.IsFalse(ScreenText(terminal).Contains("...more..."));
+            terminal.EndPagedOutput();
+        }
+    }
+
+    [TestMethod]
+    public void FastScrollLockInterruptRestoresUpdatesWhenExecutionEnds()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var pages = 0;
+        using var timer = PageKeyTimer(terminal, () =>
+        {
+            pages++;
+            Assert.IsTrue(terminal.AutomaticScreenUpdates);
+            return Keys.Control | Keys.C;
+        });
+        new Interpreter("10 FAST:FOR I=1 TO 100:PRINT I:NEXT I", true,
+            new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont)).Run(adapter);
+        Assert.AreEqual(1, pages);
+        Assert.IsTrue(terminal.AutomaticScreenUpdates);
+        Assert.IsFalse(ScreenText(terminal).Contains("...more..."));
+        StringAssert.Contains(ScreenText(terminal), "User break.");
+    }
+
+    [TestMethod]
     public void ScrollLockCountsPhysicalRowsAndConsumesContinuationKeys()
     {
         using var window = new MainWindow();

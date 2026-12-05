@@ -33,6 +33,7 @@ namespace A_BASIC_Language
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainWindow));
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -62,11 +63,13 @@ namespace A_BASIC_Language
             this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
+            this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.lblCursPos = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
             this.lblUserAction = new System.Windows.Forms.ToolStripStatusLabel();
             this.terminalMatrixControl1 = new A_BASIC_Language.TerminalMatrix.TerminalMatrixControl();
+            this.editToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.btnNew = new System.Windows.Forms.ToolStripButton();
             this.btnOpen = new System.Windows.Forms.ToolStripButton();
             this.btnSave = new System.Windows.Forms.ToolStripButton();
@@ -76,9 +79,12 @@ namespace A_BASIC_Language
             this.btnProgramProperties = new System.Windows.Forms.ToolStripButton();
             this.btnTextEditor = new System.Windows.Forms.ToolStripButton();
             this.btnOptions = new System.Windows.Forms.ToolStripButton();
+            this.btnOnlineHelp = new System.Windows.Forms.ToolStripButton();
             this.newToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.typeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.lineEditToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.fullscreenToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.debugOutputToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.runToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -86,8 +92,10 @@ namespace A_BASIC_Language
             this.textEditorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.optionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.onlineHelpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator4 = new System.Windows.Forms.ToolStripSeparator();
-            this.btnOnlineHelp = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnType = new System.Windows.Forms.ToolStripButton();
+            this.btnLineEdit = new System.Windows.Forms.ToolStripButton();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
             this.menuStrip1.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
@@ -97,6 +105,7 @@ namespace A_BASIC_Language
             // 
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileToolStripMenuItem,
+            this.editToolStripMenuItem,
             this.viewToolStripMenuItem,
             this.programToolStripMenuItem,
             this.toolsToolStripMenuItem,
@@ -297,6 +306,9 @@ namespace A_BASIC_Language
             this.btnNew,
             this.btnOpen,
             this.btnSave,
+            this.toolStripSeparator5,
+            this.btnType,
+            this.btnLineEdit,
             this.toolStripSeparator3,
             this.btnFullscreen,
             this.btnDebug,
@@ -328,6 +340,11 @@ namespace A_BASIC_Language
             // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
             this.toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
+            // 
+            // toolStripSeparator4
+            // 
+            this.toolStripSeparator4.Name = "toolStripSeparator4";
+            this.toolStripSeparator4.Size = new System.Drawing.Size(6, 25);
             // 
             // statusStrip1
             // 
@@ -387,6 +404,16 @@ namespace A_BASIC_Language
             this.terminalMatrixControl1.Tick += new A_BASIC_Language.TerminalMatrix.Events.TickDelegate(this.terminalMatrixControl1_Tick);
             this.terminalMatrixControl1.Paint += new System.Windows.Forms.PaintEventHandler(this.terminalMatrixControl1_Paint);
             this.terminalMatrixControl1.Leave += new System.EventHandler(this.terminalMatrixControl1_Leave);
+            // 
+            // editToolStripMenuItem
+            // 
+            this.editToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.typeToolStripMenuItem,
+            this.lineEditToolStripMenuItem});
+            this.editToolStripMenuItem.Name = "editToolStripMenuItem";
+            this.editToolStripMenuItem.Size = new System.Drawing.Size(39, 20);
+            this.editToolStripMenuItem.Text = "&Edit";
+            this.editToolStripMenuItem.DropDownOpening += new System.EventHandler(this.editToolStripMenuItem_DropDownOpening);
             // 
             // btnNew
             // 
@@ -478,6 +505,16 @@ namespace A_BASIC_Language
             this.btnOptions.Text = "Options...";
             this.btnOptions.Click += new System.EventHandler(this.btnOptions_Click);
             // 
+            // btnOnlineHelp
+            // 
+            this.btnOnlineHelp.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnOnlineHelp.Image = global::A_BASIC_Language.Properties.Resources.Help;
+            this.btnOnlineHelp.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnOnlineHelp.Name = "btnOnlineHelp";
+            this.btnOnlineHelp.Size = new System.Drawing.Size(23, 22);
+            this.btnOnlineHelp.Text = "Online help...";
+            this.btnOnlineHelp.Click += new System.EventHandler(this.btnOnlineHelp_Click);
+            // 
             // newToolStripMenuItem
             // 
             this.newToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.NewDocumentHS;
@@ -501,6 +538,22 @@ namespace A_BASIC_Language
             this.saveToolStripMenuItem.Size = new System.Drawing.Size(293, 22);
             this.saveToolStripMenuItem.Text = "Save...";
             this.saveToolStripMenuItem.Click += new System.EventHandler(this.saveToolStripMenuItem_Click);
+            // 
+            // typeToolStripMenuItem
+            // 
+            this.typeToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.key;
+            this.typeToolStripMenuItem.Name = "typeToolStripMenuItem";
+            this.typeToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.typeToolStripMenuItem.Text = "Type...";
+            this.typeToolStripMenuItem.Click += new System.EventHandler(this.typeToolStripMenuItem_Click);
+            // 
+            // lineEditToolStripMenuItem
+            // 
+            this.lineEditToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.edit16;
+            this.lineEditToolStripMenuItem.Name = "lineEditToolStripMenuItem";
+            this.lineEditToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.lineEditToolStripMenuItem.Text = "Line edit...";
+            this.lineEditToolStripMenuItem.Click += new System.EventHandler(this.lineEditToolStripMenuItem_Click);
             // 
             // fullscreenToolStripMenuItem
             // 
@@ -562,20 +615,36 @@ namespace A_BASIC_Language
             this.onlineHelpToolStripMenuItem.Text = "Online help...";
             this.onlineHelpToolStripMenuItem.Click += new System.EventHandler(this.onlineHelpToolStripMenuItem_Click);
             // 
-            // toolStripSeparator4
+            // toolStripSeparator5
             // 
-            this.toolStripSeparator4.Name = "toolStripSeparator4";
-            this.toolStripSeparator4.Size = new System.Drawing.Size(6, 25);
+            this.toolStripSeparator5.Name = "toolStripSeparator5";
+            this.toolStripSeparator5.Size = new System.Drawing.Size(6, 25);
             // 
-            // btnOnlineHelp
+            // btnType
             // 
-            this.btnOnlineHelp.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.btnOnlineHelp.Image = global::A_BASIC_Language.Properties.Resources.Help;
-            this.btnOnlineHelp.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnOnlineHelp.Name = "btnOnlineHelp";
-            this.btnOnlineHelp.Size = new System.Drawing.Size(23, 22);
-            this.btnOnlineHelp.Text = "Online help...";
-            this.btnOnlineHelp.Click += new System.EventHandler(this.btnOnlineHelp_Click);
+            this.btnType.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnType.Image = global::A_BASIC_Language.Properties.Resources.key;
+            this.btnType.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnType.Name = "btnType";
+            this.btnType.Size = new System.Drawing.Size(23, 22);
+            this.btnType.Text = "Type...";
+            this.btnType.Click += new System.EventHandler(this.btnType_Click);
+            // 
+            // btnLineEdit
+            // 
+            this.btnLineEdit.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnLineEdit.Image = global::A_BASIC_Language.Properties.Resources.edit16;
+            this.btnLineEdit.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnLineEdit.Name = "btnLineEdit";
+            this.btnLineEdit.Size = new System.Drawing.Size(23, 22);
+            this.btnLineEdit.Text = "Line edit...";
+            this.btnLineEdit.Click += new System.EventHandler(this.btnLineEdit_Click);
+            // 
+            // timer1
+            // 
+            this.timer1.Enabled = true;
+            this.timer1.Interval = 2000;
+            this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
             // 
             // MainWindow
             // 
@@ -663,5 +732,12 @@ namespace A_BASIC_Language
         private ToolStripMenuItem sineWaveToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator4;
         private ToolStripButton btnOnlineHelp;
+        private ToolStripMenuItem editToolStripMenuItem;
+        private ToolStripMenuItem typeToolStripMenuItem;
+        private ToolStripMenuItem lineEditToolStripMenuItem;
+        private ToolStripSeparator toolStripSeparator5;
+        private ToolStripButton btnType;
+        private ToolStripButton btnLineEdit;
+        private Timer timer1;
     }
 }
