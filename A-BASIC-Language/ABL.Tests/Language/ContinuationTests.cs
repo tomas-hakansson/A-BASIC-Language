@@ -747,14 +747,16 @@ public class ContinuationTests
         var pending = typeof(TerminalMatrixControl).GetField("_morePending", fields)!;
         var keyDown = typeof(TerminalMatrixControl).GetMethod("OnKeyDown", fields)!;
         var timer = new Timer { Interval = 1 };
+
         timer.Tick += (_, _) =>
         {
             if (!(bool)pending.GetValue(terminal)!) return;
             StringAssert.Contains(ScreenText(terminal), "More... (");
-            keyDown.Invoke(terminal, new object[] { new KeyEventArgs(Keys.ControlKey) });
+            keyDown.Invoke(terminal, [new KeyEventArgs(Keys.ControlKey)]);
             Assert.IsTrue((bool)pending.GetValue(terminal)!);
-            keyDown.Invoke(terminal, new object[] { new KeyEventArgs(key()) });
+            keyDown.Invoke(terminal, [new KeyEventArgs(key())]);
         };
+
         timer.Start();
         return timer;
     }

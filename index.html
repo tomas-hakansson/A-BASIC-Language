@@ -701,7 +701,7 @@ CURSOR OFF</code></pre>
                 <h3>SCRLOCK – paged text output</h3>
                 <pre><code>SCRLOCK ON
 SCRLOCK OFF</code></pre>
-                <p>ON is the default. With <code>SCROLL 1</code>, text output pauses after 24 screen rows, including automatic line wraps, and displays <code>...more...</code> on row 25. Press any key to clear the message and continue for up to 24 more rows. This applies to PRINT, LIST (including ranges), and other sequential text output. A smaller WINDOW uses one fewer row than the height of its text area.</p>
+                <p>ON is the default. With <code>SCROLL 1</code>, text output pauses after 24 screen rows, including automatic line wraps, and displays <code>More... (Current time)</code> on row 25. Press any key to clear the message and continue for up to 24 more rows. This applies to PRINT, LIST (including ranges), and other sequential text output. A smaller WINDOW uses one fewer row than the height of its text area.</p>
                 <p>Ctrl+C clears the message and stops the output. During runtime it also stops the program and displays <code>User break.</code>; in direct mode it displays <code>User interrupt.</code>.</p>
                 <p>OFF allows continuous scrolling. With <code>SCROLL 0</code>, SCRLOCK has no effect, but its setting is retained for when <code>SCROLL 1</code> is enabled again. The argument must be ON or OFF.</p>
             </article>
@@ -1138,7 +1138,7 @@ SLOW</code></pre>
                 <p>SLOW is the default: screen changes are displayed automatically. FAST freezes the displayed image while the program continues changing text, graphics, sprites and colors in memory. PSET and PRINT still execute, but their results remain hidden. Repainting or resizing the window continues to show the frozen image.</p>
                 <p>SLOW immediately shows all pending changes and restores automatic updates. Repeated FAST calls retain the original frozen image. Neither command accepts arguments, and both are allowed only in numbered programs, including IF branches. Calling either in direct mode produces a syntax error.</p>
                 <p>Program completion, END, STOP, interruption, runtime errors and RESET restore SLOW and display pending changes. Direct mode always uses SLOW. Continuing a paused program starts with automatic updates enabled; use FAST again if needed.</p>
-                <p>The SCRLOCK <code>...more...</code> pause temporarily enables SLOW so the output and prompt are visible. Pressing a key clears the prompt and restores FAST if it was active before the pause. Interrupting execution restores SLOW as usual.</p>
+                <p>The SCRLOCK <code>More... (Current time)</code> pause temporarily enables SLOW so the output and prompt are visible. Pressing a key clears the prompt and restores FAST if it was active before the pause. Interrupting execution restores SLOW as usual.</p>
                 <p>INPUT temporarily switches to SLOW for the entire input statement, including the prompt, typing and retries, then restores FAST if it was active before INPUT. It freezes the screen again with the completed input visible; subsequent PRINT or drawing operations wait for SLOW. If input is interrupted, the usual return to SLOW applies.</p>
                 <pre><code>10 FAST
 20 INPUT A$
