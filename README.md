@@ -30,9 +30,9 @@ Of the 101 games, we support the ones followed by a 1:
 | buzzword          |     1     |
 | calendar          |     1     |
 | change            |     1     |
-| checkers          |     0     |
+| checkers          |     1     |
 | chemist           |     1     |
-| chief             |     0     |
+| chief             |     1     |
 | chomp             |     0     |
 | civilwar          |     0     |
 | combat            |     1     |
