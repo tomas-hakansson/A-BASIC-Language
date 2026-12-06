@@ -63,7 +63,7 @@ public static class Directory
         if (programName.IndexOf('.') < 0)
             programName = $"{programName}.bas";
 
-        var programPath = new FileInfo(Path.Combine(Paths.GetUserProgramsRootPath().FullName, programName));
+        var programPath = new FileInfo(Path.Combine((Paths.StartupProgramDirectory ?? Paths.GetUserProgramsRootPath()).FullName, programName));
         var dataPath = Paths.GetProgramDataPath(programPath);
         terminal.WriteLine("");
         terminal.WriteLine($@"Files used by ""{originalName}"":");

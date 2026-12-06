@@ -26,6 +26,7 @@ public partial class MainWindow : Form
     private readonly BasicSession _session = new();
     private bool _logVisible;
     private readonly Log _log;
+    private readonly StartupOptions? _startup;
     public static string UserDataPath { get; set; }
 
     static MainWindow()
@@ -37,8 +38,11 @@ public partial class MainWindow : Form
             d.Create();
     }
 
-    public MainWindow()
+    public MainWindow() : this(null) { }
+
+    internal MainWindow(StartupOptions? startup)
     {
+        _startup = startup;
         InitializeComponent();
         terminalMatrixControl1.ProgramLines.Changed += (_, _) => _session.InvalidateContinuation();
         terminalMatrixControl1.AttachFontMemory(_session.GetRuntimeState().Memory);
@@ -159,6 +163,29 @@ public partial class MainWindow : Form
         terminalMatrixControl1.Focus();
         Refresh();
         CheckResolutionBox();
+
+        if (_startup != null)
+        {
+            try
+            {
+                Paths.GetProgramDataPath(_startup.File, create: false);
+                var source = File.ReadAllText(_startup.File.FullName);
+                Paths.StartupProgramDirectory = _startup.File.Directory;
+                if (!_session.SetFolders(_startup.File))
+                    throw new IOException("Could not set the program folders. Check that the data folder exists and that you have permission to access it.");
+                if (!LoadProgram(source, list: !_startup.Run, showReady: !_startup.Run))
+                    throw new IOException("Could not load the BASIC program. Check the source file and try again.");
+                if (_startup.Run)
+                    RunProgram();
+            }
+            catch (Exception ex)
+            {
+                _msgBox.Fail(ex.Message, "ABL startup failed");
+                Environment.ExitCode = 1;
+                Close();
+            }
+            return;
+        }
 
         using var x = new ProgramPropertiesDialog();
         x.AutoClose = true;

@@ -157,6 +157,21 @@
             <h2>1. Getting started and execution modes</h2>
             <p>The terminal serves as a program editor and handles commands, output and input. The menus open programs, start execution and change the display.</p>
             <ol><li>Type <code>NEW</code> and press Enter for an empty program.</li><li>Type <code>10 PRINT "HELLO!"</code> and press Enter.</li><li>Type <code>20 END</code> and press Enter.</li><li>Type <code>LIST</code> to display the program.</li><li>Type <code>RUN</code>, choose Program → Run or press F5.</li></ol>
+            <h3 id="command-line-startup">Starting ABL from the command line</h3>
+            <p>Start ABL without arguments for the normal startup, or supply one of these options to open a BASIC program from any directory:</p>
+            <pre><code>ABL.exe -run "D:\My programs\Game.bas"
+ABL.exe -load "D:\My programs\Game.bas"
+ABL.exe -run ".\My programs\Game.bas"
+ABL.exe -load "Game.bas"</code></pre>
+            <p>Use the actual name and location of your ABL executable. The options are case-insensitive: <code>-RUN</code> and <code>-Load</code> also work. Supply exactly one option and a relative or absolute path to a <code>.bas</code> file. Relative paths are resolved against the working directory from which ABL is launched. Local paths and UNC network paths are supported. Enclose paths containing spaces in double quotes.</p>
+            <ul>
+                <li><code>-run</code> loads the program, sets its program and data paths, and runs it.</li>
+                <li><code>-load</code> loads the program, sets its program and data paths, and displays its listing without running it.</li>
+            </ul>
+            <p>The selected program's directory becomes the directory used by subsequent program file commands, including <code>LOAD</code>, <code>SAVE</code> and directory listings. Binary file commands use the selected program's data folder.</p>
+            <p>For both options, the source file and its data folder must already exist. The data folder must be beside the source file and have the same name without <code>.bas</code>. For example, <code>D:\My programs\Game.bas</code> requires the folder <code>D:\My programs\Game</code>, even if the program uses no data files. ABL does not automatically create data folders in external directories.</p>
+            <p>If the source file is missing, ABL displays its expected full path: correct the argument or copy the <code>.bas</code> file to that location and start again. If the data folder is missing, create the exact folder shown in the error message, copy any required data files into it, and start again. Starting without arguments retains the normal paths and automatic folder setup.</p>
+            <p>To package your own program with a copy of ABL and a Windows shortcut that runs it, follow <a href="manual/standalone.html">Creating a standalone program: step-by-step guide</a>.</p>
             <h3>Direct mode, or immediate mode</h3>
             <p>When no program is running, a BASIC statement without a line number is executed immediately: <code>PRINT 2+3</code>, <code>A=10</code> or <code>A=10:PRINT A</code>. Variables, arrays and user-defined functions persist between direct commands in the same session.</p>
             <p><code>FOR I=1 TO 3:PRINT I:NEXT I</code> can also run directly. FOR and NEXT must be in the same direct command; an incomplete loop cannot be continued with the next command.</p>
@@ -183,7 +198,7 @@
             <p>Lines can be entered in any order. Numbers such as 10, 20, 30 leave room for additions. Colons separate statements on the same line. Move the cursor to a visible line, edit it and press Enter to store it again. Changing the line number creates a new line; delete the old one separately. LIST displays lines that are no longer visible.</p>
             <h3>Opening and saving files</h3>
             <p>Use <a href="#save"><code>SAVE "hello"</code></a> to write the current program to disk and <a href="#load"><code>LOAD "hello"</code></a> to bring it back into program memory. Save your work before loading a different program, using NEW or closing ABL. Program memory is saved only when you issue SAVE.</p>
-            <p>Both commands use <code>%LOCALAPPDATA%\AblPrograms\UserPrograms</code>. To open this folder in File Explorer, choose <strong>File → Shell → User programs directory...</strong>. Enter a file name in double quotes, without a drive letter or directory path. ABL adds <code>.bas</code> if you omit the extension, so <code>"hello"</code> and <code>"hello.bas"</code> refer to the same file.</p>
+            <p>By default, both commands use <code>%LOCALAPPDATA%\AblPrograms\UserPrograms</code>. When ABL is started with <a href="#command-line-startup"><code>-run</code> or <code>-load</code></a>, they use the specified program's directory instead. To open the active folder in File Explorer, choose <strong>File → Shell → User programs directory...</strong>. Enter a file name in double quotes, without a drive letter or directory path. ABL adds <code>.bas</code> if you omit the extension, so <code>"hello"</code> and <code>"hello.bas"</code> refer to the same file.</p>
             <p>When you save or load <code>hello.bas</code>, ABL creates or reuses a <code>hello</code> subfolder alongside it for program data. The numbered BASIC source lives in <code>hello.bas</code> at the top level of the user programs directory.</p>
             <p>File → Open from 101 BASIC Computer Games... opens a file dialog in the games' source folder. You can also select your own files. The filter is .bas or all files. The contents replace program memory and are listed; then execute RUN. Opening a file does not reset variables; RUN does so at startup.</p>
             <p>Source files must contain numbered BASIC lines. Blank lines are allowed. Use unique line numbers. The program editor replaces duplicate numbers when loading, whereas the interpreter rejects duplicates if they occur in the source it receives.</p>

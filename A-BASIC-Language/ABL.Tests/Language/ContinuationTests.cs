@@ -13,6 +13,139 @@ namespace A_BASIC_Language.Language;
 [TestClass]
 public class ContinuationTests
 {
+    [TestMethod]
+    public void StartupRunExecutesProgramAndStartupLoadOnlyListsIt()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ABL launch " + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(Path.Combine(root, "demo"));
+        var file = Path.Combine(root, "demo.bas");
+        File.WriteAllText(file, "10 STARTED=42\r\n20 END");
+        var previous = IO.Paths.StartupProgramDirectory;
+        var previousDirectory = Environment.CurrentDirectory;
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        try
+        {
+            Environment.CurrentDirectory = root;
+            foreach (var option in new[] { "-load", "-run" })
+            {
+                using var window = new MainWindow(StartupOptions.Parse(new[] { option, @".\demo.bas" }));
+                var terminal = (TerminalMatrixControl)typeof(MainWindow).GetField("terminalMatrixControl1", flags)!.GetValue(window)!;
+                terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+                typeof(MainWindow).GetMethod("MainWindow_Shown", flags)!.Invoke(window, new object[] { window, EventArgs.Empty });
+                var session = (BasicSession)typeof(MainWindow).GetField("_session", flags)!.GetValue(window)!;
+                StringAssert.Contains(terminal.GetProgramAsString(), "STARTED=42");
+                if (option == "-load")
+                    StringAssert.Contains(ScreenText(terminal), "STARTED=42");
+                Assert.AreEqual(option == "-run", session.GetRuntimeState().Variables.ContainsKey("STARTED"));
+                Assert.AreEqual(file, session.ProgramFile!.FullName);
+                Assert.AreEqual(Path.Combine(root, "demo"), session.DataDirectory!.FullName);
+            }
+        }
+        finally
+        {
+            Environment.CurrentDirectory = previousDirectory;
+            IO.Paths.StartupProgramDirectory = previous;
+            System.IO.Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public void StartupOptionsRequireBasFileAndExistingDataFolder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ABL startup " + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(root);
+        var file = Path.Combine(root, "Example.BAS");
+        try
+        {
+            Assert.IsNull(StartupOptions.Parse(Array.Empty<string>()));
+            foreach (var args in new[] { new[] { "-run" }, new[] { "-other", file }, new[] { "-load", " " }, new[] { "-run", file, "extra" }, new[] { "-load", Path.Combine(root, "example.txt") } })
+                Assert.ThrowsExactly<ArgumentException>(() => StartupOptions.Parse(args));
+
+            Assert.ThrowsExactly<FileNotFoundException>(() => StartupOptions.Parse(new[] { "-run", file }));
+            File.WriteAllText(file, "10 END");
+            var error = Assert.ThrowsExactly<DirectoryNotFoundException>(() => StartupOptions.Parse(new[] { "-load", file }));
+            var dataPath = Path.Combine(root, "Example");
+            StringAssert.Contains(error.Message, dataPath);
+            StringAssert.Contains(error.Message, "Create the folder");
+            Assert.IsFalse(System.IO.Directory.Exists(dataPath));
+
+            System.IO.Directory.CreateDirectory(dataPath);
+            foreach (var option in new[] { "-run", "-RUN", "-load", "-LoAd" })
+            {
+                var startup = StartupOptions.Parse(new[] { option, file })!;
+                Assert.AreEqual(file, startup.File.FullName);
+                Assert.AreEqual(option.Equals("-run", StringComparison.OrdinalIgnoreCase), startup.Run);
+            }
+        }
+        finally
+        {
+            System.IO.Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public void StartupOptionsResolveRelativePathsAgainstWorkingDirectory()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ABL relative " + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(root, "My programs");
+        System.IO.Directory.CreateDirectory(folder);
+        var file = Path.Combine(folder, "example.bas");
+        File.WriteAllText(file, "10 END");
+        var previousDirectory = Environment.CurrentDirectory;
+        try
+        {
+            Environment.CurrentDirectory = root;
+            foreach (var option in new[] { "-run", "-load" })
+            {
+                Assert.ThrowsExactly<FileNotFoundException>(() => StartupOptions.Parse(new[] { option, @"My programs\missing.bas" }));
+                Assert.ThrowsExactly<DirectoryNotFoundException>(() => StartupOptions.Parse(new[] { option, @"My programs\example.bas" }));
+            }
+            Assert.IsFalse(System.IO.Directory.Exists(Path.Combine(folder, "example")));
+            System.IO.Directory.CreateDirectory(Path.Combine(folder, "example"));
+            foreach (var option in new[] { "-run", "-load" })
+                foreach (var path in new[] { @"My programs\example.bas", @".\My programs\example.bas", @"My programs\..\My programs\example.bas", file })
+                    Assert.AreEqual(file, StartupOptions.Parse(new[] { option, path })!.File.FullName);
+
+            Environment.CurrentDirectory = folder;
+            Assert.AreEqual(file, StartupOptions.Parse(new[] { "-load", "example.bas" })!.File.FullName);
+            Assert.AreEqual(file, StartupOptions.Parse(new[] { "-run", @"..\My programs\example.bas" })!.File.FullName);
+        }
+        finally
+        {
+            Environment.CurrentDirectory = previousDirectory;
+            System.IO.Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public void ExternalStartupUsesProgramDirectoryAndNeverCreatesDataFolders()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ABL external " + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(root);
+        var previous = IO.Paths.StartupProgramDirectory;
+        try
+        {
+            IO.Paths.StartupProgramDirectory = new DirectoryInfo(root);
+            var file = IO.Paths.GetUserProgramFile("example");
+            Assert.AreEqual(Path.Combine(root, "example.bas"), file.FullName);
+            Assert.ThrowsExactly<DirectoryNotFoundException>(() => IO.Paths.GetProgramDataPath(file));
+            Assert.IsFalse(System.IO.Directory.Exists(Path.Combine(root, "example")));
+            System.IO.Directory.CreateDirectory(Path.Combine(root, "example"));
+            var session = new BasicSession();
+            Assert.IsTrue(session.SetFolders(file));
+            Assert.AreEqual(file.FullName, session.ProgramFile!.FullName);
+            Assert.AreEqual(Path.Combine(root, "example"), session.DataDirectory!.FullName);
+            System.IO.Directory.Delete(session.DataDirectory.FullName);
+            Assert.IsFalse(session.SetFolders(file));
+            Assert.IsFalse(System.IO.Directory.Exists(session.DataDirectory.FullName));
+        }
+        finally
+        {
+            IO.Paths.StartupProgramDirectory = previous;
+            System.IO.Directory.Delete(root, true);
+        }
+    }
+
     private sealed class PaintableTerminal : TerminalMatrixControl
     {
         public Bitmap CaptureFrame()

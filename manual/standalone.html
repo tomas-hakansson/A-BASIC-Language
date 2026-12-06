@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Creating a standalone program | ABL manual</title>
+    <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+    <header>
+        <h1>Creating a standalone program</h1>
+        <p>Package your BASIC program with ABL and run it from its own Windows shortcut.</p>
+    </header>
+    <main>
+        <p><a href="../index.html#command-line-startup">Back to command-line startup in the language reference.</a></p>
+        <p>This guide uses <code>My Game.bas</code> as an example. Replace that name and the example folder with your own. The program runs through the included ABL interpreter; the BASIC source remains a separate file.</p>
+
+        <section>
+            <h2>1. Create a folder for the program</h2>
+            <p>In File Explorer, create a folder such as <code>C:\My programs\My Game</code>. Choose a location where you can read the files and write any data your program saves. On the computer that runs the program, ABL requires Windows and .NET Framework 4.8.</p>
+        </section>
+        <section>
+            <h2>2. Copy the ABL executable and configuration</h2>
+            <p>From a version of ABL that supports <code>-run</code>, copy both of these files into the new folder:</p>
+            <ul>
+                <li><code>A-BASIC-Language.exe</code></li>
+                <li><code>A-BASIC-Language.exe.config</code></li>
+            </ul>
+            <p>Keep the two files together and retain their names. Use the configuration file supplied with the executable, including the full <code>.exe.config</code> extension. If you build ABL yourself, the Release build places these files in <code>A-BASIC-Language\A-BASIC-Language\bin\Release</code> relative to the repository root.</p>
+        </section>
+        <section>
+            <h2>3. Copy your BASIC source file</h2>
+            <p>Save your program in ABL, then copy its <code>.bas</code> file into the same folder as the executable. In this example, the file is <code>My Game.bas</code>. Enable file name extensions in File Explorer so you can check that the file ends in <code>.bas</code>, rather than <code>.bas.txt</code>.</p>
+        </section>
+        <section>
+            <h2>4. Create the data folder</h2>
+            <p>Beside the <code>.bas</code> file, create a folder with exactly the same name without the <code>.bas</code> extension. For <code>My Game.bas</code>, create <code>My Game</code>. This folder is required even if your program does not use any data files.</p>
+            <p>If your program uses data files, copy them into this folder. For example, a file loaded with <code>BLOAD "font"</code> belongs here as <code>font.bin</code>. When copying an existing program, include the contents of its existing data folder.</p>
+            <p>The resulting structure should be:</p>
+            <pre><code>C:\My programs\My Game\
+    A-BASIC-Language.exe
+    A-BASIC-Language.exe.config
+    My Game.bas
+    My Game\        (required, even when empty)
+        font.bin    (only if your program needs this file)</code></pre>
+            <p>Only <code>font.bin</code> is optional in this example. The <code>My Game</code> folder must always exist, even if it contains no files. ABL does not create missing data folders automatically in external locations. Create the folder before trying the shortcut.</p>
+        </section>
+        <section>
+            <h2>5. Create a Windows shortcut</h2>
+            <ol>
+                <li>Right-click <code>A-BASIC-Language.exe</code> in File Explorer and choose <strong>Create shortcut</strong>. If necessary, open <strong>Show more options</strong> to find it.</li>
+                <li>Rename the shortcut to your program's name, for example <strong>My Game</strong>.</li>
+                <li>Right-click the shortcut, choose <strong>Properties</strong>, and open the <strong>Shortcut</strong> tab.</li>
+                <li>Set <strong>Target</strong> to the quoted full path of the executable, followed by <code>-run</code> and the quoted BASIC file name:</li>
+            </ol>
+            <pre><code>"C:\My programs\My Game\A-BASIC-Language.exe" -run "My Game.bas"</code></pre>
+            <ol start="5">
+                <li>Set <strong>Start in</strong> to the folder containing the executable and BASIC file:</li>
+            </ol>
+            <pre><code>"C:\My programs\My Game"</code></pre>
+            <ol start="6">
+                <li>Choose <strong>Apply</strong>, then <strong>OK</strong>.</li>
+            </ol>
+            <p><strong>Start in</strong> is essential when the argument is only a file name: ABL resolves <code>My Game.bas</code> against this working directory. Keep the executable path and BASIC file name in separate pairs of quotes, with <code>-run</code> between them. The option is case-insensitive.</p>
+            <p>You may place the shortcut on the desktop or elsewhere. Its <strong>Target</strong> and <strong>Start in</strong> must still point to the program folder. Alternatively, the BASIC argument can be an absolute path, such as <code>-run "C:\My programs\My Game\My Game.bas"</code>.</p>
+        </section>
+        <section>
+            <h2>6. Test the shortcut</h2>
+            <ol>
+                <li>Double-click the shortcut. ABL should load and run your program immediately.</li>
+                <li>Check any features that load or save data. They should use the <code>My Game</code> data folder beside <code>My Game.bas</code>.</li>
+                <li>If you want to inspect the program without running it, temporarily change <code>-run</code> to <code>-load</code> in the shortcut. ABL will load and list the source. Change it back to <code>-run</code> when finished.</li>
+            </ol>
+            <table>
+                <thead><tr><th>Problem</th><th>What to check</th></tr></thead>
+                <tbody>
+                    <tr><td>Windows cannot find the executable.</td><td>Check the executable path in Target and the quotes around it. Confirm that the copied executable exists at that location.</td></tr>
+                    <tr><td>ABL reports that the BASIC program was not found.</td><td>Check the file name after -run, its .bas extension, and the Start in folder. The error message shows the full path ABL tried to open.</td></tr>
+                    <tr><td>ABL reports that the data folder was not found.</td><td>Create the exact folder shown in the message, beside the .bas file. Its name must match the source file without .bas. Copy any required data files into it.</td></tr>
+                    <tr><td>ABL opens but the program does not start.</td><td>Confirm that the shortcut includes -run followed by the .bas file name. Starting the executable without arguments uses the normal ABL startup.</td></tr>
+                </tbody>
+            </table>
+        </section>
+        <section>
+            <h2>7. Build an installer with Inno Setup</h2>
+            <p>Use Inno Setup to deliver the program to an end user. The installer copies the ABL executable, its configuration, your BASIC source and any data files, creates the required data folder even when empty, and creates shortcuts with the correct <code>-run</code> argument and working directory.</p>
+            <h3>7.1. Install Inno Setup and prepare the package</h3>
+            <ol>
+                <li>Download and install Inno Setup from the <a href="https://jrsoftware.org/inno-setup/downloads">official download page</a> on the computer where you will build the installer. The end user does not need Inno Setup.</li>
+                <li>Create a build folder, for example <code>C:\My installers\My Game</code>, and a subfolder named <code>payload</code>.</li>
+                <li>Copy the two ABL files, <code>My Game.bas</code>, and the <code>My Game</code> data folder from the earlier steps into <code>payload</code>. Include only the data files you want to ship, rather than personal saved games or test files. Do not copy the manually created shortcut; the installer creates new shortcuts for the destination.</li>
+            </ol>
+            <pre><code>C:\My installers\My Game\
+    MyGame.iss
+    payload\
+        A-BASIC-Language.exe
+        A-BASIC-Language.exe.config
+        My Game.bas
+        My Game\        (required, even when empty)
+            font.bin    (optional example data file)</code></pre>
+            <h3>7.2. Create the installation script</h3>
+            <p>Open the Inno Setup Compiler, create an empty script, and save it as <code>MyGame.iss</code> in the build folder beside <code>payload</code>. Paste this script into it:</p>
+            <pre><code>[Setup]
+AppId=ABL.MyGame
+AppName=My Game
+AppVersion=1.0
+DefaultDirName={localappdata}\Programs\My Game
+PrivilegesRequired=lowest
+SourceDir=payload
+OutputDir=..\Output
+OutputBaseFilename=MyGame-Setup
+Compression=lzma2
+SolidCompression=yes
+
+[Dirs]
+Name: "{app}\My Game"
+
+[Files]
+Source: "A-BASIC-Language.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "A-BASIC-Language.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "My Game.bas"; DestDir: "{app}"; Flags: ignoreversion
+Source: "My Game\*"; DestDir: "{app}\My Game"; Flags: recursesubdirs createallsubdirs skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall
+
+[Icons]
+Name: "{userprograms}\My Game"; Filename: "{app}\A-BASIC-Language.exe"; Parameters: "-run ""My Game.bas"""; WorkingDir: "{app}"
+Name: "{userdesktop}\My Game"; Filename: "{app}\A-BASIC-Language.exe"; Parameters: "-run ""My Game.bas"""; WorkingDir: "{app}"</code></pre>
+            <p>Replace <code>My Game</code>, <code>My Game.bas</code> and <code>MyGame</code> with your own names throughout the script. Use an <code>AppId</code> unique to your program and keep it unchanged for future versions of the same program; increase <code>AppVersion</code> for a new release.</p>
+            <p>The installation is for the current Windows user, under <code>%LOCALAPPDATA%\Programs\My Game</code>, so the program can write to its data folder without requesting administrator rights. <code>{app}</code> is the destination folder chosen during installation.</p>
+            <p>The <code>[Dirs]</code> entry always creates the data folder. The last <code>[Files]</code> entry includes any initial data and subfolders, and also permits an empty source data folder. It leaves existing data files untouched during an update and retains installed data files on uninstall. The executable, configuration and BASIC source are updated normally.</p>
+            <p>The two <code>[Icons]</code> entries create Start menu and desktop shortcuts. <code>Parameters</code> supplies <code>-run "My Game.bas"</code>; doubled quotes are how a quote is written inside an Inno Setup parameter. <code>WorkingDir: "{app}"</code> sets <strong>Start in</strong>, so ABL finds the BASIC file by its file name. Remove the desktop entry if you only want a Start menu shortcut.</p>
+            <h3>7.3. Compile and test the installer</h3>
+            <ol>
+                <li>Save the script and choose <strong>Build → Compile</strong> in the Inno Setup Compiler. If a source file cannot be found, check the <code>payload</code> structure and the names in <code>[Files]</code>.</li>
+                <li>After a successful build, locate <code>Output\MyGame-Setup.exe</code> beside <code>MyGame.iss</code>. This is the installer you distribute.</li>
+                <li>Run the installer on a test computer. The target computer must have Windows and .NET Framework 4.8; this script does not install .NET Framework.</li>
+                <li>Check that both ABL files, <code>My Game.bas</code>, and the <code>My Game</code> data folder were installed. Test once with an empty data folder if your program needs no initial data.</li>
+                <li>Start the program from the installed Start menu and desktop shortcuts. Check that it runs immediately and can load and save its data without changing any shortcut properties.</li>
+                <li>Test an update with an existing data file and confirm it is retained. Test uninstall as well: the installer removes the application and shortcuts but leaves retained data, so users can keep their saved files.</li>
+            </ol>
+            <h3>7.4. Deliver to the end user</h3>
+            <p>Give the end user <code>MyGame-Setup.exe</code>. They run the installer and then open <strong>My Game</strong> from the Start menu or desktop. The payload is embedded in the installer, so they do not need your build folder, the <code>.iss</code> script or a separate ABL installation.</p>
+            <p>For details, see the official Inno Setup references for <a href="https://jrsoftware.org/ishelp/topic_dirssection.htm">[Dirs]</a>, <a href="https://jrsoftware.org/ishelp/topic_filessection.htm">[Files]</a>, <a href="https://jrsoftware.org/ishelp/topic_iconssection.htm">[Icons]</a> and <a href="https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm">PrivilegesRequired</a>.</p>
+        </section>
+        <p><a href="../index.html#command-line-startup">Back to the ABL manual.</a></p>
+    </main>
+    <footer><p>ABL – A BASIC Language · developed by Tomas Håkansson and Anders Hesselbom.</p></footer>
+</body>
+</html>

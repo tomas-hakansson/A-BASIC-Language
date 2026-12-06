@@ -8,6 +8,8 @@ namespace A_BASIC_Language.IO;
 
 public static class Paths
 {
+    internal static DirectoryInfo? StartupProgramDirectory { get; set; }
+
     public static DirectoryInfo? GetProgramBasePath()
     {
         try
@@ -62,6 +64,9 @@ public static class Paths
 
     public static DirectoryInfo? GetUserProgramsPath()
     {
+        if (StartupProgramDirectory != null)
+            return StartupProgramDirectory;
+
         try
         {
             var path = Path.Combine(GetUserProgramsRootPath().FullName, "UserPrograms");
@@ -95,14 +100,28 @@ public static class Paths
         return new FileInfo(Path.Combine(directory.FullName, fileName));
     }
 
-    public static DirectoryInfo GetProgramDataPath(FileInfo programFile)
+    public static DirectoryInfo GetProgramDataPath(FileInfo programFile, bool create = true)
     {
         var directory = programFile.Directory ?? GetUserProgramsPath();
         var name = Path.GetFileNameWithoutExtension(programFile.Name);
         var path = Path.Combine(directory!.FullName, name);
 
+        if (!create || (StartupProgramDirectory != null && !IsManagedProgramDirectory(directory.FullName)))
+        {
+            if (!Directory.Exists(path))
+                throw new DirectoryNotFoundException($"Program data folder not found: {path}\nCreate the folder \"{path}\" beside \"{programFile.FullName}\", copy any required data files into it, then try again.");
+            return new DirectoryInfo(path);
+        }
+
         // CreateDirectory also succeeds when the directory already exists.
         return Directory.CreateDirectory(path);
+    }
+
+    private static bool IsManagedProgramDirectory(string directory)
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AblPrograms");
+        return directory.Equals(Path.Combine(root, "UserPrograms"), StringComparison.OrdinalIgnoreCase) ||
+               directory.Equals(Path.Combine(root, "101Games"), StringComparison.OrdinalIgnoreCase);
     }
 
     public static DirectoryInfo? GetGamesSourceDirectory()
