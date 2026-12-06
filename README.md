@@ -111,12 +111,6 @@ Of the 101 games, we support the ones followed by a 1:
 | weekday           |     1     |
 | word              |     1?    |
 
-## Building and tests
-
-Open `A-BASIC-Language/A-BASIC-Language.slnx` in Visual Studio and restore NuGet packages. The solution contains the Windows Forms application and `ABL.Tests`, a separate .NET Framework 4.8 MSTest project referencing the application executable. Run the tests through Test Explorer in either Debug or Release.
-
-Test dependencies are written to `ABL.Tests/bin/<configuration>`, not the application's output directory. The application uses only framework assemblies; its output contains the executable, configuration file, debugging symbols, and the `Games` folder. After updating an existing checkout, rebuild the solution to remove previously copied test dependencies.
-
 ## Documentation
 
 Documentation is located here: [https://abl.winsoft.se/](https://abl.winsoft.se/)
@@ -125,8 +119,8 @@ Documentation is located here: [https://abl.winsoft.se/](https://abl.winsoft.se/
 
 ### Version 1.0
 
-- Emulates all games listed in the book 101 BASIC Computer Games (1975)
+- Emulates most games listed in the book 101 BASIC Computer Games (1975)
 
 ## Install ABL
 
-[Download the Windows installer (abl.exe)](https://abl.winsoft.se/abl.exe), run it, and follow the installation instructions. ABL requires Windows and .NET Framework 4.8.
+[Download the Windows installer (abl.exe)](https://abl.winsoft.se/abl.exe), run it, and follow the installation instructions. ABL requires Windows 11 or later.
