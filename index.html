@@ -155,6 +155,7 @@
         </section>
         <section id="start">
             <h2>1. Getting started and execution modes</h2>
+            <p><a href="https://abl.winsoft.se/abl.exe">Download the ABL installer for Windows</a>, run the downloaded <code>abl.exe</code>, and follow the installation instructions. See <a href="#install">Download and install</a> for details.</p>
             <p>The terminal serves as a program editor and handles commands, output and input. The menus open programs, start execution and change the display.</p>
             <ol><li>Type <code>NEW</code> and press Enter for an empty program.</li><li>Type <code>10 PRINT "HELLO!"</code> and press Enter.</li><li>Type <code>20 END</code> and press Enter.</li><li>Type <code>LIST</code> to display the program.</li><li>Type <code>RUN</code>, choose Program → Run or press F5.</li></ol>
             <h3 id="command-line-startup">Starting ABL from the command line</h3>
@@ -1209,12 +1210,18 @@ SLOW</code></pre>
                 <li><a href="#dateadd">DATEADD$() – add a calendar interval</a></li>
                 <li><a href="#system-clock">DATETIME$(), DATE$() and TIME$() – local system time</a></li>
                 <li><a href="#timer">TIMER()</a> supports elapsed-time measurement and benchmarking in milliseconds; INKEY$ and GET support nonblocking keyboard polling.</li>
-                <li>No command-line support for a .bas file, automatic program execution or standalone BASIC compilation. Starting the application opens the Windows interface.</li>
+                <li>Use <a href="#command-line-startup">-run or -load</a> to open a .bas file from the command line. Programs run through the ABL interpreter; standalone BASIC compilation is not supported. See <a href="manual/standalone.html">Creating a standalone program</a> to package a program with ABL and an installer.</li>
             </ul>
         </section>
     <section id="install">
         <h2>14. Download and install</h2>
-        <p>An installer will be made available with version 1.0. Until then, please use the <a href="https://github.com/tomas-hakansson/A-BASIC-Language" target="_blank">source code</a> to compile and try it out.</p>
+        <p>The ABL installer for Windows is available: <a href="https://abl.winsoft.se/abl.exe">download abl.exe</a>.</p>
+        <ol>
+            <li>Download <code>abl.exe</code> using the link above.</li>
+            <li>Run the downloaded file and follow the installation instructions.</li>
+            <li>Start the installed ABL application and follow <a href="#start">Getting started</a> to write and run your first program.</li>
+        </ol>
+        <p>ABL requires Windows and .NET Framework 4.8. If you prefer to build it yourself, the <a href="https://github.com/tomas-hakansson/A-BASIC-Language">source code</a> is also available.</p>
     </section>
     </main><footer><p>ABL – A BASIC Language · developed by Tomas Håkansson and Anders Hesselbom.</p></footer>
 </body>

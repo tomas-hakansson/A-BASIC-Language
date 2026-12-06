@@ -10,6 +10,7 @@
 *.userosscache
 *.sln.docstates
 *.ps1
+*.exe
 !regression/ArrayRegression.ps1
 
 # User-specific files (MonoDevelop/Xamarin Studio)

@@ -1,5 +1,7 @@
 # A BASIC Language
 
+[Download the ABL installer for Windows](https://abl.winsoft.se/abl.exe). Run the downloaded `abl.exe` and follow the installation instructions to install ABL.
+
 The initial goal is to be able to run all games in the book [101 BASIC Computer Games](http://www.bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf) (1975). However, we do not support **bounce.bas** or **tower.bas**.
 
 Of the 101 games, we support the ones followed by a 1:
@@ -127,4 +129,4 @@ Documentation is located here: [https://abl.winsoft.se/](https://abl.winsoft.se/
 
 ## Install ABL
 
-Not available yet.
+[Download the Windows installer (abl.exe)](https://abl.winsoft.se/abl.exe), run it, and follow the installation instructions. ABL requires Windows and .NET Framework 4.8.
