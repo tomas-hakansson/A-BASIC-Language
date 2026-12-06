@@ -33,7 +33,7 @@ Of the 101 games, we support the ones followed by a 1:
 | checkers          |     1     |
 | chemist           |     1     |
 | chief             |     1     |
-| chomp             |     0     |
+| chomp             |     1     |
 | civilwar          |     0     |
 | combat            |     1     |
 | craps             |     1     |
