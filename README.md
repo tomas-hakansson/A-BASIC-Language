@@ -2,7 +2,7 @@
 
 [Download the ABL installer for Windows](https://abl.winsoft.se/abl.exe). Run the downloaded `abl.exe` and follow the installation instructions to install ABL.
 
-![Screenshot](https://raw.githubusercontent.com/Anders-H/Schack-visare/refs/heads/main/screenshot.jpg "Screenshot")
+![Screenshot](https://github.com/tomas-hakansson/A-BASIC-Language/blob/master/screenshot1.jpg "Screenshot")
 
 The initial goal is to be able to run all games in the book [101 BASIC Computer Games](http://www.bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf) (1975). However, we do not support **bounce.bas** or **tower.bas**.
 
