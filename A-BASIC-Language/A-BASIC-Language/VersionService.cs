@@ -59,7 +59,7 @@ An Altair BASIC player, written by Tomas Håkansson and Anders Hesselbom";
         {
             var startInfo = new ProcessStartInfo
             {
-                FileName = "https://github.com/tomas-hakansson/A-BASIC-Language/blob/master/README.md",
+                FileName = "https://github.com/tomas-hakansson/A-BASIC-Language/blob/master/versionhistory.md",
                 UseShellExecute = true
             };
 
