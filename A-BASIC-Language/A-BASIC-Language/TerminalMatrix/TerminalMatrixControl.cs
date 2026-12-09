@@ -252,6 +252,13 @@ public partial class TerminalMatrixControl : UserControl
     public int GraphicsForegroundColor { get; private set; } = 2;
     public Point GraphicsCursor { get; private set; } = Point.Empty;
 
+    public void ClearGraphics()
+    {
+        Array.Clear(GraphicsPixels, 0, GraphicsPixels.Length);
+        if (GraphicsEnabled)
+            UpdateBitmap();
+    }
+
     public void ResetGraphics()
     {
         Array.Clear(GraphicsPixels, 0, GraphicsPixels.Length);
@@ -284,6 +291,44 @@ public partial class TerminalMatrixControl : UserControl
         if (GraphicsEnabled)
             UpdateBitmap();
     }
+    public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null)
+    {
+        if (color.HasValue)
+            SetGraphicsColor(color.Value);
+        long startX = x1 ?? GraphicsCursor.X;
+        long startY = y1 ?? GraphicsCursor.Y;
+        GraphicsCursor = new Point(x2, y2);
+        long dx = Math.Abs((long)x2 - startX);
+        long dy = Math.Abs((long)y2 - startY);
+        long sx = startX <= x2 ? 1 : -1;
+        long sy = startY <= y2 ? 1 : -1;
+        bool horizontal = dx >= dy;
+        long major = horizontal ? dx : dy;
+        long minor = horizontal ? dy : dx;
+        long start = horizontal ? startX : startY;
+        long step = horizontal ? sx : sy;
+        long limit = (horizontal ? PixelWidth : PixelHeight) - 1;
+        // Restrict iteration to the visible major axis, preserving the original
+        // raster's rounding even when endpoints are far outside the screen.
+        long first = Math.Max(0, step > 0 ? -start : start - limit);
+        long last = Math.Min(major, step > 0 ? limit - start : start);
+        int pixel = _palette.GetColor(GraphicsForegroundColor - 1).ToArgb();
+        bool changed = false;
+        for (long i = first; i <= last; i++)
+        {
+            // Decimal avoids overflow for the full range of Int32 endpoints.
+            long offset = major == 0 ? 0 : (long)decimal.Floor(((decimal)i * minor + major / 2m) / major);
+            long x = startX + sx * (horizontal ? i : offset);
+            long y = startY + sy * (horizontal ? offset : i);
+            if (x < 0 || y < 0 || x >= PixelWidth || y >= PixelHeight)
+                continue;
+            GraphicsPixels[(int)x, (int)y] = pixel;
+            changed = true;
+        }
+        if (changed && GraphicsEnabled)
+            UpdateBitmap();
+    }
+
     internal int[,] GraphicsPixels { get; private set; } = new int[0, 0];
     public Action<Graphics>? ControlOverlayPainter { get; set; }
     public bool AutoProgramManagement { get; set; }

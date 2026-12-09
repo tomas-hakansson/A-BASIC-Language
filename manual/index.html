@@ -401,6 +401,25 @@
             ON is the default. With SCROLL 1, pauses text output after 24 screen rows and shows "More... (<i>Current time</i>)"" on the last row. Press any key to continue, or Ctrl+C to cancel. Cancellation reports User break. in a running program and User interrupt. in direct mode. OFF allows continuous scrolling. SCROLL 0 ignores this setting but retains it for SCROLL 1.
         </p>
         <p>
+            <b><a href="../index.html#gcls"><code>GCLS</code></a></b><br />
+            Clears the graphics layer to transparent pixels without changing its visibility, foreground color or graphics cursor.
+            Text and sprites remain unchanged. Hidden graphics are cleared without enabling them.
+            With FAST, the cleared image is displayed at the next SLOW.
+            Accepts no arguments; available in direct mode and numbered programs.
+        </p>
+        <p>
+            <b><a href="../index.html#line"><code>LINE</code> / <code>LINETO</code></a></b><br />
+            <code>LINE [color,] x1, y1, x2, y2</code><br />
+            <code>LINETO [color,] x, y</code><br />
+            LINE draws a line between the supplied endpoints; LINETO starts at the current graphics cursor.
+            Both include the endpoints and move the graphics cursor to the destination.
+            They share the cursor and current foreground color with PSET / PLOT and COLOR 3,color.
+            An optional color (1–16) also becomes the current graphics color; its initial value is 2 (white).
+            Coordinates are signed 32-bit whole numbers, with (0, 0) at the top left, excluding the border.
+            Lines are clipped to the screen, but the cursor still moves to an off-screen endpoint.
+            Drawing works while graphics are hidden. RESET restores the cursor to (0, 0) and color to 2.
+        </p>
+        <p>
             <b><a href="../index.html#pset"><code>PSET</code> / <code>PLOT</code></a></b><br />
             <code>PSET [color,] x, y</code> (alias: <code>PLOT</code>)<br />
             Draws one pixel and moves the independent graphics cursor to (x, y).

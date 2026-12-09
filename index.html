@@ -90,8 +90,10 @@
                     <tr><td><a href="#scroll">SCROLL</a></td><td>Yes</td><td>Yes</td><td>Set automatic scrolling or shift the text area by one row or column.</td></tr>
                     <tr><td><a href="#cursor">CURSOR</a></td><td>Yes (no effect)</td><td>Yes</td><td>Show or hide the blinking text cursor during program execution.</td></tr>
                     <tr><td><a href="#screen-updates">FAST / SLOW</a></td><td>No</td><td>Yes</td><td>Freeze screen updates or show all pending changes and resume automatic updates.</td></tr>
+                    <tr><td><a href="#gcls">GCLS</a></td><td>Yes</td><td>Yes</td><td>Clear graphics while retaining visibility, foreground color and graphics cursor.</td></tr>
                     <tr><td><a href="#graphics">GRAPHICS</a></td><td>Yes</td><td>Yes</td><td>Show or hide the graphics layer, optionally clearing it when enabled.</td></tr>
                     <tr><td><a href="#resolution-functions">TRES(axis) / GRES(axis)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read the current text or pixel dimensions; axis 0 selects width and 1 selects height.</td></tr>
+                    <tr><td><a href="#line">LINE / LINETO</a></td><td>Yes</td><td>Yes</td><td>Draw a line and update the graphics cursor and optional foreground color.</td></tr>
                     <tr><td><a href="#pset">PSET / PLOT</a></td><td>Yes</td><td>Yes</td><td>Draw one pixel and update the graphics cursor and optional foreground color.</td></tr>
                     <tr><td><a href="#color">COLOR</a></td><td>Yes</td><td>Yes</td><td>Set background (0), text (1), border (2), or graphics foreground (3) with COLOR target, color. Color values 1–16 select one of the 16 available colors.</td></tr>
                     <tr><td><a href="#input">INPUT</a></td><td>Yes</td><td>Yes</td><td>Read a separate response for each target variable.</td></tr>
@@ -774,7 +776,7 @@ BLOAD "data", 200</code></pre>
 20 COLOR 1,2
 30 COLOR 2,3
 40 PRINT "WHITE TEXT ON BLUE, WITH A RED BORDER"</code></pre>
-                <p><code>COLOR 3,color</code> selects the foreground color for subsequent PSET and PLOT commands that omit their color argument. It does not recolor existing pixels, move the graphics cursor, clear graphics, or enable the graphics layer. The initial graphics foreground color is 2 (white); RESET restores it to 2. A color supplied directly to PSET or PLOT updates the same current graphics color.</p>
+                <p><code>COLOR 3,color</code> selects the foreground color for subsequent PSET, PLOT, LINE and LINETO commands that omit their color argument. It does not recolor existing pixels, move the graphics cursor, clear graphics, or enable the graphics layer. The initial graphics foreground color is 2 (white); RESET restores it to 2. A color supplied directly to PSET, PLOT, LINE or LINETO updates the same current graphics color.</p>
                 <pre><code>10 GRAPHICS 1,1
 20 COLOR 3,3
 30 PSET 100,50
@@ -1136,6 +1138,31 @@ PRINT LOG(100)/LOG(10)</code></pre>
                 </ul>
                 <p>Mode and the clear flag (when enabled) must be 0 or 1. Drawing commands update graphics memory even when graphics are hidden.</p>
             </article>
+            <article id="gcls">
+                <h3>GCLS – clear graphics</h3>
+                <pre><code>GCLS</code></pre>
+                <p>Clears the graphics layer to transparent pixels, revealing the background. It preserves the graphics foreground color, graphics cursor and graphics visibility, and leaves text and sprites unchanged. GCLS also clears hidden graphics without enabling them. With FAST, the cleared image is displayed at the next SLOW.</p>
+                <p>GCLS accepts no arguments and works in direct mode and numbered programs.</p>
+                <pre><code>10 GRAPHICS 1
+20 LINE 3,10,10,100,100
+30 GCLS
+40 LINETO 150,50</code></pre>
+                <p>After clearing, LINETO still starts at (100, 100) and draws in color 3.</p>
+            </article>
+            <article id="line">
+                <h3>LINE / LINETO – draw a line</h3>
+                <pre><code>LINE x1, y1, x2, y2
+LINE color, x1, y1, x2, y2
+LINETO x, y
+LINETO color, x, y</code></pre>
+                <p>LINE draws from (x1, y1) to (x2, y2), including both endpoints. LINETO draws from the current graphics cursor to (x, y). Both commands move the graphics cursor to the endpoint and use the same cursor and foreground color as PSET / PLOT. The initial cursor is (0, 0) and the initial color is 2 (white). An optional color (1–16) also becomes the current graphics foreground color, as with COLOR 3,color.</p>
+                <p>Coordinates must be whole numbers in the signed 32-bit range. The origin (0, 0) is at the top left, excluding the border. Only pixels inside the screen are drawn; off-screen endpoints still update the cursor and any supplied color. Drawing updates graphics memory even while GRAPHICS 0 hides it. RESET restores the cursor to (0, 0) and the color to 2.</p>
+                <pre><code>10 GRAPHICS 1
+20 LINE 3,20,20,100,20
+30 LINETO 100,80
+40 LINETO 2,20,20</code></pre>
+            </article>
+
             <article id="pset">
                 <h3>PSET / PLOT – draw a point</h3>
                 <pre><code>PSET x, y
@@ -1195,7 +1222,7 @@ SLOW</code></pre>
                 <p>To find the speedup on your computer, divide the first reported time by the second: <code>speedup = automatic-update time / FAST time</code>. For example, hypothetical results of 1000 ms and 20 ms mean a 50× speedup and 98% less elapsed time. These are illustrative numbers, not measurements or a guaranteed result. Actual timings depend on the computer, resolution and other activity. Repeat the program for a representative comparison; rounding makes ratios unreliable when a reported time is near zero.</p>
             </article>
             <h3>Clearing, reset and resolution changes</h3>
-            <p>CLS without a resolution change and text scrolling leave graphics intact. RESET SOFT and RESET HARD clear and disable graphics, restore the graphics foreground color to 2, and return the graphics cursor to (0, 0). A standalone GCLS command is not yet implemented; use GRAPHICS 1,1 to clear and enable the layer.</p>
+            <p>CLS without a resolution change and text scrolling leave graphics intact. RESET SOFT and RESET HARD clear and disable graphics, restore the graphics foreground color to 2, and return the graphics cursor to (0, 0). Use <a href="#gcls">GCLS</a> to clear the graphics layer while retaining its visibility, foreground color and cursor, or GRAPHICS 1,1 to clear and enable it.</p>
             <p>Resolution changes preserve or clear graphics in the same way as text. A preserving change keeps pixels at the same coordinates, crops them when shrinking, and leaves newly added space transparent when enlarging. A clearing change clears the graphics layer. Resolution changes retain the graphics visibility setting.</p>
             <p>Individual pixel drawing is currently supported. Further vector drawing commands such as LINE, DRAW and CIRCLE are not yet implemented.</p>
         </section>
@@ -1207,7 +1234,7 @@ SLOW</code></pre>
                 <li>DATA and READ require numbered program lines. DATA supports numeric and quoted string literals; RESTORE resets to the beginning and does not accept a line number.</li>
                 <li>WHILE/WEND, DO/LOOP, multiline IF blocks, ELSEIF and SELECT CASE are not supported.</li>
                 <li>MERGE, DELETE, EDIT and CLEAR are not implemented terminal commands. Delete a line with a number on its own, clear the entire program with NEW, or renumber it with <a href="#renumber">RENUMBER</a>. Use <a href="#cont">CONT</a> to resume a program paused by STOP or Ctrl+C.</li>
-                <li>High resolution graphics support <a href="#graphics">GRAPHICS</a> and <a href="#pset">PSET / PLOT</a> for drawing individual pixels on an independent graphics layer. DRAW, LINE and CIRCLE are not implemented. SOUND, BEEP and LOCATE are not implemented. COLOR supports background, text, border, and graphics foreground colors.</li>
+                <li>High resolution graphics support <a href="#graphics">GRAPHICS</a> and <a href="#pset">PSET / PLOT</a> for drawing individual pixels and <a href="#line">LINE / LINETO</a> for drawing lines on an independent graphics layer. DRAW and CIRCLE are not implemented. SOUND, BEEP and LOCATE are not implemented. COLOR supports background, text, border, and graphics foreground colors.</li>
                 <li>No BASIC file handling with OPEN, CLOSE, PRINT# or INPUT#.</li>
                 <li>No implemented machine code, networking, process or system commands in the language.</li>
                 <li><a href="#datediff">DATEDIFF() – difference between dates</a></li>

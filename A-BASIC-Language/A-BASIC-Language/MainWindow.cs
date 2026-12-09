@@ -580,6 +580,9 @@ public partial class MainWindow : Form
     private void btnFullscreen_Click(object sender, EventArgs e) =>
         fullscreenToolStripMenuItem_Click(sender, e);
 
+    private void bouncingLineToolStripMenuItem_Click(object sender, EventArgs e) =>
+        RunSampleProgram(SampleProgramConstants.BouncingLine);
+
     private void spaceFlightToolStripMenuItem_Click(object sender, EventArgs e) =>
         RunSampleProgram(SampleProgramConstants.SpaceFlight);
 

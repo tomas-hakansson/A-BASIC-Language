@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -631,6 +631,61 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void LinesShareGraphicsStateAndClipExtremeEndpoints()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        new Interpreter("LINETO 2,2:LINE 3,10,10,13,10:LINETO 13,13:PLOT 14,14", false, log).Run(adapter);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(14, 14), terminal.GraphicsCursor);
+        for (int i = 0; i <= 2; i++)
+            Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[i, i]);
+        int red = Color.FromArgb(136, 0, 0).ToArgb();
+        for (int i = 10; i <= 13; i++)
+        {
+            Assert.AreEqual(red, terminal.GraphicsPixels[i, 10]);
+            Assert.AreEqual(red, terminal.GraphicsPixels[13, i]);
+        }
+        new Interpreter("10 LINE 2,-2147483648,50,2147483647,50\n20 LINETO 3,319,52", true, log).Run(adapter);
+        Assert.AreEqual(new Point(319, 52), terminal.GraphicsCursor);
+        Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+        for (int x = 0; x < 320; x++)
+            Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[x, 50]);
+        terminal.DrawLine(5, 6, 5, 6, 2);
+        Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[5, 6]);
+        terminal.DrawLine(-10, -10, -5, -5);
+        Assert.AreEqual(new Point(-5, -5), terminal.GraphicsCursor);
+        foreach (var end in new[] { new Point(107, 103), new Point(103, 107),
+            new Point(97, 107), new Point(93, 103), new Point(93, 97),
+            new Point(97, 93), new Point(103, 93), new Point(107, 97) })
+        {
+            terminal.ResetGraphics();
+            terminal.DrawLine(100, 100, end.X, end.Y);
+            Assert.AreEqual(8, terminal.GraphicsPixels.Cast<int>().Count(pixel => pixel != 0));
+            Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[100, 100]);
+            Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[end.X, end.Y]);
+        }
+    }
+
+    [TestMethod]
+    public void LinesRejectInvalidArguments()
+    {
+        foreach (var command in new[] { "LINE", "LINETO" })
+        foreach (var args in command == "LINE"
+            ? new[] { "", "1,2,3", "1,2,3,4,5,6", "0,1,2,3,4", "17,1,2,3,4", "1.5,2,3,4", "1,2,3,2147483648" }
+            : new[] { "", "1", "1,2,3,4", "0,1,2", "17,1,2", "1.5,2", "1,2147483648" })
+        {
+            var host = new Host("");
+            host.Execute(command + " " + args);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?", command + " " + args);
+        }
+    }
+
+    [TestMethod]
     public void PsetAndPlotRejectMalformedOrInvalidArguments()
     {
         foreach (var command in new[] { "PSET", "PLOT" })
@@ -641,6 +696,47 @@ public class ContinuationTests
             host.Execute(command + " " + arguments);
             StringAssert.Contains(host.Terminal.Output.ToString(), "?", command + " " + arguments);
         }
+    }
+
+    [TestMethod]
+    public void GclsClearsGraphicsAndPreservesDrawingState()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        foreach (bool visible in new[] { false, true })
+        {
+            terminal.SetGraphics(visible, false);
+            new Interpreter("PSET 3,10,20:GCLS", false, log).Run(adapter);
+            Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == 0));
+            Assert.AreEqual(visible, terminal.GraphicsEnabled);
+            Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+            Assert.AreEqual(new Point(10, 20), terminal.GraphicsCursor);
+            new Interpreter("LINETO 12,20", false, log).Run(adapter);
+            Assert.AreEqual(Color.FromArgb(136, 0, 0).ToArgb(), terminal.GraphicsPixels[11, 20]);
+        }
+        new Interpreter("10 FAST\n20 GCLS\n30 IF 1 THEN GCLS\n40 SLOW", true, log).Run(adapter);
+        Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == 0));
+        Assert.IsTrue(terminal.GraphicsEnabled);
+        Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(12, 20), terminal.GraphicsCursor);
+        Assert.IsTrue(terminal.AutomaticScreenUpdates);
+    }
+
+    [TestMethod]
+    public void GclsRejectsArgumentsAndAllowsVariablesWithTheSamePrefix()
+    {
+        foreach (var argument in new[] { "1", "1,1", "\"x\"", "(1)" })
+        {
+            var host = new Host("");
+            host.Execute("GCLS " + argument);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?");
+        }
+        var variables = new Host("");
+        variables.Execute("GCLSVALUE=7");
+        Assert.AreEqual(7d, variables.Number("GCLSVALUE"));
     }
 
     [TestMethod]
@@ -1599,8 +1695,10 @@ public class ContinuationTests
         public bool AutomaticScreenUpdates { get; private set; } = true;
         public readonly List<bool> InputUpdateModes = new();
         public void SetAutomaticScreenUpdates(bool enabled) => AutomaticScreenUpdates = enabled;
+        public void ClearGraphics() { }
         public void ResetGraphics() { }
         public void PlotPixel(int x, int y, int? color = null) { }
+        public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null) { }
 
         public void SetCursorVisible(bool visible) => CursorVisible = visible;
         public void ResetAppearance() { }

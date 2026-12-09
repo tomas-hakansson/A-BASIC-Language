@@ -1210,6 +1210,9 @@ public class Interpreter
                         case "CLS":
                             ClearScreen.Go(_terminal, (int)Number(_data.Pop()));
                             break;
+                        case "GCLS":
+                            _terminal.ClearGraphics();
+                            break;
                         case "RESET":
                             ResetHardRequested = Number(_data.Pop()) != 0;
                             return;
@@ -1238,6 +1241,22 @@ public class Interpreter
                                     ? GraphicsInteger(_data.Pop(), "color", 1, 16)
                                     : null;
                                 _terminal.PlotPixel(x, y, color);
+                            }
+                            break;
+                        case "LINE":
+                        case "#LINE-WITH-COLOR":
+                        case "LINETO":
+                        case "#LINETO-WITH-COLOR":
+                            {
+                                var y2 = GraphicsInteger(_data.Pop(), "y2");
+                                var x2 = GraphicsInteger(_data.Pop(), "x2");
+                                var fromCursor = p.Name == "LINETO" || p.Name == "#LINETO-WITH-COLOR";
+                                var y1 = fromCursor ? (int?)null : GraphicsInteger(_data.Pop(), "y1");
+                                var x1 = fromCursor ? (int?)null : GraphicsInteger(_data.Pop(), "x1");
+                                int? color = p.Name.EndsWith("-WITH-COLOR")
+                                    ? GraphicsInteger(_data.Pop(), "color", 1, 16)
+                                    : null;
+                                _terminal.DrawLine(x1, y1, x2, y2, color);
                             }
                             break;
                         case "FAST":

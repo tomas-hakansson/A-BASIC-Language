@@ -71,8 +71,14 @@ public sealed class TerminalAdapter : IBasicTerminal
     public void SetGraphics(bool enabled, bool clear) =>
         _terminal.SetGraphics(enabled, clear);
 
+    public void ClearGraphics() =>
+        _terminal.ClearGraphics();
+
     public void ResetGraphics() =>
         _terminal.ResetGraphics();
+
+    public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null) =>
+        _terminal.DrawLine(x1, y1, x2, y2, color);
 
     public void PlotPixel(int x, int y, int? color = null) =>
         _terminal.PlotPixel(x, y, color);

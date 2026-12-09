@@ -31,7 +31,9 @@ public interface IBasicTerminal
     bool AutomaticScreenUpdates { get; }
     void SetAutomaticScreenUpdates(bool enabled);
     void ResetGraphics();
+    void ClearGraphics();
     void PlotPixel(int x, int y, int? color = null);
+    void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null);
     void SetTextRenderLimit(int limit);
     void SetCursorVisible(bool visible);
     void ResetAppearance();
