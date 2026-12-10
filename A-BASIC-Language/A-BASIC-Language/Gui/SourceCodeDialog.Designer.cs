@@ -31,7 +31,8 @@
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.btnOk = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
-            this.chkRun = new System.Windows.Forms.CheckBox();
+            this.radioList = new System.Windows.Forms.RadioButton();
+            this.radioRun = new System.Windows.Forms.RadioButton();
             this.SuspendLayout();
             // 
             // textBox1
@@ -42,16 +43,16 @@
             this.textBox1.Multiline = true;
             this.textBox1.Name = "textBox1";
             this.textBox1.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBox1.Size = new System.Drawing.Size(744, 508);
+            this.textBox1.Size = new System.Drawing.Size(601, 508);
             this.textBox1.TabIndex = 0;
             this.textBox1.WordWrap = false;
             // 
             // btnOk
             // 
-            this.btnOk.Location = new System.Drawing.Point(592, 516);
+            this.btnOk.Location = new System.Drawing.Point(612, 460);
             this.btnOk.Name = "btnOk";
             this.btnOk.Size = new System.Drawing.Size(75, 23);
-            this.btnOk.TabIndex = 2;
+            this.btnOk.TabIndex = 3;
             this.btnOk.Text = "OK";
             this.btnOk.UseVisualStyleBackColor = true;
             this.btnOk.Click += new System.EventHandler(this.btnOk_Click);
@@ -59,22 +60,34 @@
             // btnCancel
             // 
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Location = new System.Drawing.Point(672, 516);
+            this.btnCancel.Location = new System.Drawing.Point(612, 488);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(75, 23);
-            this.btnCancel.TabIndex = 3;
+            this.btnCancel.TabIndex = 4;
             this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = true;
             // 
-            // chkRun
+            // radioList
             // 
-            this.chkRun.AutoSize = true;
-            this.chkRun.Location = new System.Drawing.Point(8, 520);
-            this.chkRun.Name = "chkRun";
-            this.chkRun.Size = new System.Drawing.Size(46, 17);
-            this.chkRun.TabIndex = 1;
-            this.chkRun.Text = "Run";
-            this.chkRun.UseVisualStyleBackColor = true;
+            this.radioList.AutoSize = true;
+            this.radioList.Location = new System.Drawing.Point(612, 412);
+            this.radioList.Name = "radioList";
+            this.radioList.Size = new System.Drawing.Size(41, 17);
+            this.radioList.TabIndex = 1;
+            this.radioList.TabStop = true;
+            this.radioList.Text = "List";
+            this.radioList.UseVisualStyleBackColor = true;
+            // 
+            // radioRun
+            // 
+            this.radioRun.AutoSize = true;
+            this.radioRun.Location = new System.Drawing.Point(612, 436);
+            this.radioRun.Name = "radioRun";
+            this.radioRun.Size = new System.Drawing.Size(45, 17);
+            this.radioRun.TabIndex = 2;
+            this.radioRun.TabStop = true;
+            this.radioRun.Text = "Run";
+            this.radioRun.UseVisualStyleBackColor = true;
             // 
             // SourceCodeDialog
             // 
@@ -82,8 +95,9 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(751, 543);
-            this.Controls.Add(this.chkRun);
+            this.ClientSize = new System.Drawing.Size(692, 516);
+            this.Controls.Add(this.radioRun);
+            this.Controls.Add(this.radioList);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnOk);
             this.Controls.Add(this.textBox1);
@@ -105,6 +119,7 @@
         private System.Windows.Forms.TextBox textBox1;
         private System.Windows.Forms.Button btnOk;
         private System.Windows.Forms.Button btnCancel;
-        private System.Windows.Forms.CheckBox chkRun;
+        private System.Windows.Forms.RadioButton radioList;
+        private System.Windows.Forms.RadioButton radioRun;
     }
 }

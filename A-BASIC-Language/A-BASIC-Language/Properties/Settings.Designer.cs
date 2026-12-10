@@ -8,8 +8,6 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-using A_BASIC_Language.TerminalMatrix.PixelMapLibrary.FontManagement;
-
 namespace A_BASIC_Language.Properties {
     
     
@@ -63,13 +61,25 @@ namespace A_BASIC_Language.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Pet")]
-        public CurrentFont Font {
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int Font {
             get {
-                return ((CurrentFont)(this["Font"]));
+                return ((int)(this["Font"]));
             }
             set {
                 this["Font"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool ViewToolbar {
+            get {
+                return ((bool)(this["ViewToolbar"]));
+            }
+            set {
+                this["ViewToolbar"] = value;
             }
         }
     }

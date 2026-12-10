@@ -28,6 +28,11 @@ public class ProgramLineDictionary : SortedDictionary<int, ProgramLine>
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    public string? GetProgramLine(int lineNumber) =>
+        TryGetValue(lineNumber, out var line)
+            ? line.Code
+            : null;
+
     public override string ToString()
     {
         var s = new StringBuilder();

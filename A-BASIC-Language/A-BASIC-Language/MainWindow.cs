@@ -64,10 +64,10 @@ public partial class MainWindow : Form
         var highQualityRendering = Settings.Default.HighQualityRendering;
         highQualityRenderingToolStripMenuItem.Checked = highQualityRendering;
         terminalMatrixControl1.RenderingMode = highQualityRendering ? RenderingMode.HighQuality : RenderingMode.HighSpeed;
-        terminalMatrixControl1.CurrentFont = new FontConfigurationList().Get(Settings.Default.Font);
+        terminalMatrixControl1.CurrentFont = new FontConfigurationList().Get((CurrentFont)Settings.Default.Font);
         new WindowConfigurator(terminalMatrixControl1, _log).Configure(this, resolutionToolStripMenuItem, Settings.Default.Resolution);
         ApplyColorScheme((ColorScheme)Settings.Default.ColorScheme);
-        
+        toolStrip1.Visible = Settings.Default.ViewToolbar;
     }
 
     private void exitToolStripMenuItem_Click(object sender, EventArgs e) =>
@@ -171,10 +171,13 @@ public partial class MainWindow : Form
                 Paths.GetProgramDataPath(_startup.File, create: false);
                 var source = File.ReadAllText(_startup.File.FullName);
                 Paths.StartupProgramDirectory = _startup.File.Directory;
+
                 if (!_session.SetFolders(_startup.File))
                     throw new IOException("Could not set the program folders. Check that the data folder exists and that you have permission to access it.");
+                
                 if (!LoadProgram(source, list: !_startup.Run, showReady: !_startup.Run))
                     throw new IOException("Could not load the BASIC program. Check the source file and try again.");
+                
                 if (_startup.Run)
                     RunProgram();
             }
@@ -262,7 +265,7 @@ public partial class MainWindow : Form
         x.Resolution = terminalMatrixControl1.Resolution;
         x.HighQualityRendering = highQualityRenderingToolStripMenuItem.Checked;
         x.ColorScheme = (ColorScheme)Settings.Default.ColorScheme;
-        x.TerminalFont = Settings.Default.Font;
+        x.TerminalFont = (CurrentFont)Settings.Default.Font;
         
         if (x.ShowDialog(this) != DialogResult.OK)
             return;
@@ -283,9 +286,9 @@ public partial class MainWindow : Form
             ApplyColorScheme(x.ColorScheme);
         }
 
-        if (Settings.Default.Font != x.TerminalFont)
+        if ((CurrentFont)Settings.Default.Font != x.TerminalFont)
         {
-            Settings.Default.Font = x.TerminalFont;
+            Settings.Default.Font = (int)x.TerminalFont;
             terminalMatrixControl1.WriteLine("Font changed.");
             ApplyTerminalFont(x.TerminalFont);
         }
@@ -308,7 +311,7 @@ public partial class MainWindow : Form
     internal void ResetTerminalAppearance()
     {
         terminalMatrixControl1.ScrollText(1);
-        ApplyTerminalFont(Settings.Default.Font);
+        ApplyTerminalFont((CurrentFont)Settings.Default.Font);
         ApplyColorScheme((ColorScheme)Settings.Default.ColorScheme);
         terminalMatrixControl1.DeleteBlockSprite(null);
         terminalMatrixControl1.SetCursorVisible(true);
@@ -442,9 +445,7 @@ public partial class MainWindow : Form
 
         _session.Break();
         terminalMatrixControl1.SetProgramLines(x.SourceCode);
-
-        if (SourceCodeDialog.Run)
-            RunProgram();
+        ListOrRun(SourceCodeDialog.Run);
     }
 
     private void btnTextEditor_Click(object sender, EventArgs e) =>
@@ -599,9 +600,19 @@ public partial class MainWindow : Form
 
         _session.Break();
         terminalMatrixControl1.SetProgramLines(x.SourceCode);
+        ListOrRun(SourceCodeDialog.Run);
+    }
 
+    private void ListOrRun(bool run)
+    {
         if (SourceCodeDialog.Run)
+        {
             RunProgram();
+            return;
+        }
+
+        terminalMatrixControl1.List();
+        terminalMatrixControl1.WriteLine(true, "Ready.");
     }
 
     private void btnOnlineHelp_Click(object sender, EventArgs e) =>
@@ -623,7 +634,18 @@ public partial class MainWindow : Form
 
     private void lineEditToolStripMenuItem_Click(object sender, EventArgs e)
     {
+        if (!_session.IsRunning)
+        {
+            var x = new EditLineDialog();
+            x.TerminalMatrixControl = terminalMatrixControl1;
 
+            if (x.ShowDialog(this) == DialogResult.OK)
+                terminalMatrixControl1.SetProgramLine($"{x.LineNumber} {x.Code}");
+
+            return;
+        }
+
+        _msgBox.Tell("Wrong state.", "Cannot edit line");
     }
 
     private void btnLineEdit_Click(object sender, EventArgs e) =>
@@ -639,5 +661,12 @@ public partial class MainWindow : Form
     {
         btnType.Enabled = !_session.IsRunning || (_session.IsRunning && terminalMatrixControl1.IsInInputState);
         btnLineEdit.Enabled = !_session.IsRunning;
+    }
+
+    private void toolbarToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        Settings.Default.ViewToolbar = !Settings.Default.ViewToolbar;
+        Settings.Default.Save();
+        toolStrip1.Visible = Settings.Default.ViewToolbar;
     }
 }

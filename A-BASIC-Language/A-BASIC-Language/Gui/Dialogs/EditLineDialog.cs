@@ -1,0 +1,67 @@
+﻿using System;
+using System.Windows.Forms;
+using A_BASIC_Language.TerminalMatrix;
+
+namespace A_BASIC_Language.Gui.Dialogs;
+
+public partial class EditLineDialog : Form
+{
+    public TerminalMatrixControl TerminalMatrixControl { private get; set; }
+    public int LineNumber { get; private set; }
+    public string Code { get; private set; }
+
+    public EditLineDialog()
+    {
+        InitializeComponent();
+    }
+
+    private void EditLineDialog_Load(object sender, EventArgs e)
+    {
+        txtLineNumber.Text = LineNumber.ToString();
+        txtCode.Text = Code;
+    }
+
+    private void txtLineNumber_Validating(object sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (int.TryParse(txtLineNumber.Text, out var lineNumber))
+        {
+            if (lineNumber >= 0)
+            {
+                label1.Text = $@"Line Number ({lineNumber}): ";
+                LineNumber = lineNumber;
+                txtCode.Text = TerminalMatrixControl.GetProgramLine(LineNumber);
+            }
+            else
+            {
+                label1.Text = @"Line Number (error - is negative): ";
+                e.Cancel = true;
+            }
+        }
+        else
+        {
+            label1.Text = @"Line Number (error): ";
+            e.Cancel = true;
+        }
+    }
+
+    private void btnOk_Click(object sender, EventArgs e)
+    {
+        if (int.TryParse(txtLineNumber.Text, out var lineNumber) && lineNumber >= 0)
+        {
+            LineNumber = lineNumber;
+
+            var oldCode = TerminalMatrixControl.GetProgramLine(LineNumber)?.Trim() ?? "";
+            Code = txtCode.Text;
+            DialogResult = DialogResult.OK;
+            return;
+        }
+
+        MessageBox.Show(@"Line number must be a valid 32 bit integer.", @"Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    private void txtLineNumber_TextChanged(object sender, EventArgs e)
+    {
+        if (int.TryParse(txtLineNumber.Text, out var lineNumber))
+            txtLineNumber.Text = lineNumber.ToString();
+    }
+}

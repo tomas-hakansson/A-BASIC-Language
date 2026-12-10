@@ -59,6 +59,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Extensions.cs" />
+    <Compile Include="Gui\Dialogs\EditLineDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Gui\Dialogs\EditLineDialog.Designer.cs">
+      <DependentUpon>EditLineDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Gui\Dialogs\OptionsDialog.cs" />
     <Compile Include="Gui\Dialogs\OptionsDialog.Designer.cs">
       <DependentUpon>OptionsDialog.cs</DependentUpon>
@@ -190,6 +196,9 @@
     <Compile Include="TerminalMatrix\TerminalState.cs" />
     <Compile Include="TerminalMatrix\WordWrapper.cs" />
     <Compile Include="VersionService.cs" />
+    <EmbeddedResource Include="Gui\Dialogs\EditLineDialog.resx">
+      <DependentUpon>EditLineDialog.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Gui\Dialogs\OptionsDialog.resx">
       <DependentUpon>OptionsDialog.cs</DependentUpon>
       <SubType>Designer</SubType>

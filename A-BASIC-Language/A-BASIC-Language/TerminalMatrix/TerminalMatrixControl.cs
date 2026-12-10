@@ -44,6 +44,20 @@ public partial class TerminalMatrixControl : UserControl
     private bool _keyboardPolling;
     private readonly HashSet<Keys> _heldKeys = new();
     private Form? _keyboardForm;
+    private readonly Palette _palette;
+    private TerminalState TerminalState { get; }
+    private readonly TerminalMatrixKeypressHandler _keypressHandler;
+    private FontMonochromeSprite _fontMonochromeSprite;
+    private byte[]? _fontMemory;
+    private bool _textPixelsChanged;
+    private Size _border;
+    private bool _resolutionIncorrect;
+    private FontConfiguration? _currentFont;
+    private int PixelWidth => CharacterWidth * 8;
+    private int PixelHeight => CharacterHeight * 8;
+    internal int[,] GraphicsPixels { get; private set; } = new int[0, 0];
+    private Bitmap? _frozenScreen;
+    internal bool AutomaticScreenUpdates => _frozenScreen == null;
     public event TypedLineDelegate? TypedLine;
     public event InputCompletedDelegate? InputCompleted;
     public event UserBreakDelegate? UserBreak;
@@ -51,6 +65,25 @@ public partial class TerminalMatrixControl : UserControl
     public event FunctionKeyPressedDelegate? FunctionKeyPressed;
     public event TickDelegate? Tick;
     public bool IsInInputState => TerminalState.InputMode;
+    public int CharacterWidth { get; private set; } = 40;
+    public int CharacterHeight { get; private set; } = 25;
+    public int TextRenderLimit { get; private set; }
+    public RenderingMode RenderingMode { get; set; }
+    public Resolution Resolution { get; private set; }
+    public bool QuitFlag { get; private set; }
+    public Coordinate CursorPosition { get; private set; }
+    public byte CurrentCursorColor { get; set; }
+    public byte BackgroundColor { get; private set; }
+    public byte BorderColor { get; private set; }
+    public ProgramLineDictionary ProgramLines { get; } = new();
+    public int[,] Background24Bit { get; private set; }
+    public bool UseBackground24Bit { get; set; }
+    public bool GraphicsEnabled { get; private set; }
+    public int GraphicsForegroundColor { get; private set; } = 2;
+    public Point GraphicsCursor { get; private set; } = Point.Empty;
+    public Action<Graphics>? ControlOverlayPainter { get; set; }
+    public bool AutoProgramManagement { get; set; }
+    public bool UnlimitedInput { get; set; }
 
     [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     private static extern short VkKeyScan(char character);
@@ -58,13 +91,32 @@ public partial class TerminalMatrixControl : UserControl
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern short GetKeyState(int virtualKey);
 
+#pragma warning disable CS8618
+    public TerminalMatrixControl()
+#pragma warning restore CS8618
+    {
+        _resolutionIncorrect = true;
+        _fontMonochromeSprite = FontMonochromeSprite.Create((CurrentFont)Settings.Default.Font);
+        _cursorVisibleBlink = false;
+        _lastInput = "";
+        _palette = new Palette();
+        TerminalState = new TerminalState();
+        _keypressHandler = new TerminalMatrixKeypressHandler(this);
+        CurrentCursorColor = (int)ColorName.White;
+        _timer.Interval = 1000;
+        QuitFlag = false;
+        HasFocus = true;
+        InitializeComponent();
+    }
+
     internal void BeginPagedOutput()
     {
         _pagedOutput = true;
         _pageRows = 0;
     }
 
-    internal void EndPagedOutput() => _pagedOutput = false;
+    internal void EndPagedOutput() =>
+        _pagedOutput = false;
 
     internal void SetScrollLock(bool enabled)
     {
@@ -129,6 +181,7 @@ public partial class TerminalMatrixControl : UserControl
     {
         base.OnHandleCreated(e);
         _keyboardForm = FindForm();
+
         if (_keyboardForm != null)
         {
             _keyboardForm.Deactivate += KeyboardFormDeactivated;
@@ -143,22 +196,29 @@ public partial class TerminalMatrixControl : UserControl
             _keyboardForm.Deactivate -= KeyboardFormDeactivated;
             _keyboardForm.Activated -= KeyboardFormActivated;
         }
+
         _keyboardForm = null;
         _heldKeys.Clear();
         base.OnHandleDestroyed(e);
     }
 
-    private void KeyboardFormDeactivated(object? sender, EventArgs e) => _heldKeys.Clear();
+    private void KeyboardFormDeactivated(object? sender, EventArgs e) =>
+        _heldKeys.Clear();
 
-    private void KeyboardFormActivated(object? sender, EventArgs e) => SampleHeldKeys();
+    private void KeyboardFormActivated(object? sender, EventArgs e) =>
+        SampleHeldKeys();
 
     private void SampleHeldKeys()
     {
         _heldKeys.Clear();
-        if (_keyboardPolling && Focused)
-            for (var key = 1; key <= 255; key++)
-                if ((GetKeyState(key) & 0x8000) != 0)
-                    _heldKeys.Add((Keys)key);
+        if (!_keyboardPolling || !Focused)
+            return;
+
+        for (var key = 1; key <= 255; key++)
+        {
+            if ((GetKeyState(key) & 0x8000) != 0)
+                _heldKeys.Add((Keys)key);
+        }
     }
 
     protected override void OnGotFocus(EventArgs e)
@@ -170,6 +230,7 @@ public partial class TerminalMatrixControl : UserControl
     internal bool IsKeyDown(int code)
     {
         Application.DoEvents();
+
         var key = code switch
         {
             8 => Keys.Back,
@@ -185,17 +246,23 @@ public partial class TerminalMatrixControl : UserControl
             262 => Keys.Menu,
             _ => Keys.None
         };
+
         if (key == Keys.None)
         {
             var character = code >= 32 && code <= 126 ? (char)code :
                 code >= 128 && code <= 133 ? Language.Petscii.Decode((byte)code) : '\0';
+            
             if (character == '\0')
                 return false;
+            
             var mapped = VkKeyScan(character);
+            
             if (mapped == -1)
                 return false;
+            
             key = (Keys)(mapped & 255);
         }
+
         return _heldKeys.Contains(key);
     }
 
@@ -224,37 +291,11 @@ public partial class TerminalMatrixControl : UserControl
         Application.DoEvents();
         return _pendingKeys.Count > 0 ? _pendingKeys.Dequeue().ToString() : "";
     }
-    private readonly Palette _palette;
-    private TerminalState TerminalState { get; }
-    private readonly TerminalMatrixKeypressHandler _keypressHandler;
-    private FontMonochromeSprite _fontMonochromeSprite;
-    private byte[]? _fontMemory;
-    private bool _textPixelsChanged;
-    private Size _border;
-    private bool _resolutionIncorrect;
-    private FontConfiguration? _currentFont;
-    private int PixelWidth => CharacterWidth * 8;
-    private int PixelHeight => CharacterHeight * 8;
-    public int CharacterWidth { get; private set; } = 40;
-    public int CharacterHeight { get; private set; } = 25;
-    public int TextRenderLimit { get; private set; }
-    public RenderingMode RenderingMode { get; set; }
-    public Resolution Resolution { get; private set; }
-    public bool QuitFlag { get; private set; }
-    public Coordinate CursorPosition { get; private set; }
-    public byte CurrentCursorColor { get; set; }
-    public byte BackgroundColor { get; private set; }
-    public byte BorderColor { get; private set; }
-    public ProgramLineDictionary ProgramLines { get; } = new();
-    public int[,] Background24Bit { get; private set; }
-    public bool UseBackground24Bit { get; set; }
-    public bool GraphicsEnabled { get; private set; }
-    public int GraphicsForegroundColor { get; private set; } = 2;
-    public Point GraphicsCursor { get; private set; } = Point.Empty;
 
     public void ClearGraphics()
     {
         Array.Clear(GraphicsPixels, 0, GraphicsPixels.Length);
+
         if (GraphicsEnabled)
             UpdateBitmap();
     }
@@ -282,74 +323,59 @@ public partial class TerminalMatrixControl : UserControl
 
         if (color.HasValue)
             SetGraphicsColor(color.Value);
+
         GraphicsCursor = new Point(x, y);
 
         if (x < 0 || y < 0 || x >= PixelWidth || y >= PixelHeight)
             return;
 
         GraphicsPixels[x, y] = _palette.GetColor(GraphicsForegroundColor - 1).ToArgb();
+
         if (GraphicsEnabled)
             UpdateBitmap();
     }
+
     public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null)
     {
         if (color.HasValue)
             SetGraphicsColor(color.Value);
+
         long startX = x1 ?? GraphicsCursor.X;
         long startY = y1 ?? GraphicsCursor.Y;
         GraphicsCursor = new Point(x2, y2);
-        long dx = Math.Abs((long)x2 - startX);
-        long dy = Math.Abs((long)y2 - startY);
+        var dx = Math.Abs(x2 - startX);
+        var dy = Math.Abs(y2 - startY);
         long sx = startX <= x2 ? 1 : -1;
         long sy = startY <= y2 ? 1 : -1;
-        bool horizontal = dx >= dy;
-        long major = horizontal ? dx : dy;
-        long minor = horizontal ? dy : dx;
-        long start = horizontal ? startX : startY;
-        long step = horizontal ? sx : sy;
+        var horizontal = dx >= dy;
+        var major = horizontal ? dx : dy;
+        var minor = horizontal ? dy : dx;
+        var start = horizontal ? startX : startY;
+        var step = horizontal ? sx : sy;
         long limit = (horizontal ? PixelWidth : PixelHeight) - 1;
         // Restrict iteration to the visible major axis, preserving the original
         // raster's rounding even when endpoints are far outside the screen.
-        long first = Math.Max(0, step > 0 ? -start : start - limit);
-        long last = Math.Min(major, step > 0 ? limit - start : start);
-        int pixel = _palette.GetColor(GraphicsForegroundColor - 1).ToArgb();
-        bool changed = false;
-        for (long i = first; i <= last; i++)
+        var first = Math.Max(0, step > 0 ? -start : start - limit);
+        var last = Math.Min(major, step > 0 ? limit - start : start);
+        var pixel = _palette.GetColor(GraphicsForegroundColor - 1).ToArgb();
+        var changed = false;
+
+        for (var i = first; i <= last; i++)
         {
             // Decimal avoids overflow for the full range of Int32 endpoints.
-            long offset = major == 0 ? 0 : (long)decimal.Floor(((decimal)i * minor + major / 2m) / major);
-            long x = startX + sx * (horizontal ? i : offset);
-            long y = startY + sy * (horizontal ? offset : i);
+            var offset = major == 0 ? 0 : (long)decimal.Floor(((decimal)i * minor + major / 2m) / major);
+            var x = startX + sx * (horizontal ? i : offset);
+            var y = startY + sy * (horizontal ? offset : i);
+
             if (x < 0 || y < 0 || x >= PixelWidth || y >= PixelHeight)
                 continue;
+            
             GraphicsPixels[(int)x, (int)y] = pixel;
             changed = true;
         }
+
         if (changed && GraphicsEnabled)
             UpdateBitmap();
-    }
-
-    internal int[,] GraphicsPixels { get; private set; } = new int[0, 0];
-    public Action<Graphics>? ControlOverlayPainter { get; set; }
-    public bool AutoProgramManagement { get; set; }
-    public bool UnlimitedInput { get; set; }
-
-#pragma warning disable CS8618
-    public TerminalMatrixControl()
-#pragma warning restore CS8618
-    {
-        _resolutionIncorrect = true;
-        _fontMonochromeSprite = FontMonochromeSprite.Create(Settings.Default.Font);
-        _cursorVisibleBlink = false;
-        _lastInput = "";
-        _palette = new Palette();
-        TerminalState = new TerminalState();
-        _keypressHandler = new TerminalMatrixKeypressHandler(this);
-        CurrentCursorColor = (int)ColorName.White;
-        _timer.Interval = 1000;
-        QuitFlag = false;
-        HasFocus = true;
-        InitializeComponent();
     }
 
     public void SetGraphics(bool enabled, bool clear)
@@ -384,7 +410,7 @@ public partial class TerminalMatrixControl : UserControl
     {
         get
         {
-            _currentFont ??= new FontConfigurationList().Get(Settings.Default.Font);
+            _currentFont ??= new FontConfigurationList().Get((CurrentFont)Settings.Default.Font);
             var list = new FontConfigurationList();
             return list.Get(_currentFont.Value);
         }
@@ -392,7 +418,7 @@ public partial class TerminalMatrixControl : UserControl
         {
             _fontMonochromeSprite = _fontMonochromeSprite.ChangeFont(value.Id);
             _currentFont = value;
-            Settings.Default.Font = value.Id;
+            Settings.Default.Font = (int)value.Id;
 
             if (_fontMemory != null)
                 _fontMonochromeSprite.CopyToMemory(_fontMemory, FontMemoryStart);
@@ -570,22 +596,34 @@ public partial class TerminalMatrixControl : UserControl
         var rows = Math.Min(characters.GetLength(1), CharacterHeight);
 
         for (var x = 0; x < columns; x++)
+        {
             for (var y = 0; y < rows; y++)
             {
                 _characterMap[x, y] = characters[x, y];
                 _characterColorMap[x, y] = colors[x, y];
             }
+        }
 
         Array.Copy(terminations, _terminations, rows);
+
         for (var x = 0; x < Math.Min(graphics.GetLength(0), PixelWidth); x++)
+        {
             for (var y = 0; y < Math.Min(graphics.GetLength(1), PixelHeight); y++)
+            {
                 GraphicsPixels[x, y] = graphics[x, y];
+            }
+        }
 
         var pixelColumns = Math.Min(background.GetLength(0), Background24Bit.GetLength(0)) - BorderWidth;
         var pixelRows = Math.Min(background.GetLength(1), Background24Bit.GetLength(1)) - BorderHeight;
+
         for (var x = BorderWidth; x < pixelColumns; x++)
+        {
             for (var y = BorderHeight; y < pixelRows; y++)
+            {
                 Background24Bit[x, y] = background[x, y];
+            }
+        }
 
         SetStartPosition(Math.Min(cursor.X, CharacterWidth - 1), Math.Min(cursor.Y, CharacterHeight - 1));
         UpdateBitmap();
@@ -672,16 +710,16 @@ public partial class TerminalMatrixControl : UserControl
         return result;
     }
 
-
-
     internal void WriteCharacterAt(int x, int y, char character, byte? color = null)
     {
         if (x < 0 || x >= CharacterWidth || y < 0 || y >= CharacterHeight)
             return;
 
         _characterMap[x, y] = character;
+
         if (color.HasValue)
             _characterColorMap[x, y] = color.Value;
+        
         _textPixelsChanged = true;
         Invalidate();
     }
@@ -700,12 +738,14 @@ public partial class TerminalMatrixControl : UserControl
         var character = _characterMap[x, y];
         // Sprites are painted in ascending ID order; the last matching one is visible.
         if (includeSprites)
-            foreach (var sprite in _blockSprites.Values)
-                if (sprite.X == x && sprite.Y == y)
-                    character = sprite.Character;
+        {
+            foreach (var sprite in _blockSprites.Values.Where(sprite => sprite.X == x && sprite.Y == y))
+                character = sprite.Character;
+        }
 
         if (character < 128)
             return character >= 'a' && character <= 'z' ? character - 'a' + 'A' : character;
+
         return Language.Petscii.Encode(character);
     }
 
@@ -739,9 +779,6 @@ public partial class TerminalMatrixControl : UserControl
 
     internal Point? GetBlockSpritePosition(int number) =>
         _blockSprites.TryGetValue(number, out var sprite) ? new Point(sprite.X, sprite.Y) : null;
-
-    private Bitmap? _frozenScreen;
-    internal bool AutomaticScreenUpdates => _frozenScreen == null;
 
     public void SetAutomaticScreenUpdates(bool enabled)
     {
@@ -1345,6 +1382,9 @@ public partial class TerminalMatrixControl : UserControl
 
         return false;
     }
+
+    public string? GetProgramLine(int lineNumber) =>
+        ProgramLines.GetProgramLine(lineNumber);
 
     private bool AddProgramLine(string value, bool shift)
     {
