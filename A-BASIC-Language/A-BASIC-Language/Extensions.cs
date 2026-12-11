@@ -25,6 +25,9 @@ public static class Extensions
         public bool IsByte() =>
             n.IsInt(0, 255);
 
+        public bool EqualsInt(double other) =>
+            Math.Abs(n - other) < 0.001;
+
         public bool IsInt(int min, int max) =>
             !(double.IsNaN(n) || double.IsInfinity(n) || n < min || n > max || Math.Abs(n - Math.Truncate(n)) > 0.001);
 
@@ -34,5 +37,14 @@ public static class Extensions
     {
         public bool ParseDouble(out double n) =>
             double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out n);
+    }
+
+    extension(bool b)
+    {
+        public void ElseThrowInvalidOperationException(string message)
+        {
+            if (!b)
+                throw new InvalidOperationException(message);
+        }
     }
 }

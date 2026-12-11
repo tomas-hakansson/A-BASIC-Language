@@ -1,20 +1,20 @@
-using A_BASIC_Language.IO;
-using A_BASIC_Language.Language.LanguageParts;
-using A_BASIC_Language.Language.LoopInstructions;
-using A_BASIC_Language.Language.SpecificExecutors;
-using A_BASIC_Language.Language.ValueTypes;
-using A_BASIC_Language.StringManipulation;
-using A_BASIC_Language.TerminalMatrix;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Threading;
+using A_BASIC_Language.IO;
 using A_BASIC_Language.Language.InterpreterImplementations;
+using A_BASIC_Language.Language.LanguageParts;
+using A_BASIC_Language.Language.LoopInstructions;
+using A_BASIC_Language.Language.SpecificExecutors;
+using A_BASIC_Language.Language.ValueTypes;
+using A_BASIC_Language.StringManipulation;
+using A_BASIC_Language.TerminalMatrix;
 using Directory = A_BASIC_Language.Language.InterpreterImplementations.Directory;
 
-namespace A_BASIC_Language.Language;
+namespace A_BASIC_Language.Language.LanguageInterpreter;
 
 public class Interpreter
 {
@@ -37,23 +37,10 @@ public class Interpreter
     private Resolution? _programStartResolution;
     public bool UserBreak { get; set; }
     private bool _silentBreak;
-
-    internal void RequestSilentBreak()
-    {
-        _silentBreak = true;
-        UserBreak = true;
-        CanContinue = false;
-    }
     public bool? ResetHardRequested { get; private set; }
     public bool CanContinue { get; private set; }
     private bool _resuming;
     private bool _programCursorVisible = true;
-
-    internal void RequestReset(bool hard)
-    {
-        ResetHardRequested = hard;
-        UserBreak = true;
-    }
     private InstructionList? _instructions;
     private readonly Stack<LoopFrame> _loops = new();
     private readonly CallStack _calls = new();
@@ -61,24 +48,6 @@ public class Interpreter
     private int _inputStart = -1;
     private bool _restoreFastAfterInput;
     private ValueBase[]? _inputStack;
-
-    public void Continue(IBasicTerminal terminal)
-    {
-        if (!CanContinue)
-            throw new InvalidOperationException("Can't continue.");
-
-        _resuming = true;
-        UserBreak = false;
-
-        try
-        {
-            Run(terminal);
-        }
-        finally
-        {
-            _resuming = false;
-        }
-    }
 
     public Interpreter(string source, bool runtime, Log log, RuntimeState? state = null)
     {
@@ -108,6 +77,37 @@ public class Interpreter
         _functions = new Dictionary<string, AblFunctionDefinition>();
         _random = new Random();
         _state = new RuntimeState();
+    }
+
+    internal void RequestSilentBreak()
+    {
+        _silentBreak = true;
+        UserBreak = true;
+        CanContinue = false;
+    }
+
+    internal void RequestReset(bool hard)
+    {
+        ResetHardRequested = hard;
+        UserBreak = true;
+    }
+
+    public void Continue(IBasicTerminal terminal)
+    {
+        if (!CanContinue)
+            throw new InvalidOperationException("Can't continue.");
+
+        _resuming = true;
+        UserBreak = false;
+
+        try
+        {
+            Run(terminal);
+        }
+        finally
+        {
+            _resuming = false;
+        }
     }
 
     public void Run(IBasicTerminal terminal)
@@ -174,8 +174,7 @@ public class Interpreter
 
     private void Load(string fileName, int fileType)
     {
-        if (_terminal == null)
-            throw new SystemException("Terminal not initialized.");
+        InterpreterFunctions.FailTerminalIsNull(_terminal);
 
         switch (fileType)
         {
@@ -185,33 +184,17 @@ public class Interpreter
 
                 if (!fileInfo.Exists)
                 {
-                    _terminal.WriteLine("?File not found error");
+                    _terminal!.WriteLine("?File not found error");
                     return;
                 }
 
-                var source = File.ReadAllText(fileInfo.FullName);
-                _ = Paths.GetProgramDataPath(fileInfo);
-                _terminal.MainWindowLoadProgram(source);
-                _terminal.MainWindowSessionSetFolders(fileInfo);
+                InterpreterFunctions.Load(fileInfo, _terminal!);
             }
             break;
             default:
-                _terminal.WriteLine($"?Invalid file type: {fileType}");
+                _terminal!.WriteLine($"?Invalid file type: {fileType}");
                 break;
         }
-    }
-
-    private void Save(string fileName)
-    {
-        if (_terminal == null)
-            throw new SystemException("Terminal not initialized.");
-
-        var fileInfo = Paths.GetUserProgramFile(fileName);
-        
-        if (_terminal.MainWindowSaveProgram(fileName))
-            _terminal.MainWindowSessionSetFolders(fileInfo);
-        else
-            _terminal.WriteLine("?SAVE failed");
     }
 
     private Queue<ValueBase> ReadInputValues(string types)
@@ -242,8 +225,7 @@ public class Interpreter
                     }
 
                     var text = field.Text.Length == 0 ? "0" : field.Text;
-                    if (field.Quoted || !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ||
-                        double.IsNaN(number) || double.IsInfinity(number))
+                    if (field.Quoted || !text.ParseDouble(out var number) || number.NanOrInfinity())
                     {
                         valid = false;
                         break;
@@ -608,7 +590,7 @@ public class Interpreter
                         case "KEYDOWN":
                             {
                                 var code = Number(_data.Pop());
-                                if (code.NanOrInfinity() || Math.Abs(code - Math.Truncate(code)) > 0.0001 || code < 0 || code > 262)
+                                if (!code.IsInt(0, 262))
                                     throw new ArgumentException("KEYDOWN requires a whole-number code from 0 to 262.");
                                 _data.Push(new IntValue(_terminal.IsKeyDown((int)code) ? -1 : 0));
                             }
@@ -617,17 +599,17 @@ public class Interpreter
                             {
                                 var layerValue = _data.Pop();
                                 var layer = layerValue is StringValue ? double.NaN : Number(layerValue);
-                                if (layer != 0 && layer != 1)
+                                
+                                if (layer != 0 && !layer.EqualsInt(1))
                                 {
                                     End("?Argument out of range");
                                     return;
                                 }
+
                                 var y = Number(_data.Pop());
                                 var x = Number(_data.Pop());
                                 var size = ResolutionHelper.GetCharacterMapSize(_terminal.ScreenResolution);
-                                var valid = !double.IsNaN(x) && !double.IsNaN(y) &&
-                                    x >= 0 && x < size.Width && y >= 0 && y < size.Height &&
-                                    Math.Abs(x - Math.Truncate(x)) < 0.0001 && Math.Abs(y - Math.Truncate(y)) < 0.0001;
+                                var valid = x.IsInt(0, size.Width - 1) && y.IsInt(0, size.Height - 1);
                                 _data.Push(new IntValue(valid ? _terminal.CharacterAt((int)x, (int)y, Math.Abs(layer - 1) < 0.0001) : -1));
                             }
                             break;
@@ -730,7 +712,7 @@ public class Interpreter
                             {
                                 var operand = Math.Truncate(Number(_data.Pop()));
                                 
-                                if (double.IsNaN(operand) || double.IsInfinity(operand) || operand < int.MinValue || operand > int.MaxValue)
+                                if (!operand.IsInt(int.MinValue, int.MaxValue))
                                     throw new ArithmeticException("NOT requires a number in the 32-bit integer range.");
                                 
                                 _data.Push(new IntValue(~(int)operand));
@@ -775,8 +757,7 @@ public class Interpreter
                         case "DATEADD$":
                             {
                                 var amount = Number(_data.Pop());
-                                if (double.IsNaN(amount) || double.IsInfinity(amount) || amount != Math.Truncate(amount)
-                                    || amount < int.MinValue || amount > int.MaxValue)
+                                if (!amount.IsInt(int.MinValue, int.MaxValue))
                                     throw new InvalidOperationException("Illegal function call: DATEADD$ requires a 32-bit integer VALUE.");
                                 if (_data.Pop() is not StringValue interval || _data.Pop() is not StringValue dateText)
                                     throw new InvalidOperationException("Type mismatch: DATEADD$ requires date and interval strings.");
@@ -861,8 +842,7 @@ public class Interpreter
 
                                 if (int.TryParse(text.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer))
                                     _data.Push(new IntValue(integer));
-                                else if (double.TryParse(text.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) &&
-                                         !double.IsNaN(number) && !double.IsInfinity(number))
+                                else if (text.Value.ParseDouble(out var number) && !number.NanOrInfinity())
                                     _data.Push(new FloatValue(number));
                                 else
                                     throw new InvalidOperationException("Illegal function call: VAL requires a numeric string.");
@@ -945,8 +925,7 @@ public class Interpreter
                             {
                                 var target = Number(_data.Pop());
 
-                                if (double.IsNaN(target) || double.IsInfinity(target) ||
-                                    target < 0 || target > int.MaxValue)
+                                if (target.NanOrInfinityOrNegative() || target > int.MaxValue)
                                     throw new InvalidOperationException("GOSUB line number is out of range.");
                                 
                                 if (!_parseResult.LabelIndex.TryGetValue((int)target, out var targetIndex))
@@ -1040,7 +1019,7 @@ public class Interpreter
                         case "ROUND":
                             {
                                 var number = Number(_data.Pop());
-                                if (double.IsNaN(number) || double.IsInfinity(number))
+                                if (number.NanOrInfinity())
                                     throw new ArithmeticException("Illegal function call: ROUND requires a finite number.");
                                 _data.Push(new FloatValue(Math.Round(number, MidpointRounding.AwayFromZero)));
                             }
@@ -1048,7 +1027,7 @@ public class Interpreter
                         case "INT":
                             {
                                 var number = Number(_data.Pop());
-                                if (double.IsNaN(number) || double.IsInfinity(number))
+                                if (number.NanOrInfinity())
                                     throw new ArithmeticException("Illegal function call: INT requires a finite number.");
                                 _data.Push(ValueBase.GetValueType(Math.Floor(number)));
                             }
@@ -1273,12 +1252,12 @@ public class Interpreter
                                 if (!enabled.IsInt(0, 1))
                                     throw new InvalidOperationException("GRAPHICS requires 0 or 1 for the mode.");
                                 
-                                var clear = enabled == 1 ? Number(clearValue) : 0;
+                                var clear = enabled.EqualsInt(1) ? Number(clearValue) : 0;
 
-                                if (enabled == 1 && !clear.IsInt(0, 1))
+                                if (enabled.EqualsInt(1) && !clear.IsInt(0, 1))
                                     throw new InvalidOperationException("GRAPHICS requires 0 or 1 for the clear flag.");
                                 
-                                _terminal.SetGraphics(enabled == 1, enabled == 1 && clear == 1);
+                                _terminal.SetGraphics(enabled.EqualsInt(1), enabled.EqualsInt(1) && clear.EqualsInt(1));
                             }
                             break;
                         case "SCROLL":
@@ -1309,7 +1288,7 @@ public class Interpreter
                             {
                                 var milliseconds = Number(_data.Pop());
 
-                                if (Math.Abs(milliseconds - Math.Truncate(milliseconds)) > 0.002 || milliseconds < 0 || milliseconds > int.MaxValue)
+                                if (!milliseconds.IsInt(0, int.MaxValue))
                                     throw new InvalidOperationException("SLEEP requires a whole number from 0 to 2147483647 milliseconds.");
 
                                 while (!UserBreak && !_terminal.QuitFlag && sleepClock.Elapsed.TotalMilliseconds < milliseconds)
@@ -1339,7 +1318,7 @@ public class Interpreter
 
                             var fileType = Number(_data.Pop());
 
-                            if (fileType < int.MinValue || fileType > int.MaxValue || Math.Abs(fileType - Math.Truncate(fileType)) > 0.01)
+                            if (!fileType.IsInt(int.MinValue, int.MaxValue))
                                 throw new InvalidOperationException("LOAD requires an integer file type.");
 
                             if (_data.Pop() is not StringValue fileName)
@@ -1356,7 +1335,7 @@ public class Interpreter
                             if (_data.Count == 0 || _data.Pop() is not StringValue fileName)
                                 throw new InvalidOperationException("SAVE requires a string argument.");
 
-                            Save(fileName.Value);
+                            InterpreterFunctions.Save(_terminal, fileName.Value);
                             break;
                         }
                         case "RND":
@@ -1377,7 +1356,7 @@ public class Interpreter
                                 var max = Number(_data.Pop());
                                 var min = Number(_data.Pop());
 
-                                if (Math.Abs(min - Math.Truncate(min)) > 0.002 || min < int.MinValue || min > int.MaxValue || Math.Abs(max - Math.Truncate(max)) > 0.002 || max < int.MinValue || max > int.MaxValue)
+                                if (!min.IsInt(int.MinValue, int.MaxValue) || !max.IsInt(int.MinValue, int.MaxValue))
                                     throw new InvalidOperationException("Illegal function call: SRND requires two 32-bit integers.");
 
                                 if (min >= max)
@@ -1625,8 +1604,7 @@ public class Interpreter
     {
         var address = Number(value);
 
-        if (!address.IsInt(0, ushort.MaxValue))
-            throw new InvalidOperationException("The memory address must be a whole number from 0 to 65535.");
+        address.IsInt(0, ushort.MaxValue).ElseThrowInvalidOperationException("The memory address must be a whole number from 0 to 65535.");
 
         return (int)address;
     }
@@ -1634,8 +1612,10 @@ public class Interpreter
     private static int GraphicsInteger(ValueBase value, string argument, int min = int.MinValue, int max = int.MaxValue)
     {
         var number = Number(value);
+
         if (!number.IsInt(min, max))
             throw new InvalidOperationException($"PSET requires {argument} to be a whole number from {min} to {max}.");
+        
         return (int)number;
     }
 
@@ -1643,7 +1623,7 @@ public class Interpreter
     {
         var number = Number(value);
 
-        if (Math.Abs(number - Math.Truncate(number)) > 0.001 || number < min || number > max)
+        if (!number.IsInt(min, max))
             throw new InvalidOperationException($"{command} requires {argument} to be a whole number from {min} to {max}.");
 
         return (int)number;
@@ -1674,18 +1654,22 @@ public class Interpreter
     private static int IntegerDivisionOperand(ValueBase value)
     {
         var number = Math.Truncate(Number(value));
-        if (double.IsNaN(number) || double.IsInfinity(number) ||
-            number < int.MinValue || number > int.MaxValue)
+
+        if (number.NanOrInfinity() || number < int.MinValue || number > int.MaxValue)
             throw new OverflowException("Integer division requires operands in the 32-bit integer range.");
+        
         return (int)number;
     }
 
     private static DateTime ParseCalendarDate(string text, DateTime today, string function)
     {
-        if (!DateTime.TryParseExact(text,
-            new[] { "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "HH:mm:ss" },
-            CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out var date))
-            throw new InvalidOperationException($"Illegal function call: {function} requires yyyy-MM-dd HH:mm:ss, yyyy-MM-dd or hh:mm:ss.");
+        const string dateFormat = "yyyy-MM-dd";
+        const string timeFormat = "HH:mm:ss";
+        const string dateTimeFormat = $"{dateFormat} {timeFormat}";
+
+        if (!DateTime.TryParseExact(text, [dateTimeFormat, dateFormat, timeFormat], CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out var date))
+            throw new InvalidOperationException($"Illegal function call: {function} requires {dateTimeFormat}, {dateFormat} or {timeFormat}.");
+
         return text.Length == 8 ? today.Add(date.TimeOfDay) : date;
     }
 

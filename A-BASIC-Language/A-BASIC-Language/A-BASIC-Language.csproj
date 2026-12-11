@@ -65,6 +65,12 @@
     <Compile Include="Gui\Dialogs\EditLineDialog.Designer.cs">
       <DependentUpon>EditLineDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="Gui\Dialogs\TypeDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Gui\Dialogs\TypeDialog.Designer.cs">
+      <DependentUpon>TypeDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Gui\Dialogs\OptionsDialog.cs" />
     <Compile Include="Gui\Dialogs\OptionsDialog.Designer.cs">
       <DependentUpon>OptionsDialog.cs</DependentUpon>
@@ -113,10 +119,11 @@
     <Compile Include="Language\BasicSession.cs" />
     <Compile Include="Language\Dimension.cs" />
     <Compile Include="Language\IBasicTerminal.cs" />
-    <Compile Include="Language\Interpreter.cs" />
+    <Compile Include="Language\LanguageInterpreter\Interpreter.cs" />
     <Compile Include="Language\InterpreterImplementations\BinarySave.cs" />
     <Compile Include="Language\InterpreterImplementations\Directory.cs" />
     <Compile Include="Language\InterpreterImplementations\ClearScreen.cs" />
+    <Compile Include="Language\LanguageInterpreter\InterpreterFunctions.cs" />
     <Compile Include="Language\Petscii.cs" />
     <Compile Include="Language\LanguageParts\AblLabel.cs" />
     <Compile Include="Language\LanguageParts\AblProcedure.cs" />
@@ -208,6 +215,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\Dialogs\ResetDialog.resx">
       <DependentUpon>ResetDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gui\Dialogs\TypeDialog.resx">
+      <DependentUpon>TypeDialog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\SourceCodeDialog.resx">
       <DependentUpon>SourceCodeDialog.cs</DependentUpon>

@@ -438,6 +438,7 @@ public partial class MainWindow : Form
     private void textEditorToolStripMenuItem_Click(object sender, EventArgs e)
     {
         using var x = new SourceCodeDialog();
+        x.CurrentBasicFile = _session.ProgramFile;
         x.SourceCode = terminalMatrixControl1.GetProgramAsString();
 
         if (x.ShowDialog(this) != DialogResult.OK)
@@ -469,8 +470,8 @@ public partial class MainWindow : Form
     private void btnProgramProperties_Click(object sender, EventArgs e) =>
         propertiesToolStripMenuItem_Click(sender, e);
 
-    private void programDirectoryToolStripMenuItem_Click(object sender, EventArgs e) =>
-        Paths.OpenProgramDirectory(_msgBox);
+    private void ablProgramDirectoryToolStripMenuItem_Click(object sender, EventArgs e) =>
+        Paths.OpenAblProgramDirectory(_msgBox);
 
     private void gamesDirectoryToolStripMenuItem_Click(object sender, EventArgs e)
     {
@@ -493,6 +494,33 @@ public partial class MainWindow : Form
         catch
         {
             _msgBox.Fail("Failed to open the source folder.");
+        }
+    }
+
+    private void currentBASICProgramDirectoryToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        if (_session.ProgramFile == null)
+        {
+            _msgBox.Tell(@"Save or load a program first. If you are using an sample program, it needs to be saved to have a data folder.
+
+Type SAVE ""filename""", "Current BASIC program directory");
+            return;
+        }
+
+        if (!File.Exists(_session.ProgramFile.FullName))
+        {
+            _msgBox.Tell("Unexpected error: Program file not found.", "Current BASIC program directory");
+            return;
+        }
+
+        try
+        {
+            var path = Paths.GetProgramDataPath(_session.ProgramFile);
+            Process.Start("explorer.exe", path.FullName);
+        }
+        catch
+        {
+            _msgBox.Fail("Failed to open the program data folder.");
         }
     }
 
@@ -593,6 +621,7 @@ public partial class MainWindow : Form
     private void RunSampleProgram(string source)
     {
         using var x = new SourceCodeDialog();
+        x.CurrentBasicFile = _session.ProgramFile;
         x.SourceCode = source;
 
         if (x.ShowDialog(this) != DialogResult.OK)
@@ -622,7 +651,7 @@ public partial class MainWindow : Form
     {
         if (!_session.IsRunning || (_session.IsRunning && terminalMatrixControl1.IsInInputState))
         {
-
+            
             return;
         }
 

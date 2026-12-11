@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using A_BASIC_Language.IO;
+using A_BASIC_Language.Language.LanguageInterpreter;
 using A_BASIC_Language.Language.Parsing;
 
 namespace A_BASIC_Language.Language;
@@ -17,6 +18,9 @@ public sealed class BasicSession
     private string? _pausedSource;
     private int _continuationVersion;
     public bool CanContinue => _pausedInterpreter?.CanContinue == true;
+    public bool IsRunning { get; private set; }
+    public DirectoryInfo? DataDirectory;
+    public FileInfo? ProgramFile;
 
     public void InvalidateContinuation()
     {
@@ -24,10 +28,6 @@ public sealed class BasicSession
         _pausedInterpreter = null;
         _pausedSource = null;
     }
-
-    public bool IsRunning { get; private set; }
-    public DirectoryInfo? DataDirectory;
-    public FileInfo? ProgramFile;
 
     public void CreateDataDirectories(Action<string, bool> writeLine)
     {
@@ -145,6 +145,7 @@ public sealed class BasicSession
             return;
 
         command = command.Trim();
+
         if (_pausedInterpreter != null && !string.Equals(_pausedSource, getProgram(), StringComparison.Ordinal))
             InvalidateContinuation();
 

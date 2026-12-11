@@ -141,15 +141,18 @@ public static class Paths
         }
     }
 
-    public static void OpenProgramDirectory(IMsgBox msgBox)
+    public static void OpenAblProgramDirectory(IMsgBox msgBox)
     {
         try
         {
-            Process.Start("explorer.exe", Paths.GetProgramBasePath()!.FullName);
+            Process.Start("explorer.exe", GetProgramBasePath()!.FullName);
         }
         catch
         {
             msgBox.Fail("Failed to open the source folder.");
         }
     }
+
+    public static bool FilenameWithoutPathIsCorrect(string filename) =>
+        !string.IsNullOrWhiteSpace(filename) && filename.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !filename.EndsWith(".", StringComparison.Ordinal) && !filename.EndsWith(" ", StringComparison.Ordinal);
 }

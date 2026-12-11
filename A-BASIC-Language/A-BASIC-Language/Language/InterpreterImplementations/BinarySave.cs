@@ -8,9 +8,7 @@ public static class BinarySave
 {
     public static void Do(string fileName, int start, int end, Func<FileInfo?>? getProgramFile, RuntimeState state)
     {
-        if (string.IsNullOrWhiteSpace(fileName) || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || fileName.EndsWith(".", StringComparison.Ordinal) || fileName.EndsWith(" ", StringComparison.Ordinal))
-            throw new InvalidOperationException("BSAVE requires a valid file name.");
-
+        Paths.FilenameWithoutPathIsCorrect(fileName).ElseThrowInvalidOperationException("BSAVE requires a valid file name.");
         var programFile = getProgramFile?.Invoke() ?? throw new InvalidOperationException("Save or load a program before using BSAVE.");
 
         try

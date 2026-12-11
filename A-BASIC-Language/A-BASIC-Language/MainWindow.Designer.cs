@@ -52,6 +52,7 @@ namespace A_BASIC_Language
             this.programDirectoryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.gamesDirectoryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.userProgramsDirectoryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.currentBASICProgramDirectoryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem4 = new System.Windows.Forms.ToolStripSeparator();
             this.exitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.editToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -59,6 +60,7 @@ namespace A_BASIC_Language
             this.lineEditToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.viewToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.fullscreenToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolbarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.debugOutputToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.resolutionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.highQualityRenderingToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -97,7 +99,6 @@ namespace A_BASIC_Language
             this.lblUserAction = new System.Windows.Forms.ToolStripStatusLabel();
             this.terminalMatrixControl1 = new A_BASIC_Language.TerminalMatrix.TerminalMatrixControl();
             this.timer1 = new System.Windows.Forms.Timer(this.components);
-            this.toolbarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
@@ -193,21 +194,21 @@ namespace A_BASIC_Language
             // bouncingLineToolStripMenuItem
             // 
             this.bouncingLineToolStripMenuItem.Name = "bouncingLineToolStripMenuItem";
-            this.bouncingLineToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+            this.bouncingLineToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.bouncingLineToolStripMenuItem.Text = "Bouncing line";
             this.bouncingLineToolStripMenuItem.Click += new System.EventHandler(this.bouncingLineToolStripMenuItem_Click);
             // 
             // spaceFlightToolStripMenuItem
             // 
             this.spaceFlightToolStripMenuItem.Name = "spaceFlightToolStripMenuItem";
-            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.spaceFlightToolStripMenuItem.Text = "Space flight";
             this.spaceFlightToolStripMenuItem.Click += new System.EventHandler(this.spaceFlightToolStripMenuItem_Click);
             // 
             // sineWaveToolStripMenuItem
             // 
             this.sineWaveToolStripMenuItem.Name = "sineWaveToolStripMenuItem";
-            this.sineWaveToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
+            this.sineWaveToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.sineWaveToolStripMenuItem.Text = "Sine wave";
             this.sineWaveToolStripMenuItem.Click += new System.EventHandler(this.sineWaveToolStripMenuItem_Click);
             // 
@@ -221,7 +222,8 @@ namespace A_BASIC_Language
             this.shellToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.programDirectoryToolStripMenuItem,
             this.gamesDirectoryToolStripMenuItem,
-            this.userProgramsDirectoryToolStripMenuItem});
+            this.userProgramsDirectoryToolStripMenuItem,
+            this.currentBASICProgramDirectoryToolStripMenuItem});
             this.shellToolStripMenuItem.Name = "shellToolStripMenuItem";
             this.shellToolStripMenuItem.Size = new System.Drawing.Size(293, 22);
             this.shellToolStripMenuItem.Text = "Shell";
@@ -229,23 +231,30 @@ namespace A_BASIC_Language
             // programDirectoryToolStripMenuItem
             // 
             this.programDirectoryToolStripMenuItem.Name = "programDirectoryToolStripMenuItem";
-            this.programDirectoryToolStripMenuItem.Size = new System.Drawing.Size(210, 22);
-            this.programDirectoryToolStripMenuItem.Text = "Program directory...";
-            this.programDirectoryToolStripMenuItem.Click += new System.EventHandler(this.programDirectoryToolStripMenuItem_Click);
+            this.programDirectoryToolStripMenuItem.Size = new System.Drawing.Size(257, 22);
+            this.programDirectoryToolStripMenuItem.Text = "ABL program directory...";
+            this.programDirectoryToolStripMenuItem.Click += new System.EventHandler(this.ablProgramDirectoryToolStripMenuItem_Click);
             // 
             // gamesDirectoryToolStripMenuItem
             // 
             this.gamesDirectoryToolStripMenuItem.Name = "gamesDirectoryToolStripMenuItem";
-            this.gamesDirectoryToolStripMenuItem.Size = new System.Drawing.Size(210, 22);
+            this.gamesDirectoryToolStripMenuItem.Size = new System.Drawing.Size(257, 22);
             this.gamesDirectoryToolStripMenuItem.Text = "101 games directory...";
             this.gamesDirectoryToolStripMenuItem.Click += new System.EventHandler(this.gamesDirectoryToolStripMenuItem_Click);
             // 
             // userProgramsDirectoryToolStripMenuItem
             // 
             this.userProgramsDirectoryToolStripMenuItem.Name = "userProgramsDirectoryToolStripMenuItem";
-            this.userProgramsDirectoryToolStripMenuItem.Size = new System.Drawing.Size(210, 22);
+            this.userProgramsDirectoryToolStripMenuItem.Size = new System.Drawing.Size(257, 22);
             this.userProgramsDirectoryToolStripMenuItem.Text = "User programs directory...";
             this.userProgramsDirectoryToolStripMenuItem.Click += new System.EventHandler(this.userProgramsDirectoryToolStripMenuItem_Click);
+            // 
+            // currentBASICProgramDirectoryToolStripMenuItem
+            // 
+            this.currentBASICProgramDirectoryToolStripMenuItem.Name = "currentBASICProgramDirectoryToolStripMenuItem";
+            this.currentBASICProgramDirectoryToolStripMenuItem.Size = new System.Drawing.Size(257, 22);
+            this.currentBASICProgramDirectoryToolStripMenuItem.Text = "Current BASIC program directory...";
+            this.currentBASICProgramDirectoryToolStripMenuItem.Click += new System.EventHandler(this.currentBASICProgramDirectoryToolStripMenuItem_Click);
             // 
             // toolStripMenuItem4
             // 
@@ -273,7 +282,7 @@ namespace A_BASIC_Language
             // 
             this.typeToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.key;
             this.typeToolStripMenuItem.Name = "typeToolStripMenuItem";
-            this.typeToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.typeToolStripMenuItem.Size = new System.Drawing.Size(128, 22);
             this.typeToolStripMenuItem.Text = "Type...";
             this.typeToolStripMenuItem.Click += new System.EventHandler(this.typeToolStripMenuItem_Click);
             // 
@@ -281,7 +290,7 @@ namespace A_BASIC_Language
             // 
             this.lineEditToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.edit16;
             this.lineEditToolStripMenuItem.Name = "lineEditToolStripMenuItem";
-            this.lineEditToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.lineEditToolStripMenuItem.Size = new System.Drawing.Size(128, 22);
             this.lineEditToolStripMenuItem.Text = "Line edit...";
             this.lineEditToolStripMenuItem.Click += new System.EventHandler(this.lineEditToolStripMenuItem_Click);
             // 
@@ -305,6 +314,13 @@ namespace A_BASIC_Language
             this.fullscreenToolStripMenuItem.Size = new System.Drawing.Size(193, 22);
             this.fullscreenToolStripMenuItem.Text = "Fullscreen";
             this.fullscreenToolStripMenuItem.Click += new System.EventHandler(this.fullscreenToolStripMenuItem_Click);
+            // 
+            // toolbarToolStripMenuItem
+            // 
+            this.toolbarToolStripMenuItem.Name = "toolbarToolStripMenuItem";
+            this.toolbarToolStripMenuItem.Size = new System.Drawing.Size(193, 22);
+            this.toolbarToolStripMenuItem.Text = "Toolbar";
+            this.toolbarToolStripMenuItem.Click += new System.EventHandler(this.toolbarToolStripMenuItem_Click);
             // 
             // debugOutputToolStripMenuItem
             // 
@@ -657,13 +673,6 @@ namespace A_BASIC_Language
             this.timer1.Interval = 2000;
             this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
             // 
-            // toolbarToolStripMenuItem
-            // 
-            this.toolbarToolStripMenuItem.Name = "toolbarToolStripMenuItem";
-            this.toolbarToolStripMenuItem.Size = new System.Drawing.Size(193, 22);
-            this.toolbarToolStripMenuItem.Text = "Toolbar";
-            this.toolbarToolStripMenuItem.Click += new System.EventHandler(this.toolbarToolStripMenuItem_Click);
-            // 
             // MainWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -759,5 +768,6 @@ namespace A_BASIC_Language
         private Timer timer1;
         private ToolStripMenuItem bouncingLineToolStripMenuItem;
         private ToolStripMenuItem toolbarToolStripMenuItem;
+        private ToolStripMenuItem currentBASICProgramDirectoryToolStripMenuItem;
     }
 }

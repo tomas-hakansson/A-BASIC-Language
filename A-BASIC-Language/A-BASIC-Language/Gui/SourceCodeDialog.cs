@@ -1,9 +1,11 @@
-﻿using System.Windows.Forms;
+﻿using System.IO;
+using System.Windows.Forms;
 
 namespace A_BASIC_Language.Gui;
 
 public partial class SourceCodeDialog : Form
 {
+    public FileInfo? CurrentBasicFile { get; set; }
     public string? SourceCode { get; set; }
     public static bool Run { get; set; }
 
