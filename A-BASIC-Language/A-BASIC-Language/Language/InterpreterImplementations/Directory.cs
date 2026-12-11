@@ -1,4 +1,5 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.IO;
 using A_BASIC_Language.IO;
 
@@ -46,8 +47,7 @@ public static class Directory
             terminal.WriteLine(dataFilesCount <= 0 ? $@"""{name}"" {size} bytes" : $@"""{name}"" {size} bytes ({dataFilesCount} data files)");
         }
 
-        terminal.WriteLine("");
-        terminal.WriteLine($@"{count} program files found");
+        terminal.WriteLine(true, $@"{count} program files found");
     }
 
     public static void Do(IBasicTerminal? terminal, string programName)
@@ -65,8 +65,7 @@ public static class Directory
 
         var programPath = new FileInfo(Path.Combine((Paths.StartupProgramDirectory ?? Paths.GetUserProgramsRootPath()).FullName, programName));
         var dataPath = Paths.GetProgramDataPath(programPath);
-        terminal.WriteLine("");
-        terminal.WriteLine($@"Files used by ""{originalName}"":");
+        terminal.WriteLine(true, $@"Files used by ""{originalName}"":");
         terminal.WriteLine("");
         var count = 0;
 
@@ -76,7 +75,6 @@ public static class Directory
             terminal.WriteLine($@"""{fileInfo.Name}"" ({fileInfo.Length} bytes)");
         }
 
-        terminal.WriteLine("");
-        terminal.WriteLine($@"{count} files found");
+        terminal.WriteLine(true, $@"{count} files found");
     }
 }

@@ -1066,28 +1066,28 @@ public class Interpreter
                             break;
                         case "CREATEBLOCKSPRITE":
                             {
-                                var color = BlockSpriteInteger(_data.Pop(), "CREATEBLOCKSPRITE", "color", 1, 16);
-                                var code = BlockSpriteInteger(_data.Pop(), "CREATEBLOCKSPRITE", "asc", 0, 255);
-                                var y = BlockSpriteInteger(_data.Pop(), "CREATEBLOCKSPRITE", "y");
-                                var x = BlockSpriteInteger(_data.Pop(), "CREATEBLOCKSPRITE", "x");
-                                var number = BlockSpriteInteger(_data.Pop(), "CREATEBLOCKSPRITE", "num");
+                                var color = CommandInteger(_data.Pop(), "CREATEBLOCKSPRITE", "color", 1, 16);
+                                var code = CommandInteger(_data.Pop(), "CREATEBLOCKSPRITE", "asc", 0, 255);
+                                var y = CommandInteger(_data.Pop(), "CREATEBLOCKSPRITE", "y");
+                                var x = CommandInteger(_data.Pop(), "CREATEBLOCKSPRITE", "x");
+                                var number = CommandInteger(_data.Pop(), "CREATEBLOCKSPRITE", "num");
                                 _terminal.CreateBlockSprite(number, x, y, Petscii.Decode((byte)code), color);
                             }
                             break;
                         case "BLOCKSPRITEX":
                         case "BLOCKSPRITEY":
                             {
-                                var position = _terminal.GetBlockSpritePosition(BlockSpriteInteger(_data.Pop(), p.Name, "num"));
+                                var position = _terminal.GetBlockSpritePosition(CommandInteger(_data.Pop(), p.Name, "num"));
                                 _data.Push(new IntValue(p.Name == "BLOCKSPRITEX" ? position?.X ?? -1 : position?.Y ?? -1));
                             }
                             break;
                         case "DELETEBLOCKSPRITE":
-                            _terminal.DeleteBlockSprite(BlockSpriteInteger(_data.Pop(), p.Name, "num"));
+                            _terminal.DeleteBlockSprite(CommandInteger(_data.Pop(), p.Name, "num"));
                             break;
                         case "BLOCKSPRITECOLLIDE":
                             {
-                                var secondNumber = BlockSpriteInteger(_data.Pop(), p.Name, "second sprite number");
-                                var firstNumber = BlockSpriteInteger(_data.Pop(), p.Name, "first sprite number");
+                                var secondNumber = CommandInteger(_data.Pop(), p.Name, "second sprite number");
+                                var firstNumber = CommandInteger(_data.Pop(), p.Name, "first sprite number");
                                 var first = _terminal.GetBlockSpritePosition(firstNumber);
                                 var second = _terminal.GetBlockSpritePosition(secondNumber);
                                 _data.Push(new IntValue(first.HasValue && second.HasValue && first.Value == second.Value ? -1 : 0));
@@ -1103,11 +1103,11 @@ public class Interpreter
                                 var relative = p.Name == "RELMOVEBLOCKSPRITE";
                                 var command = relative ? "RELMOVEBLOCKSPRITE" : "MOVEBLOCKSPRITE";
                                 char? character = p.Name == "#MOVEBLOCKSPRITE-WITH-CHARACTER"
-                                    ? Petscii.Decode((byte)BlockSpriteInteger(_data.Pop(), command, "asc", 0, 255))
+                                    ? Petscii.Decode((byte)CommandInteger(_data.Pop(), command, "asc", 0, 255))
                                     : null;
-                                var y = BlockSpriteInteger(_data.Pop(), command, "y");
-                                var x = BlockSpriteInteger(_data.Pop(), command, "x");
-                                var number = BlockSpriteInteger(_data.Pop(), command, "num");
+                                var y = CommandInteger(_data.Pop(), command, "y");
+                                var x = CommandInteger(_data.Pop(), command, "x");
+                                var number = CommandInteger(_data.Pop(), command, "num");
                                 if (relative)
                                     _terminal.MoveBlockSpriteRelative(number, x, y);
                                 else
@@ -1214,10 +1214,10 @@ public class Interpreter
                         case "PSET":
                         case "#PSET-WITH-COLOR":
                             {
-                                var y = GraphicsInteger(_data.Pop(), "y");
-                                var x = GraphicsInteger(_data.Pop(), "x");
+                                var y = CommandInteger(_data.Pop(), "PSET", "y");
+                                var x = CommandInteger(_data.Pop(), "PSET", "x");
                                 int? color = p.Name == "#PSET-WITH-COLOR"
-                                    ? GraphicsInteger(_data.Pop(), "color", 1, 16)
+                                    ? CommandInteger(_data.Pop(), "PSET", "color", 1, 16)
                                     : null;
                                 _terminal.PlotPixel(x, y, color);
                             }
@@ -1227,13 +1227,13 @@ public class Interpreter
                         case "LINETO":
                         case "#LINETO-WITH-COLOR":
                             {
-                                var y2 = GraphicsInteger(_data.Pop(), "y2");
-                                var x2 = GraphicsInteger(_data.Pop(), "x2");
+                                var y2 = CommandInteger(_data.Pop(), "PSET", "y2");
+                                var x2 = CommandInteger(_data.Pop(), "PSET", "x2");
                                 var fromCursor = p.Name == "LINETO" || p.Name == "#LINETO-WITH-COLOR";
-                                var y1 = fromCursor ? (int?)null : GraphicsInteger(_data.Pop(), "y1");
-                                var x1 = fromCursor ? (int?)null : GraphicsInteger(_data.Pop(), "x1");
+                                var y1 = fromCursor ? (int?)null : CommandInteger(_data.Pop(), "PSET", "y1");
+                                var x1 = fromCursor ? (int?)null : CommandInteger(_data.Pop(), "PSET", "x1");
                                 int? color = p.Name.EndsWith("-WITH-COLOR")
-                                    ? GraphicsInteger(_data.Pop(), "color", 1, 16)
+                                    ? CommandInteger(_data.Pop(), "PSET", "color", 1, 16)
                                     : null;
                                 _terminal.DrawLine(x1, y1, x2, y2, color);
                             }
@@ -1609,17 +1609,7 @@ public class Interpreter
         return (int)address;
     }
 
-    private static int GraphicsInteger(ValueBase value, string argument, int min = int.MinValue, int max = int.MaxValue)
-    {
-        var number = Number(value);
-
-        if (!number.IsInt(min, max))
-            throw new InvalidOperationException($"PSET requires {argument} to be a whole number from {min} to {max}.");
-        
-        return (int)number;
-    }
-
-    private static int BlockSpriteInteger(ValueBase value, string command, string argument, int min = int.MinValue, int max = int.MaxValue)
+    private static int CommandInteger(ValueBase value, string command, string argument, int min = int.MinValue, int max = int.MaxValue)
     {
         var number = Number(value);
 

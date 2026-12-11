@@ -368,30 +368,21 @@ public partial class MainWindow : Form
 
     public void SessionSetFolders(FileInfo basicFileInfo)
     {
-        var success = false;
-
-        try
-        {
-            if (_session.SetFolders(basicFileInfo))
-                success = true;
-        }
-        catch
-        {
-            success = false;
-        }
-
-        if (!success)
+        if (!_session.SetFolders(basicFileInfo))
         {
             lblUserAction.Text = CantWriteToDisk;
             terminalMatrixControl1.WriteLine(CantWriteToDisk);
         }
     }
 
-    private void openFrom101BASICComputerGamesToolStripMenuItem_Click(object sender, EventArgs e)
+    private void openFrom101BASICComputerGamesToolStripMenuItem_Click(object sender, EventArgs e) =>
+        OpenProgram(Paths.GetUser101GamesPath);
+
+    private void OpenProgram(Func<DirectoryInfo?> getDirectory)
     {
         try
         {
-            var path = Paths.GetUser101GamesPath();
+            var path = getDirectory();
             using var x = new OpenFileDialog();
             x.InitialDirectory = path!.FullName;
             x.Filter = @"BASIC source files (*.bas)|*.bas|All files (*.*)|*.*";
@@ -536,29 +527,8 @@ Type SAVE ""filename""", "Current BASIC program directory");
     private void btnNew_Click(object sender, EventArgs e) =>
         newToolStripMenuItem_Click(sender, e);
 
-    private void openToolStripMenuItem_Click(object sender, EventArgs e)
-    {
-        try
-        {
-            var path = Paths.GetUserProgramsPath();
-            using var x = new OpenFileDialog();
-            x.InitialDirectory = path!.FullName;
-            x.Filter = @"BASIC source files (*.bas)|*.bas|All files (*.*)|*.*";
-
-            if (x.ShowDialog(this) != DialogResult.OK)
-                return;
-
-            var fileInfo = new FileInfo(x.FileName);
-            var source = File.ReadAllText(fileInfo.FullName);
-            _ = Paths.GetProgramDataPath(fileInfo);
-            LoadProgram(source);
-            SessionSetFolders(fileInfo);
-        }
-        catch (Exception exception)
-        {
-            _msgBox.Fail(exception.Message, @"Failed to open BASIC source files");
-        }
-    }
+    private void openToolStripMenuItem_Click(object sender, EventArgs e) =>
+        OpenProgram(Paths.GetUserProgramsPath);
 
     private void btnOpen_Click(object sender, EventArgs e) =>
         openToolStripMenuItem_Click(sender, e);

@@ -34,7 +34,7 @@ public class Coordinate
         X == x && Y == y;
 
     public bool IsSame(Coordinate c) =>
-        X == c.X && Y == c.Y;
+        IsSame(c.X, c.Y);
 
     public Coordinate Set(int x, int y)
     {
@@ -43,12 +43,8 @@ public class Coordinate
         return this;
     }
 
-    public Coordinate AlsoSet(Coordinate c)
-    {
-        X = c.X;
-        Y = c.Y;
-        return this;
-    }
+    public Coordinate AlsoSet(Coordinate c) =>
+        Set(c.X, c.Y);
 
     public void Scroll() =>
         Y--;
@@ -99,86 +95,29 @@ public class Coordinate
         return false;
     }
 
-    public static bool operator >(Coordinate? a, Coordinate? b)
-    {
-        if (a == null || b == null)
-            return false;
+    private int CompareTo(Coordinate other) =>
+        Y == other.Y ? X.CompareTo(other.X) : Y.CompareTo(other.Y);
 
-        if (a.Y > b.Y)
-            return true;
+    public static bool operator >(Coordinate? a, Coordinate? b) =>
+        a is not null && b is not null && a.CompareTo(b) > 0;
 
-        if (a.Y < b.Y)
-            return false;
+    public static bool operator <(Coordinate? a, Coordinate? b) =>
+        b > a;
 
-        return a.X > b.X;
-    }
+    public static bool operator >=(Coordinate? a, Coordinate? b) =>
+        a is not null && b is not null && a.CompareTo(b) >= 0;
 
-    public static bool operator <(Coordinate? a, Coordinate? b)
-    {
-        if (a == null || b == null)
-            return false;
-
-        if (a.Y < b.Y)
-            return true;
-
-        if (a.Y > b.Y)
-            return false;
-
-        return a.X < b.X;
-    }
-
-    public static bool operator >=(Coordinate? a, Coordinate? b)
-    {
-        if (a == null || b == null)
-            return false;
-
-        if (a.IsSame(b))
-            return true;
-
-        if (a.Y > b.Y)
-            return true;
-
-        if (a.Y < b.Y)
-            return false;
-
-        return a.X > b.X;
-    }
-
-    public static bool operator <=(Coordinate? a, Coordinate? b)
-    {
-        if (a == null || b == null)
-            return false;
-
-        if (a.IsSame(b))
-            return true;
-
-        if (a.Y < b.Y)
-            return true;
-
-        if (a.Y > b.Y)
-            return false;
-
-        return a.X < b.X;
-    }
+    public static bool operator <=(Coordinate? a, Coordinate? b) =>
+        b >= a;
 
     public bool CanMoveDown() =>
         Y < Height - 1;
 
-    public bool AtEnd()
-    {
-        if (Y < Height - 1)
-            return false;
+    public bool AtEnd() =>
+        Y >= Height - 1 && X >= Width - 1;
 
-        return X >= Width - 1;
-    }
-
-    public bool AtEnd(CoordinateList earlyStop)
-    {
-        if (Y < Height - 1)
-            return false;
-
-        return X >= Width - 1;
-    }
+    public bool AtEnd(CoordinateList earlyStop) =>
+        AtEnd();
 
     public override string ToString() =>
         $"({X}, {Y})";
