@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace A_BASIC_Language.TerminalMatrix.PixelMapLibrary.FontManagement;
 
@@ -6,7 +6,7 @@ using A_BASIC_Language.Language;
 
 public class TerminalCodePage
 {
-    public const string Characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ,.;:!?\"@#$%&/\\*-+'()<>=ÅÄÖåäö";
+    public const string Characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ,.;:!?\"@#$%&/\\*-+'()<>=ÅÄÖåäö{}";
     public Dictionary<byte, char> Chr { get; }
     public Dictionary<char, byte> Asc { get; }
     public Dictionary<char, int> Index { get; }

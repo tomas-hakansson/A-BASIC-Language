@@ -19,6 +19,7 @@
                 <li><a href="#register">Command index and state</a></li>
                 <li><a href="#start">Getting started and execution modes</a></li>
                 <li><a href="#editor">Writing and editing programs</a></li>
+                <li><a href="#type-text">Type text – replay text and special keys</a></li>
                 <li><a href="#terminal">Terminal commands</a></li>
                 <li><a href="#cont">CONT – resume a paused program</a></li>
                 <li><a href="#renumber">RENUMBER – renumber program lines</a></li>
@@ -203,6 +204,27 @@ ABL.exe -load "Game.bas"</code></pre>
                 </tbody>
             </table>
             <p>Lines can be entered in any order. Numbers such as 10, 20, 30 leave room for additions. Colons separate statements on the same line. Move the cursor to a visible line, edit it and press Enter to store it again. Changing the line number creates a new line; delete the old one separately. LIST displays lines that are no longer visible.</p>
+            <article id="type-text">
+                <h3>Type text – replay text and special keys</h3>
+                <p>Choose <strong>Edit → Type...</strong> or use the Type toolbar button. Enter or paste text in the dialog and confirm with OK to send it to the terminal as keyboard input, starting at the current cursor position. This is available at the prompt and while a running program waits for INPUT.</p>
+                <p>Use braces for special keys. Key names are case-insensitive, so <code>{enter}</code> and <code>{ENTER}</code> are equivalent. These sequences also work inside quoted BASIC strings; to type them literally, escape the braces.</p>
+                <table>
+                    <thead><tr><th>Sequence</th><th>Key</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>{enter}</code></td><td>Enter: submit the current terminal line.</td></tr>
+                        <tr><td><code>{tab}</code></td><td>Tab.</td></tr>
+                        <tr><td><code>{backspace}</code>, <code>{delete}</code></td><td>Delete before or at the cursor.</td></tr>
+                        <tr><td><code>{left}</code>, <code>{right}</code>, <code>{up}</code>, <code>{down}</code></td><td>Arrow keys.</td></tr>
+                        <tr><td><code>{home}</code>, <code>{end}</code></td><td>Home and End.</td></tr>
+                        <tr><td><code>{escape}</code></td><td>Escape.</td></tr>
+                        <tr><td><code>{{</code>, <code>}}</code></td><td>Type a literal opening or closing brace.</td></tr>
+                    </tbody>
+                </table>
+                <pre><code>PRINT "HELLO"{enter}
+10 PRINT "HELLO"{enter}20 END{enter}
+PRINT "{{enter}}"{enter}</code></pre>
+                <p>The first example executes a direct command. The second stores two program lines. The third executes <code>PRINT "{enter}"</code> with literal braces in the string. Actual line breaks also press Enter; CRLF counts as one keypress. Text without a final line break or <code>{enter}</code> remains editable in the terminal. Unknown sequences such as <code>{foo}</code> and unmatched braces are sent as ordinary text. Special keys follow the same terminal rules and INPUT restrictions as physical keys; Tab and Escape have no line-editing action.</p>
+            </article>
             <h3>Opening and saving files</h3>
             <p>Use <a href="#save"><code>SAVE "hello"</code></a> to write the current program to disk and <a href="#load"><code>LOAD "hello"</code></a> to bring it back into program memory. Save your work before loading a different program, using NEW or closing ABL. Program memory is saved only when you issue SAVE.</p>
             <p>By default, both commands use <code>%LOCALAPPDATA%\AblPrograms\UserPrograms</code>. When ABL is started with <a href="#command-line-startup"><code>-run</code> or <code>-load</code></a>, they use the specified program's directory instead. To open the active folder in File Explorer, choose <strong>File → Shell → User programs directory...</strong>. Enter a file name in double quotes, without a drive letter or directory path. ABL adds <code>.bas</code> if you omit the extension, so <code>"hello"</code> and <code>"hello.bas"</code> refer to the same file.</p>

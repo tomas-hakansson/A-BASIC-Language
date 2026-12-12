@@ -10,6 +10,8 @@ public class C64TerminalFont : TerminalFont
     {
         Data = new Dictionary<char, CharacterPixelMatrix>
         {
+            { '{', new CharacterPixelMatrix(",,,,***," + ",,,**,,," + ",,,**,,," + ",,**,,,," + ",,,**,,," + ",,,**,,," + ",,,,***," + ",,,,,,,,") },
+            { '}', new CharacterPixelMatrix(",***,,,," + ",,,**,,," + ",,,**,,," + ",,,,**,," + ",,,**,,," + ",,,**,,," + ",***,,,," + ",,,,,,,,") },
             { ' ', new CharacterPixelMatrix(",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,") },
             { '@', new CharacterPixelMatrix(",,****,,,**,,**,,**,***,,**,***,,**,,,,,,**,,,*,,,****,,,,,,,,,,") },
             { '(', new CharacterPixelMatrix(",,,,**,,,,,**,,,,,**,,,,,,**,,,,,,**,,,,,,**,,,,,,,**,,,,,,,**,,") },

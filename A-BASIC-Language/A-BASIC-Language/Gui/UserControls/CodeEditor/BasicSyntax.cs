@@ -1,6 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Drawing;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace A_BASIC_Language.Gui.UserControls.CodeEditor;
@@ -8,6 +9,29 @@ namespace A_BASIC_Language.Gui.UserControls.CodeEditor;
 // A tolerant lexer, deliberately independent of parsing: incomplete code can still be edited.
 public static class BasicSyntax
 {
+    // A caret inside a word means that word is still being edited. Loading and
+    // pasting pass -1, so complete input is normalized immediately.
+    internal static string UppercaseKeywords(string text, int caret = -1)
+    {
+        var result = new StringBuilder(text);
+        foreach (Match token in Tokens.Matches(text))
+        {
+            var length = token.Groups["Comment"].Success ? 3 : token.Length;
+            if (!token.Groups["Keyword"].Success && !token.Groups["Function"].Success &&
+                !token.Groups["Comment"].Success) continue;
+
+            var end = token.Index + length;
+            // Do not change a keyword-shaped prefix of a variable name.
+            if (end < text.Length && IsWordCharacter(text[end])) continue;
+            if (caret >= token.Index && caret <= end) continue;
+            for (var i = token.Index; i < end; i++)
+                result[i] = char.ToUpperInvariant(text[i]);
+        }
+        return result.ToString();
+    }
+
+    private static bool IsWordCharacter(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '$' || c == '%';
+
     private static readonly Regex Tokens = new(
         "(?<String>\"[^\"\\r\\n]*(?:\"|$))|(?<Comment>REM[^\\r\\n]*)|" +
         @"(?<Label>@[\p{L}\p{Nd}_]+)|(?<Number>(?<![\p{L}\p{Nd}_$%])(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)|" +

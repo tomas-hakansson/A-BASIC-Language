@@ -174,10 +174,10 @@ public partial class MainWindow : Form
 
                 if (!_session.SetFolders(_startup.File))
                     throw new IOException("Could not set the program folders. Check that the data folder exists and that you have permission to access it.");
-                
+
                 if (!LoadProgram(source, list: !_startup.Run, showReady: !_startup.Run))
                     throw new IOException("Could not load the BASIC program. Check the source file and try again.");
-                
+
                 if (_startup.Run)
                     RunProgram();
             }
@@ -266,7 +266,7 @@ public partial class MainWindow : Form
         x.HighQualityRendering = highQualityRenderingToolStripMenuItem.Checked;
         x.ColorScheme = (ColorScheme)Settings.Default.ColorScheme;
         x.TerminalFont = (CurrentFont)Settings.Default.Font;
-        
+
         if (x.ShowDialog(this) != DialogResult.OK)
             return;
 
@@ -568,7 +568,7 @@ Type SAVE ""filename""", "Current BASIC program directory");
     private void resetToolStripMenuItem_Click(object sender, EventArgs e)
     {
         using var x = new ResetDialog();
-        
+
         if (x.ShowDialog(this) != DialogResult.OK)
             return;
 
@@ -621,7 +621,13 @@ Type SAVE ""filename""", "Current BASIC program directory");
     {
         if (!_session.IsRunning || (_session.IsRunning && terminalMatrixControl1.IsInInputState))
         {
-            
+            using var x = new TypeDialog();
+
+            if (x.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            terminalMatrixControl1.Focus();
+            terminalMatrixControl1.TypeText(x.Code);
             return;
         }
 

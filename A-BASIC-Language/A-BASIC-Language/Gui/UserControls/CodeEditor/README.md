@@ -28,3 +28,10 @@ remove redo. Up to 200 text snapshots are retained; typing currently creates
 one history entry per text change. Whole-document coloring and snapshots are
 intended for dialog-sized source files; larger editors may need incremental
 coloring and edit grouping.
+
+Commands and built-in functions are uppercased when a delimiter completes the
+word, or immediately when Text is assigned or plain text is pasted. String
+contents, REM comment text, labels and variable names retain their case. The
+REM introducer itself is uppercased. Keyword-shaped prefixes of longer names
+are left unchanged. Normalization is part of the text edit, not a separate
+undo step, and preserves selection and scroll position.

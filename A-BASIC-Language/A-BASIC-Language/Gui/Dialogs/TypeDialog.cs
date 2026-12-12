@@ -1,20 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿#nullable enable
+using System;
 using System.Windows.Forms;
 
-namespace A_BASIC_Language.Gui.Dialogs
+namespace A_BASIC_Language.Gui.Dialogs;
+
+public partial class TypeDialog : Form
 {
-    public partial class TypeDialog : Form
+    public string Code { get; private set; }
+
+    public TypeDialog()
     {
-        public TypeDialog()
+        InitializeComponent();
+        Code = "";
+    }
+
+    private void btnOk_Click(object sender, EventArgs e)
+    {
+        if (txtCode.Text.Length <= 0)
         {
-            InitializeComponent();
+            MessageBox.Show(@"There are no characters to type.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
         }
+
+        Code = txtCode.Text;
+        DialogResult = DialogResult.OK;
     }
 }

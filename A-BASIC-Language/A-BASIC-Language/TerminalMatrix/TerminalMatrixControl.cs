@@ -1223,6 +1223,79 @@ public partial class TerminalMatrixControl : UserControl
         }
     }
 
+    /// <summary>Feeds text through the terminal's keyboard handlers on the UI thread.
+    /// Line breaks press Enter; a final line without a line break remains editable.</summary>
+    public void TypeText(string text)
+    {
+        if (text == null) throw new ArgumentNullException(nameof(text));
+
+        for (var i = 0; i < text.Length; i++)
+        {
+            var character = text[i];
+            if ((character == '{' || character == '}') && i + 1 < text.Length && text[i + 1] == character)
+            {
+                OnKeyPress(new KeyPressEventArgs(character));
+                i++;
+                continue;
+            }
+
+            if (character == '{')
+            {
+                var end = text.IndexOf('}', i + 1);
+                if (end >= 0)
+                {
+                    var namedKey = text.Substring(i + 1, end - i - 1).ToUpperInvariant() switch
+                    {
+                        "ENTER" => Keys.Enter,
+                        "TAB" => Keys.Tab,
+                        "BACKSPACE" => Keys.Back,
+                        "DELETE" => Keys.Delete,
+                        "LEFT" => Keys.Left,
+                        "RIGHT" => Keys.Right,
+                        "UP" => Keys.Up,
+                        "DOWN" => Keys.Down,
+                        "HOME" => Keys.Home,
+                        "END" => Keys.End,
+                        "ESCAPE" => Keys.Escape,
+                        _ => Keys.None
+                    };
+                    if (namedKey != Keys.None)
+                        PressKey(namedKey);
+                    else
+                        for (var literal = i; literal <= end; literal++)
+                            OnKeyPress(new KeyPressEventArgs(text[literal]));
+                    i = end;
+                    continue;
+                }
+            }
+
+            var key = character switch
+            {
+                '\r' or '\n' => Keys.Enter,
+                '\b' => Keys.Back,
+                '\t' => Keys.Tab,
+                '\u001b' => Keys.Escape,
+                _ => Keys.None
+            };
+
+            if (character == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+                i++;
+
+            if (key == Keys.None)
+                OnKeyPress(new KeyPressEventArgs(character));
+            else
+            {
+                PressKey(key);
+            }
+        }
+
+        void PressKey(Keys key)
+        {
+            OnKeyDown(new KeyEventArgs(key));
+            OnKeyUp(new KeyEventArgs(key));
+        }
+    }
+
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
         if (_keyboardPolling && !TerminalState.InputMode)

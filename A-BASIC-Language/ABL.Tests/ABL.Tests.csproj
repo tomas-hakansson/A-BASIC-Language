@@ -155,6 +155,7 @@
   <Import Project="..\packages\Microsoft.Testing.Platform.MSBuild.2.5.3\build\Microsoft.Testing.Platform.MSBuild.targets" Condition="Exists('..\packages\Microsoft.Testing.Platform.MSBuild.2.5.3\build\Microsoft.Testing.Platform.MSBuild.targets')" />
   <Import Project="..\packages\MSTest.TestAdapter.4.5.3\build\net462\MSTest.TestAdapter.targets" Condition="Exists('..\packages\MSTest.TestAdapter.4.5.3\build\net462\MSTest.TestAdapter.targets')" />
   <ItemGroup>
+    <Compile Include="BasicEditorCapitalizationTests.cs" />
     <Compile Include="ExtensionsTests.cs" />
     <Compile Include="Language\ContinuationTests.cs" />
     <Compile Include="Language\DimensionTests.cs" />

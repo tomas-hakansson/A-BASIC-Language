@@ -22,6 +22,54 @@ namespace A_BASIC_Language.TerminalMatrix;
 public class KeyboardPollingTests
 {
     [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void TypeTextReplaysNamedKeysAndEscapesLiteralBraces()
+    {
+        using var terminal = new KeyboardTerminal();
+        var lines = new List<string>();
+        terminal.TypedLine += (_, e) => lines.Add(e.InputValue);
+        terminal.TypeText("ABC{left}{backspace}{delete}D{EnTeR}{{enter}} {foo} {unfinished");
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("AD", lines[0]);
+        terminal.TypeText("{enter}");
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("{enter} {foo} {unfinished", lines[1]);
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void TypeTextNamedKeysUsePollingAndReleaseKeys()
+    {
+        using var terminal = new KeyboardTerminal();
+        terminal.SetKeyboardPolling(true);
+        terminal.TypeText("{enter}{tab}{backspace}{escape}{left}{right}{up}{down}{home}{end}{delete}");
+        foreach (var expected in new[] { "\r", "\t", "\b", "\u001b", "" })
+            Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual(expected, terminal.ReadKey());
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsKeyDown(256));
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void TypeTextSubmitsEachNewlineOnceAndLeavesLastLineEditable()
+    {
+        using var terminal = new KeyboardTerminal();
+        var lines = new List<string>();
+        terminal.TypedLine += (_, e) => lines.Add(e.InputValue);
+        terminal.TypeText("HELLO\r\nWORLD\nLAST\rTAIL");
+        Microsoft.VisualStudio.TestTools.UnitTesting.CollectionAssert.AreEqual(
+            new[] { "HELLO", "WORLD", "LAST" }, lines);
+        terminal.Press(Keys.Enter);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("TAIL", lines[3]);
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
+    public void TypeTextCompletesInputThroughNormalKeyboardHandling()
+    {
+        using var terminal = new KeyboardTerminal();
+        string value = null;
+        terminal.InputCompleted += (_, e) => value = e.InputValue;
+        terminal.BeginInput("? ", "", 1, 1);
+        terminal.TypeText("AB\bC\n");
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.AreEqual("AC", value);
+        Microsoft.VisualStudio.TestTools.UnitTesting.Assert.IsFalse(terminal.IsInInputState);
+    }
+
+    [Microsoft.VisualStudio.TestTools.UnitTesting.TestMethod]
     public void CharAtUsesCurrentResolutionAndVisibleSpriteOrderWithoutMovingCursor()
     {
         using var terminal = new KeyboardTerminal();

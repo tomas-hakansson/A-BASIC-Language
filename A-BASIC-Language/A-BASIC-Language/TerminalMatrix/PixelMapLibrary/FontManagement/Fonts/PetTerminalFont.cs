@@ -10,6 +10,8 @@ public class PetTerminalFont : TerminalFont
     {
         Data = new Dictionary<char, CharacterPixelMatrix>
         {
+            { '{', new CharacterPixelMatrix(",,,,***," + ",,,**,,," + ",,,**,,," + ",,**,,,," + ",,,**,,," + ",,,**,,," + ",,,,***," + ",,,,,,,,") },
+            { '}', new CharacterPixelMatrix(",***,,,," + ",,,**,,," + ",,,**,,," + ",,,,**,," + ",,,**,,," + ",,,**,,," + ",***,,,," + ",,,,,,,,") },
             { ' ', new CharacterPixelMatrix(",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,") },
             { '@', new CharacterPixelMatrix(",,****,,,*,,,,*,*,,**,,**,*,,*,**,,*,*,*,*,,,,*,,,,**,,,,,,,,,,,") },
             { '(', new CharacterPixelMatrix(",,,,,*,,,,,,*,,,,,,*,,,,,,,*,,,,,,,*,,,,,,,*,,,,,,,,*,,,,,,,,*,,") },

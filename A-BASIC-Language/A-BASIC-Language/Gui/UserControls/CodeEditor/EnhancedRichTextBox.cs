@@ -40,7 +40,7 @@ public class EnhancedRichTextBox : RichTextBox
     public override string Text
     {
         get => base.Text;
-        set => base.Text = Normalize(value ?? "");
+        set => base.Text = BasicSyntax.UppercaseKeywords(Normalize(value ?? ""));
     }
 
     private string Normalize(string value) => _singleLine
@@ -101,17 +101,21 @@ public class EnhancedRichTextBox : RichTextBox
         if (_updating)
             return;
 
-        var normalized = Normalize(base.Text);
+        var normalized = BasicSyntax.UppercaseKeywords(Normalize(base.Text), SelectionStart);
         
         if (normalized != base.Text)
         {
             var start = SelectionStart;
+            var length = SelectionLength;
+            var scroll = new Point();
+            if (IsHandleCreated) SendMessage(Handle, 0x4DD, IntPtr.Zero, ref scroll);
             _updating = true;
 
             try
             {
                 base.Text = normalized;
-                Select(Math.Min(start, TextLength), 0);
+                Select(Math.Min(start, TextLength), Math.Min(length, TextLength - Math.Min(start, TextLength)));
+                if (IsHandleCreated) SendMessage(Handle, 0x4DE, IntPtr.Zero, ref scroll);
             }
             finally
             {
@@ -161,7 +165,15 @@ public class EnhancedRichTextBox : RichTextBox
         // Always paste plain text: external RTF must not override BASIC styling.
         if (m.Msg == WmPaste && !ReadOnly)
         {
-            if (Clipboard.ContainsText()) SelectedText = Normalize(Clipboard.GetText());
+            if (Clipboard.ContainsText())
+            {
+                // Normalize in the document's lexical context, including strings
+                // and comments that start before the pasted text.
+                var input = Normalize(Clipboard.GetText());
+                var document = Text.Remove(SelectionStart, SelectionLength).Insert(SelectionStart, input);
+                var normalized = BasicSyntax.UppercaseKeywords(document);
+                SelectedText = normalized.Substring(SelectionStart, input.Length);
+            }
             return;
         }
 
