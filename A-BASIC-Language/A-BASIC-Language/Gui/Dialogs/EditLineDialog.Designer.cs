@@ -30,10 +30,10 @@
         {
             this.label1 = new System.Windows.Forms.Label();
             this.txtLineNumber = new System.Windows.Forms.TextBox();
-            this.txtCode = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
             this.btnOk = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.basicEditorControl1 = new A_BASIC_Language.Gui.UserControls.CodeEditor.BasicEditorControl();
             this.SuspendLayout();
             // 
             // label1
@@ -56,14 +56,6 @@
             this.txtLineNumber.TextChanged += new System.EventHandler(this.txtLineNumber_TextChanged);
             this.txtLineNumber.Validating += new System.ComponentModel.CancelEventHandler(this.txtLineNumber_Validating);
             // 
-            // txtCode
-            // 
-            this.txtCode.Font = new System.Drawing.Font("Courier New", 9F);
-            this.txtCode.Location = new System.Drawing.Point(8, 64);
-            this.txtCode.Name = "txtCode";
-            this.txtCode.Size = new System.Drawing.Size(748, 21);
-            this.txtCode.TabIndex = 3;
-            // 
             // label2
             // 
             this.label2.AutoSize = true;
@@ -75,7 +67,7 @@
             // 
             // btnOk
             // 
-            this.btnOk.Location = new System.Drawing.Point(600, 96);
+            this.btnOk.Location = new System.Drawing.Point(600, 120);
             this.btnOk.Name = "btnOk";
             this.btnOk.Size = new System.Drawing.Size(75, 23);
             this.btnOk.TabIndex = 4;
@@ -85,12 +77,20 @@
             // 
             // btnCancel
             // 
-            this.btnCancel.Location = new System.Drawing.Point(680, 96);
+            this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.btnCancel.Location = new System.Drawing.Point(680, 120);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(75, 23);
             this.btnCancel.TabIndex = 5;
             this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = true;
+            // 
+            // basicEditorControl1
+            // 
+            this.basicEditorControl1.Location = new System.Drawing.Point(8, 64);
+            this.basicEditorControl1.Name = "basicEditorControl1";
+            this.basicEditorControl1.Size = new System.Drawing.Size(748, 48);
+            this.basicEditorControl1.TabIndex = 3;
             // 
             // EditLineDialog
             // 
@@ -98,10 +98,10 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(762, 125);
+            this.ClientSize = new System.Drawing.Size(762, 149);
+            this.Controls.Add(this.basicEditorControl1);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnOk);
-            this.Controls.Add(this.txtCode);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.txtLineNumber);
             this.Controls.Add(this.label1);
@@ -122,9 +122,9 @@
 
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.TextBox txtLineNumber;
-        private System.Windows.Forms.TextBox txtCode;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Button btnOk;
         private System.Windows.Forms.Button btnCancel;
+        private UserControls.CodeEditor.BasicEditorControl basicEditorControl1;
     }
 }

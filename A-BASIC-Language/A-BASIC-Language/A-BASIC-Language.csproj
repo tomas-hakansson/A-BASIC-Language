@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -100,6 +100,16 @@
     <Compile Include="Gui\StartScreen.cs" />
     <Compile Include="Gui\TerminalResolution.cs" />
     <Compile Include="Gui\TerminalResolutionList.cs" />
+    <Compile Include="Gui\UserControls\CodeEditor\BasicEditorControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Gui\UserControls\CodeEditor\BasicEditorControl.Designer.cs">
+      <DependentUpon>BasicEditorControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Gui\UserControls\CodeEditor\BasicSyntax.cs" />
+    <Compile Include="Gui\UserControls\CodeEditor\EnhancedRichTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Gui\UserControls\ColorSchemeComboBox.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -221,6 +231,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Gui\SourceCodeDialog.resx">
       <DependentUpon>SourceCodeDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Gui\UserControls\CodeEditor\BasicEditorControl.resx">
+      <DependentUpon>BasicEditorControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="MainWindow.resx">
       <DependentUpon>MainWindow.cs</DependentUpon>
@@ -560,6 +573,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="program_icon.ico" />
+    <None Include="Resources\112_ArrowReturnLeft_Blue_16x16_72.png" />
+    <None Include="Resources\112_ArrowReturnRight_Blue_16x16_72.png" />
     <Content Include="Resources\debug.png" />
     <None Include="Resources\PropertiesHS.png" />
     <None Include="Resources\edit16.png" />

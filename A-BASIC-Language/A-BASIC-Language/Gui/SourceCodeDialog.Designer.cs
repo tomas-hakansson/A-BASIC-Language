@@ -28,24 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.textBox1 = new System.Windows.Forms.TextBox();
             this.btnOk = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.radioList = new System.Windows.Forms.RadioButton();
             this.radioRun = new System.Windows.Forms.RadioButton();
+            this.basicEditorControl1 = new A_BASIC_Language.Gui.UserControls.CodeEditor.BasicEditorControl();
             this.SuspendLayout();
-            // 
-            // textBox1
-            // 
-            this.textBox1.AcceptsReturn = true;
-            this.textBox1.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox1.Location = new System.Drawing.Point(3, 3);
-            this.textBox1.Multiline = true;
-            this.textBox1.Name = "textBox1";
-            this.textBox1.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBox1.Size = new System.Drawing.Size(601, 508);
-            this.textBox1.TabIndex = 0;
-            this.textBox1.WordWrap = false;
             // 
             // btnOk
             // 
@@ -89,6 +77,13 @@
             this.radioRun.Text = "Run";
             this.radioRun.UseVisualStyleBackColor = true;
             // 
+            // basicEditorControl1
+            // 
+            this.basicEditorControl1.Location = new System.Drawing.Point(4, 4);
+            this.basicEditorControl1.Name = "basicEditorControl1";
+            this.basicEditorControl1.Size = new System.Drawing.Size(604, 508);
+            this.basicEditorControl1.TabIndex = 0;
+            // 
             // SourceCodeDialog
             // 
             this.AcceptButton = this.btnOk;
@@ -96,11 +91,11 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
             this.ClientSize = new System.Drawing.Size(692, 516);
+            this.Controls.Add(this.basicEditorControl1);
             this.Controls.Add(this.radioRun);
             this.Controls.Add(this.radioList);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnOk);
-            this.Controls.Add(this.textBox1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
@@ -115,11 +110,10 @@
         }
 
         #endregion
-
-        private System.Windows.Forms.TextBox textBox1;
         private System.Windows.Forms.Button btnOk;
         private System.Windows.Forms.Button btnCancel;
         private System.Windows.Forms.RadioButton radioList;
         private System.Windows.Forms.RadioButton radioRun;
+        private UserControls.CodeEditor.BasicEditorControl basicEditorControl1;
     }
 }
