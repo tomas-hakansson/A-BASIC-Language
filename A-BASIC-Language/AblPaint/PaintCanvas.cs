@@ -11,6 +11,8 @@ namespace AblPaint
     public sealed class PaintCanvas : Control
     {
         public static readonly Palette Palette = new Palette();
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public PaintDocument Document { get; set; }
         public PaintTool Tool { get; set; }
         public byte Foreground { get; set; } = 1;
@@ -70,7 +72,9 @@ namespace AblPaint
         { return new Point(Math.Max(0, Math.Min(Document.Image.Width - 1, (int)Math.Floor(p.X / (double)Zoom))), Math.Max(0, Math.Min(Document.Image.Height - 1, (int)Math.Floor(p.Y / (double)Zoom)))); }
         protected override void OnMouseDown(MouseEventArgs e)
         {
-            base.OnMouseDown(e); Focus();
+            base.OnMouseDown(e);
+            if (Document == null) return;
+            Focus();
             if (drawing || (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right)) return;
             start = previous = Pixel(e.Location);
             if (Tool == PaintTool.Picker)
@@ -99,7 +103,9 @@ namespace AblPaint
         }
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            base.OnMouseMove(e); var p = Pixel(e.Location); PointerMoved?.Invoke(p);
+            base.OnMouseMove(e);
+            if (Document == null) return;
+            var p = Pixel(e.Location); PointerMoved?.Invoke(p);
             if (drawing) DrawTo(p);
         }
         protected override void OnMouseUp(MouseEventArgs e)
@@ -117,7 +123,7 @@ namespace AblPaint
             // Consume the wheel so the parent does not also scroll after zooming.
             var handled = e as HandledMouseEventArgs;
             if (handled != null) handled.Handled = true;
-            FinishStroke(); ZoomRequested?.Invoke(e.Delta, PointToScreen(e.Location));
+            if (Document != null) { FinishStroke(); ZoomRequested?.Invoke(e.Delta, PointToScreen(e.Location)); }
         }
         protected override bool IsInputKey(Keys keyData)
         { return keyData == Keys.Escape || base.IsInputKey(keyData); }
@@ -135,4 +141,3 @@ namespace AblPaint
         { if (disposing && bitmap != null) bitmap.Dispose(); base.Dispose(disposing); }
     }
 }
-
