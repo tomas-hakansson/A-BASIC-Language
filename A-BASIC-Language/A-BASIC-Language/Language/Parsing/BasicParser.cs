@@ -426,6 +426,16 @@ public class BasicParser
                     case "POKE":
                         Poke();
                         break;
+                    case "OPEN":
+                        OpenTextFile();
+                        break;
+                    case "CLOSE":
+                    case "READLINE":
+                    case "WRITELINE":
+                    case "READRECORD":
+                    case "WRITERECORD":
+                        TextFileStatement(statement);
+                        break;
                     case "BSAVE":
                         BinarySave();
                         break;
@@ -1085,6 +1095,65 @@ public class BasicParser
         }
     }
 
+    private string FileAlias()
+    {
+        SkipWhitespace();
+        var match = Regex.Match(_source.Substring(_index), @"^[A-Z][A-Z0-9]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (!match.Success) throw new InvalidOperationException("Expected a file alias (letters and digits, starting with a letter).");
+        _index += match.Length;
+        return match.Value.ToUpperInvariant();
+    }
+
+    private void FileKeyword(string word)
+    {
+        SkipWhitespace();
+        var match = Regex.Match(_source.Substring(_index), "^" + word + @"(?![A-Z0-9$%])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (!match.Success) throw new InvalidOperationException("Expected " + word + " in OPEN.");
+        _index += match.Length;
+    }
+
+    private void OpenTextFile()
+    {
+        Expression();
+        FileKeyword("FOR");
+        var mode = FileAlias();
+        if (mode is not ("READ" or "WRITE" or "APPEND" or "RANDOM"))
+            throw new InvalidOperationException("OPEN mode must be READ, WRITE, APPEND or RANDOM.");
+        FileKeyword("AS");
+        var alias = FileAlias();
+        Generate(new AblString(mode), new AblString(alias), new AblProcedure("#FILE-OPEN"));
+    }
+
+    private void TextFileStatement(string statement)
+    {
+        var alias = FileAlias();
+        if (statement == "CLOSE")
+        {
+            Generate(new AblString(alias), new AblProcedure("#FILE-CLOSE"));
+            return;
+        }
+        if (!Maybe(',')) throw new InvalidOperationException("Expected comma after file alias.");
+        if (statement is "READRECORD" or "WRITERECORD")
+        {
+            Expression();
+            if (!Maybe(',')) throw new InvalidOperationException("Expected comma after record number.");
+        }
+        if (statement is "READLINE" or "READRECORD")
+        {
+            // Save the record number before the target emits any array subscripts.
+            if (statement == "READRECORD") Generate(new AblProcedure("#FILE-RECORD-NUMBER"));
+            var target = ASetVariable(true);
+            if (!target.Success || target.TypeSpecifier != "$")
+                throw new InvalidOperationException(statement + " requires a string variable or string array element.");
+            Generate(new AblString(alias), new AblProcedure("#FILE-" + statement), ASetVariable_Helper(target));
+        }
+        else
+        {
+            Expression();
+            Generate(new AblString(alias), new AblProcedure("#FILE-" + statement));
+        }
+    }
+
     //let => 'LET'? unset-variable = expression
     private void Let()
     {
@@ -1675,7 +1744,7 @@ public class BasicParser
         }
 
         //Note: If function
-        Regex regex = new(@"\G(?<fun>(?:DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$)(?=[ \t]*\()|ROUND(?=[ \t]*\()|TIMER(?=[ \t]*\()|(?:TRES|GRES)(?=[ \t]*\()|CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        Regex regex = new(@"\G(?<fun>(?:EOF|RECORDCOUNT)(?=[ \t]*\()|(?:DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$)(?=[ \t]*\()|ROUND(?=[ \t]*\()|TIMER(?=[ \t]*\()|(?:TRES|GRES)(?=[ \t]*\()|CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var isFunction = regex.Match(_source, _index);
 
         if (isFunction.Success) //e.g. sqr(n)
@@ -1708,6 +1777,14 @@ public class BasicParser
                     SkipLine();
                 else
                     SkipStatement();
+                return;
+            }
+
+            if (functionName is "EOF" or "RECORDCOUNT")
+            {
+                Generate(new AblString(FileAlias()));
+                if (!Maybe(')')) throw new InvalidOperationException("Expected closing parenthesis after file alias.");
+                Generate(new AblProcedure("#FILE-" + functionName));
                 return;
             }
 
@@ -1951,7 +2028,7 @@ public class BasicParser
     }
 
     private static Regex StatementRegex() =>
-        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|GCLS|SCNCLR|SCRLOCK|SCROLL|FAST|SLOW|GRAPHICS|BOX|PSET|PLOT|LINETO|LINE|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|(?:OPEN|CLOSE|READLINE|WRITELINE|READRECORD|WRITERECORD)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|GCLS|SCNCLR|SCRLOCK|SCROLL|FAST|SLOW|GRAPHICS|BOX|PSET|PLOT|LINETO|LINE|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static Regex VariableRegex() =>
         new(@"\G(?<var>[A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);

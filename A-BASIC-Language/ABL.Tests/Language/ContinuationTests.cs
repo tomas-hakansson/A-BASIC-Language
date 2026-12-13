@@ -15,6 +15,147 @@ namespace A_BASIC_Language.Language;
 public class ContinuationTests
 {
     [TestMethod]
+    public void TextFilesRequireSavedProgramAndValidateSyntax()
+    {
+        var host = new Host("");
+        host.Execute("OPEN \"notes.txt\" FOR WRITE AS TEXTFILE");
+        StringAssert.Contains(host.Terminal.Output.ToString(), "Save your BASIC program before using OPEN");
+        StringAssert.Contains(host.Terminal.Output.ToString(), "data folder");
+        foreach (var statement in new[] { "OPEN \"x\" FOR BAD AS F", "OPEN \"x\" FOR READ F", "READLINE F,A", "READRECORD F,1,A", "PRINT EOF(1)", "CLOSE F$" })
+            Assert.IsFalse(new Parsing.BasicParser(statement, true).Result.Success, statement);
+    }
+
+    [TestMethod]
+    public void SequentialTextFilesPreserveLinesAndWorkAcrossDirectCommands()
+    {
+        WithTextFiles(host =>
+        {
+            host.Execute("TEXTFILE=42:OPEN \"notes.txt\" FOR WRITE AS TEXTFILE");
+            host.Execute("WRITELINE textfile,\"Åäö, spaces preserved  \":WRITELINE TEXTFILE,\"\":CLOSE TEXTFILE");
+            host.Execute("OPEN \"notes.txt\" FOR APPEND AS TEXTFILE:WRITELINE TEXTFILE,\"last\":CLOSE TEXTFILE");
+            host.Execute("OPEN \"notes.txt\" FOR READ AS TEXTFILE:READLINE TEXTFILE,A$(1):READLINE TEXTFILE,B$:READLINE TEXTFILE,C$:DONE=EOF(TEXTFILE):CLOSE TEXTFILE");
+            Assert.AreEqual("Åäö, spaces preserved  ", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Arrays["A$"].Get(new List<int> { 1 })).Value);
+            Assert.AreEqual("", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["B$"]).Value);
+            Assert.AreEqual("last", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["C$"]).Value);
+            Assert.AreEqual(-1, host.Number("DONE"));
+            Assert.AreEqual(42, host.Number("TEXTFILE"));
+            Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+        });
+    }
+
+    [TestMethod]
+    public void RandomTextRecordsReplaceVariableLengthLinesAndRejectGaps()
+    {
+        WithTextFiles(host =>
+        {
+            host.Execute("OPEN \"register.txt\" FOR RANDOM AS REGISTER:WRITERECORD REGISTER,1,\"Åsa\":WRITERECORD REGISTER,2,\"\":WRITERECORD REGISTER,1,\"A longer replacement\"");
+            host.Execute("N=1:READRECORD REGISTER,N,A$(2):COUNT=RECORDCOUNT(REGISTER):CLOSE REGISTER");
+            Assert.AreEqual(2, host.Number("COUNT"));
+            Assert.AreEqual("A longer replacement", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Arrays["A$"].Get(new List<int> { 2 })).Value);
+            host.Execute("OPEN \"register.txt\" FOR RANDOM AS REGISTER:READRECORD REGISTER,2,B$:CLOSE REGISTER");
+            Assert.AreEqual("", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["B$"]).Value);
+            Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+            host.Execute("OPEN \"register.txt\" FOR RANDOM AS REGISTER:WRITERECORD REGISTER,4,\"gap\"");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "existing record or the next record");
+            Assert.AreEqual(2, File.ReadAllLines(Path.Combine(host.Session.DataDirectory!.FullName, "register.txt")).Length);
+            host.Execute("OPEN \"register.txt\" FOR RANDOM AS REGISTER:READRECORD REGISTER,1.5,B$");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "positive whole number");
+        });
+    }
+
+    [TestMethod]
+    public void OpenFilesSurviveStopAndCloseAtEndResetAndErrors()
+    {
+        WithTextFiles(host =>
+        {
+            host.Source = "10 OPEN \"notes.txt\" FOR WRITE AS F\n20 WRITELINE F,\"one\":STOP\n30 WRITELINE F,\"two\"\n40 END";
+            host.Execute("RUN");
+            Assert.IsTrue(host.Session.CanContinue);
+            host.Execute("CONT");
+            Assert.IsFalse(host.Session.CanContinue);
+            Assert.AreEqual(2, File.ReadAllLines(Path.Combine(host.Session.DataDirectory!.FullName, "notes.txt")).Length);
+            host.Execute("OPEN \"notes.txt\" FOR READ AS F:READLINE F,A$:CLOSE F");
+            Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+            host.Execute("OPEN \"notes.txt\" FOR READ AS F:WRITELINE F,\"wrong mode\"");
+            StringAssert.Contains(host.Terminal.Output.ToString(), "opened FOR READ");
+            host.Execute("OPEN \"notes.txt\" FOR READ AS F");
+            var path = Path.Combine(host.Session.DataDirectory!.FullName, "notes.txt");
+            host.Execute("NEW");
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+            Assert.IsNull(host.Session.ProgramFile);
+        });
+    }
+
+    [TestMethod]
+    public void TextFilesReportInvalidOperationsAndReleaseFilesAfterErrors()
+    {
+        WithTextFiles(host =>
+        {
+            host.Execute("OPEN \"notes.txt\" FOR WRITE AS F:WRITELINE F,\"one\":CLOSE F");
+            host.Session.GetRuntimeState().Variables["BREAK$"] = new ValueTypes.StringValue("\n");
+            foreach (var pair in new[]
+            {
+                ("OPEN \"../escape.txt\" FOR WRITE AS F", "without a directory path"),
+                ("OPEN \"missing.txt\" FOR READ AS F", "Text file operation failed"),
+                ("CLOSE MISSING", "is not open"),
+                ("OPEN \"notes.txt\" FOR READ AS F:OPEN \"other.txt\" FOR WRITE AS F", "already open"),
+                ("OPEN \"notes.txt\" FOR READ AS F:OPEN \"notes.txt\" FOR WRITE AS OTHER", "another alias"),
+                ("OPEN \"notes.txt\" FOR READ AS F:READLINE F,A$:READLINE F,A$", "End of file"),
+                ("OPEN \"notes.txt\" FOR RANDOM AS F:READRECORD F,2,A$", "does not exist"),
+                ("OPEN \"notes.txt\" FOR WRITE AS F:WRITELINE F,42", "require a string"),
+                ("OPEN \"notes.txt\" FOR WRITE AS F:WRITELINE F,BREAK$", "cannot contain line breaks")
+            })
+            {
+                host.Terminal.Output.Clear();
+                host.Execute(pair.Item1);
+                StringAssert.Contains(host.Terminal.Output.ToString(), pair.Item2);
+                using (new FileStream(Path.Combine(host.Session.DataDirectory!.FullName, "notes.txt"), FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+            }
+            host.Execute("OPEN \"notes.txt\" FOR READ AS F");
+            var path = Path.Combine(host.Session.DataDirectory!.FullName, "notes.txt");
+            host.Execute("RESET SOFT");
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+            Assert.IsNull(host.Session.ProgramFile);
+        });
+    }
+
+    [TestMethod]
+    public void TextReadPositionSurvivesUserBreakAndIfBranchesWork()
+    {
+        WithTextFiles(host =>
+        {
+            host.Execute("OPEN \"notes.txt\" FOR WRITE AS F:WRITELINE F,\"one\":WRITELINE F,\"two\":CLOSE F");
+            host.Source = "10 OPEN \"notes.txt\" FOR READ AS F\n20 READLINE F,A$\n30 INPUT X$\n40 IF NOT EOF(F) THEN READLINE F,B$\n50 END";
+            host.Terminal.OnInput = () => host.Session.Break();
+            host.Execute("RUN");
+            Assert.IsTrue(host.Session.CanContinue);
+            host.Terminal.Inputs.Enqueue("resume");
+            host.Execute("CONT");
+            Assert.AreEqual("two", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["B$"]).Value);
+            Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+        });
+    }
+
+    private static void WithTextFiles(Action<Host> test)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ABL text " + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(root);
+        var program = new FileInfo(Path.Combine(root, "demo.bas"));
+        File.WriteAllText(program.FullName, "10 END");
+        var host = new Host("");
+        try
+        {
+            Assert.IsTrue(host.Session.SetFolders(program));
+            test(host);
+        }
+        finally
+        {
+            host.Session.GetRuntimeState().Clear();
+            System.IO.Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
     public void StartupRunExecutesProgramAndStartupLoadOnlyListsIt()
     {
         var root = Path.Combine(Path.GetTempPath(), "ABL launch " + Guid.NewGuid().ToString("N"));

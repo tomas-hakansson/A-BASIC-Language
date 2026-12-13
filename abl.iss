@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "ABL - A BASIC Language"
-#define MyAppVersion "1.0"
+#define MyAppVersion "1.2"
 #define MyAppPublisher "Winsoft.se"
 #define MyAppURL "https://abl.winsoft.se/"
 #define MyAppExeName "A-BASIC-Language.exe"

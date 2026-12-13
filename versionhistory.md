@@ -4,9 +4,11 @@ The version history for [ABL](https://abl.winsoft.se/).
 
 ## Version 1.2
 
-*Not released yet.*
+*Released in 2026-12-13.*
 
 - Added support for drawing rectangles (`BOX`)
+- Support for random access files (records)
+- Support for sequential files (text files))
 
 ## Version 1.1
 

@@ -145,6 +145,7 @@
     <Compile Include="Language\Parsing\ParseResultSet.cs" />
     <Compile Include="Language\PrintThe.cs" />
     <Compile Include="Language\RuntimeState.cs" />
+    <Compile Include="Language\TextFiles.cs" />
     <Compile Include="Language\SpecificExecutors\AddExecutor.cs" />
     <Compile Include="Language\SpecificExecutors\ComparisonExecutor.cs" />
     <Compile Include="Language\SpecificExecutors\DimExecutor.cs" />

@@ -75,6 +75,8 @@
             <b><code>AND</code></b><br />
             Combines two signed 32-bit integers using bitwise AND.
         </p>
+        <p><b><code>APPEND</code></b><br />OPEN mode that creates a text file if missing and writes at its end.</p>
+        <p><b><code>AS</code></b><br />Introduces a named file alias in OPEN.</p>
         <p>
             <b><code>ASC()</code></b><br />
             Returns the ABL character code of the first character in a string.
@@ -115,6 +117,7 @@
             <b><code>CHR$()</code></b><br />
             Returns the character corresponding to an ABL character code.
         </p>
+        <p><b><code>CLOSE</code></b><br />Closes a text file with <code>CLOSE alias</code>.</p>
         <p>
             <b><code>CLS</code></b><br />
             Clears the screen and optionally selects the number of columns.
@@ -191,6 +194,7 @@
             <b><code>END</code></b><br />
             Ends program execution without retaining a continuation.
         </p>
+        <p><b><code>EOF()</code></b><br />Returns -1 at the end of a file opened FOR READ, otherwise 0: <code>EOF(alias)</code>.</p>
         <p>
             <b><code>EXP()</code></b><br />
             Returns e raised to a specified power.
@@ -205,7 +209,7 @@
         </p>
         <p>
             <b><code>FOR</code></b><br />
-            Starts a counting loop with a limit and optional step.
+            Starts a counting loop with a limit and optional step. In OPEN, introduces the file mode: READ, WRITE, APPEND or RANDOM.
         </p>
         <p>
             <b><code>GET()</code></b><br />
@@ -316,6 +320,7 @@
             <b><code>ON</code></b><br />
             Selects a GOTO or GOSUB target or enables the cursor with CURSOR.
         </p>
+        <p><b><code>OPEN</code></b><br />Opens a text file with <code>OPEN "name.txt" FOR READ|WRITE|APPEND|RANDOM AS alias</code>. Save or load a saved BASIC program first: its name and location determine the data folder. <a href="../index.html#text-files">Text file reference</a>.</p>
         <p>
             <b><code>OR</code></b><br />
             Combines two signed 32-bit integers using bitwise OR.
@@ -337,13 +342,20 @@
             Writes a character at a screen position without moving the cursor.
         </p>
         <p>
+            <b><code>RANDOM</code></b><br />
+            OPEN mode for reading and updating numbered text records. Creates the file if missing without emptying an existing file.
+        </p>
+        <p>
             <b><code>RANDOMIZE</code></b><br />
             Replaces the current random number generator with a new one.
         </p>
         <p>
             <b><code>READ</code></b><br />
-            Reads successive DATA values into variables or array elements.
+            Reads successive DATA values into variables or array elements. In OPEN, selects sequential reading of an existing text file.
         </p>
+        <p><b><code>READLINE</code></b><br />Reads a complete text line with <code>READLINE alias, target$</code>; requires READ mode.</p>
+        <p><b><code>READRECORD</code></b><br />Reads a numbered text record with <code>READRECORD alias, number, target$</code>; requires RANDOM mode.</p>
+        <p><b><code>RECORDCOUNT()</code></b><br />Returns the number of text records in a file opened FOR RANDOM: <code>RECORDCOUNT(alias)</code>.</p>
         <p>
             <b><code>RELMOVEBLOCKSPRITE</code></b><br />
             Moves a block sprite relative to its current position.
@@ -533,6 +545,9 @@
             <b><code>WINDOW</code></b><br />
             Clears the screen and selects the number of text rows.
         </p>
+        <p><b><code>WRITE</code></b><br />OPEN mode that creates a text file or immediately empties an existing file for sequential writing.</p>
+        <p><b><code>WRITELINE</code></b><br />Writes a string and a line ending with <code>WRITELINE alias, text$</code>; requires WRITE or APPEND mode.</p>
+        <p><b><code>WRITERECORD</code></b><br />Replaces a record or appends the next one with <code>WRITERECORD alias, number, text$</code>; requires RANDOM mode. Records start at 1.</p>
         <p>
             <b><code>\</code></b><br />
             Divides two truncated integers and returns the quotient truncated toward zero.

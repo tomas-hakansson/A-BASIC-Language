@@ -52,6 +52,24 @@ public class Interpreter
     private int _inputStart = -1;
     private bool _restoreFastAfterInput;
     private ValueBase[]? _inputStack;
+    private int _fileRecordNumber;
+
+    private string FileString() => (_data.Pop() as StringValue)?.Value
+        ?? throw new InvalidOperationException("Text file operations require a string value.");
+
+    private int FileRecordNumber()
+    {
+        var value = _data.Pop();
+        var number = value switch
+        {
+            IntValue i => (double)i.Value,
+            FloatValue f => f.Value,
+            _ => double.NaN
+        };
+        if (double.IsNaN(number) || number < 1 || number > int.MaxValue || number != Math.Truncate(number))
+            throw new InvalidOperationException("Record number must be a positive whole number.");
+        return (int)number;
+    }
 
     public Interpreter(string source, bool runtime, Log log, RuntimeState? state = null)
     {
@@ -146,6 +164,7 @@ public class Interpreter
         }
         catch (OperationCanceledException)
         {
+            _state.TextFiles.CloseAll();
             (terminal as TerminalAdapter)?.EndPagedOutput();
             CanContinue = false;
             UserBreak = false;
@@ -155,6 +174,7 @@ public class Interpreter
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or ArithmeticException or NotImplementedException)
         {
+            _state.TextFiles.CloseAll();
             CanContinue = false;
             _log.Write("Error, check terminal window.");
 
@@ -165,6 +185,8 @@ public class Interpreter
         finally
         {
             (terminal as TerminalAdapter)?.EndPagedOutput();
+            if (!CanContinue && (_runtime || UserBreak || ResetHardRequested.HasValue))
+                _state.TextFiles.CloseAll();
             if (_runtime)
                 terminal.SetCursorVisible(true);
             RestoreScreenResolution();
@@ -1127,6 +1149,32 @@ public class Interpreter
                             {
                                 var address = MemoryAddress(_data.Pop());
                                 _data.Push(new IntValue(_state.Memory[address]));
+                            }
+                            break;
+                        case "#FILE-OPEN":
+                            {
+                                var alias = FileString();
+                                var mode = FileString();
+                                _state.TextFiles.Open(FileString(), mode, alias, GetProgramFile?.Invoke());
+                            }
+                            break;
+                        case "#FILE-CLOSE": _state.TextFiles.Close(FileString()); break;
+                        case "#FILE-EOF": _data.Push(new IntValue(_state.TextFiles.Eof(FileString()) ? -1 : 0)); break;
+                        case "#FILE-RECORDCOUNT": _data.Push(new IntValue(_state.TextFiles.Count(FileString()))); break;
+                        case "#FILE-RECORD-NUMBER": _fileRecordNumber = FileRecordNumber(); break;
+                        case "#FILE-READLINE": _data.Push(new StringValue(_state.TextFiles.ReadLine(FileString()))); break;
+                        case "#FILE-READRECORD": _data.Push(new StringValue(_state.TextFiles.ReadRecord(FileString(), _fileRecordNumber))); break;
+                        case "#FILE-WRITELINE":
+                            {
+                                var alias = FileString();
+                                _state.TextFiles.WriteLine(alias, FileString());
+                            }
+                            break;
+                        case "#FILE-WRITERECORD":
+                            {
+                                var alias = FileString();
+                                var text = FileString();
+                                _state.TextFiles.WriteRecord(alias, FileRecordNumber(), text);
                             }
                             break;
                         case "BLOAD":

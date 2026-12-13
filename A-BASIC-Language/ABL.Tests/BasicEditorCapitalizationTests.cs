@@ -36,6 +36,18 @@ public class BasicEditorCapitalizationTests
         Assert.AreEqual("PRINT LEN(", editor.Text);
     });
 
+    [TestMethod]
+    public void TextFileKeywordsAreCapitalizedWithoutChangingAliasesOrStrings() => OnSta(() =>
+    {
+        using var editor = new EnhancedRichTextBox();
+        editor.Text = "open \"readline.txt\" for random as people: writerecord people,1,\"close\": readrecord people,1,a$: print recordcount(people): close people";
+        Assert.AreEqual("OPEN \"readline.txt\" FOR RANDOM AS people: WRITERECORD people,1,\"close\": READRECORD people,1,a$: PRINT RECORDCOUNT(people): CLOSE people", editor.Text);
+        editor.Text = "open \"x\" for append as f: writeline f,\"x\": close f: open \"x\" for read as f: readline f,a$: print eof(f)";
+        Assert.AreEqual("OPEN \"x\" FOR APPEND AS f: WRITELINE f,\"x\": CLOSE f: OPEN \"x\" FOR READ AS f: READLINE f,a$: PRINT EOF(f)", editor.Text);
+        editor.Text = "randomize: print asc(a$): openfile=1: aspen=2";
+        Assert.AreEqual("RANDOMIZE: PRINT ASC(a$): openfile=1: aspen=2", editor.Text);
+    });
+
     private static void OnSta(Action action)
     {
         Exception? failure = null;

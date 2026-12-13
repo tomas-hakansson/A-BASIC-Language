@@ -11,10 +11,12 @@ public sealed class RuntimeState
     public Dictionary<string, Dimension> Arrays { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, AblFunctionDefinition> Functions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public int DataPointer { get; set; }
+    internal TextFiles TextFiles { get; } = new();
     internal byte[] Memory { get; } = new byte[ushort.MaxValue + 1];
 
     public void Clear()
     {
+        TextFiles.CloseAll();
         Variables.Clear();
         Arrays.Clear();
         Functions.Clear();
