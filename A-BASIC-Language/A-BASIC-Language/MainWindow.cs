@@ -1,3 +1,9 @@
+#nullable enable
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
 using A_BASIC_Language.Gui;
 using A_BASIC_Language.Gui.Dialogs;
 using A_BASIC_Language.Gui.Multimedia;
@@ -10,11 +16,6 @@ using A_BASIC_Language.StringManipulation;
 using A_BASIC_Language.TerminalMatrix;
 using A_BASIC_Language.TerminalMatrix.Events;
 using A_BASIC_Language.TerminalMatrix.PixelMapLibrary.FontManagement;
-using System;
-using System.Diagnostics;
-using System.Drawing;
-using System.IO;
-using System.Windows.Forms;
 
 namespace A_BASIC_Language;
 

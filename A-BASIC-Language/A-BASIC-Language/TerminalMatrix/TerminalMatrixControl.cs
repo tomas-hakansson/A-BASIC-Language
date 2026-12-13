@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -211,6 +212,7 @@ public partial class TerminalMatrixControl : UserControl
     private void SampleHeldKeys()
     {
         _heldKeys.Clear();
+
         if (!_keyboardPolling || !Focused)
             return;
 
@@ -251,15 +253,15 @@ public partial class TerminalMatrixControl : UserControl
         {
             var character = code >= 32 && code <= 126 ? (char)code :
                 code >= 128 && code <= 133 ? Language.Petscii.Decode((byte)code) : '\0';
-            
+
             if (character == '\0')
                 return false;
-            
+
             var mapped = VkKeyScan(character);
-            
+
             if (mapped == -1)
                 return false;
-            
+
             key = (Keys)(mapped & 255);
         }
 
@@ -313,6 +315,7 @@ public partial class TerminalMatrixControl : UserControl
     {
         if (color < 1 || color > 16)
             throw new ArgumentOutOfRangeException(nameof(color));
+
         GraphicsForegroundColor = color;
     }
 
@@ -369,7 +372,7 @@ public partial class TerminalMatrixControl : UserControl
 
             if (x < 0 || y < 0 || x >= PixelWidth || y >= PixelHeight)
                 continue;
-            
+
             GraphicsPixels[(int)x, (int)y] = pixel;
             changed = true;
         }
@@ -422,7 +425,7 @@ public partial class TerminalMatrixControl : UserControl
 
             if (_fontMemory != null)
                 _fontMonochromeSprite.CopyToMemory(_fontMemory, FontMemoryStart);
-            
+
             _textPixelsChanged = true;
             Refresh();
         }
@@ -568,16 +571,13 @@ public partial class TerminalMatrixControl : UserControl
         _characterColorMap = new byte[CharacterWidth, CharacterHeight];
         _characterMap = new char[CharacterWidth, CharacterHeight];
         _terminations = CharacterMatrixDefinition.CreateTerminations(Resolution);
-
         _fastBitmap?.Dispose();
-
         var size = ResolutionHelper.GetPixelSize(resolution, BorderWidth, BorderHeight);
         _fastBitmap = Pixelmap.CreateCompatibleBitmap(size.Width, size.Height);
         _pixelMap = new Pixelmap(_fastBitmap);
         _resolutionIncorrect = false;
         Background24Bit = new int[size.Width, size.Height];
         GraphicsPixels = new int[PixelWidth, PixelHeight];
-
         Clear();
     }
 
@@ -589,9 +589,7 @@ public partial class TerminalMatrixControl : UserControl
         var background = Background24Bit;
         var graphics = GraphicsPixels;
         var cursor = CursorPosition;
-
         SetResolution(resolution);
-
         var columns = Math.Min(characters.GetLength(0), CharacterWidth);
         var rows = Math.Min(characters.GetLength(1), CharacterHeight);
 
@@ -674,6 +672,7 @@ public partial class TerminalMatrixControl : UserControl
             return;
 
         _pixelMap.LockBits();
+
         try
         {
             _pixelMap.Clear(_palette.GetColor(BackgroundColor));
@@ -719,7 +718,7 @@ public partial class TerminalMatrixControl : UserControl
 
         if (color.HasValue)
             _characterColorMap[x, y] = color.Value;
-        
+
         _textPixelsChanged = true;
         Invalidate();
     }
@@ -1082,7 +1081,7 @@ public partial class TerminalMatrixControl : UserControl
 
         if (_keyboardPolling)
             _heldKeys.Add(e.KeyCode);
-        
+
         if (_keyboardPolling && !TerminalState.InputMode && !(e.KeyCode == Keys.C && e.Control))
         {
             var character = e.KeyCode switch
@@ -1127,12 +1126,14 @@ public partial class TerminalMatrixControl : UserControl
         if (e is { KeyCode: Keys.C, Control: true })
         {
             e.SuppressKeyPress = true;
+
             if (TerminalState.InputMode)
             {
                 _inputBreakVersion++;
                 TerminalState.InputMode = false;
                 _lastInput = "";
             }
+
             UserBreak?.Invoke(this, e);
             return;
         }
@@ -1242,6 +1243,7 @@ public partial class TerminalMatrixControl : UserControl
             if (character == '{')
             {
                 var end = text.IndexOf('}', i + 1);
+
                 if (end >= 0)
                 {
                     var namedKey = text.Substring(i + 1, end - i - 1).ToUpperInvariant() switch
@@ -1259,11 +1261,17 @@ public partial class TerminalMatrixControl : UserControl
                         "ESCAPE" => Keys.Escape,
                         _ => Keys.None
                     };
+
                     if (namedKey != Keys.None)
+                    {
                         PressKey(namedKey);
+                    }
                     else
+                    {
                         for (var literal = i; literal <= end; literal++)
                             OnKeyPress(new KeyPressEventArgs(text[literal]));
+                    }
+
                     i = end;
                     continue;
                 }
@@ -1282,7 +1290,9 @@ public partial class TerminalMatrixControl : UserControl
                 i++;
 
             if (key == Keys.None)
+            {
                 OnKeyPress(new KeyPressEventArgs(character));
+            }
             else
             {
                 PressKey(key);
@@ -1302,9 +1312,11 @@ public partial class TerminalMatrixControl : UserControl
         {
             if (TerminalCodePage.Characters.IndexOf(e.KeyChar) >= 0)
                 _pendingKeys.Enqueue(e.KeyChar);
+
             e.Handled = true;
             return;
         }
+
         _keypressHandler.HandleKeyPress(e, TypeCharacter);
         base.OnKeyPress(e);
     }
@@ -1313,13 +1325,17 @@ public partial class TerminalMatrixControl : UserControl
     {
         var firstRow = CursorPosition.Y;
         var remainingRows = CharacterHeight - TextRenderLimit - 1;
+
         while (remainingRows > 0 && (!_automaticScroll || firstRow > TextRenderLimit))
         {
             if (TerminalState.InputMode && firstRow == TerminalState.InputStartY)
                 break;
+
             var previousRow = firstRow == TextRenderLimit ? CharacterHeight - 1 : firstRow - 1;
+
             if (_terminations[previousRow])
                 break;
+
             firstRow = previousRow;
             remainingRows--;
         }
@@ -1328,6 +1344,7 @@ public partial class TerminalMatrixControl : UserControl
             firstRow = Math.Max(firstRow, TerminalState.InputStartY);
 
         var lastRow = CursorPosition.Y;
+
         while (remainingRows > 0 && !_terminations[lastRow] && (!_automaticScroll || lastRow < CharacterHeight - 1))
         {
             lastRow = NextTextRow(lastRow);
@@ -1335,16 +1352,19 @@ public partial class TerminalMatrixControl : UserControl
         }
 
         var inputValue = new StringBuilder();
+
         for (var y = firstRow; !_automaticScroll || y <= lastRow; y = NextTextRow(y))
         {
             var start = TerminalState.InputMode && y == TerminalState.InputStartY
                 ? TerminalState.InputStartX
                 : 0;
+
             for (var x = start; x < CharacterWidth; x++)
             {
                 var c = _characterMap[x, y];
                 inputValue.Append(c == '\0' ? ' ' : c);
             }
+
             if (y == lastRow)
                 break;
         }
@@ -1353,6 +1373,7 @@ public partial class TerminalMatrixControl : UserControl
         var value = inputValue.ToString().Trim();
         var programLine = AddProgramLine(value, shift);
         var inputMode = TerminalState.InputMode;
+
         if (inputMode)
         {
             TerminalState.InputMode = false;
@@ -1367,6 +1388,7 @@ public partial class TerminalMatrixControl : UserControl
 
         // Both completion callbacks observe the cursor on the next line.
         var eventArgs = new TypedLineEventArgs(value);
+
         if (inputMode)
             InputCompleted?.Invoke(this, eventArgs);
         else if (!programLine && !shift)
@@ -1501,7 +1523,7 @@ public partial class TerminalMatrixControl : UserControl
 
             if (_automaticScroll)
                 _terminations[CharacterHeight - 1] = true;
-            
+
             return;
         }
 
@@ -1554,12 +1576,12 @@ public partial class TerminalMatrixControl : UserControl
         ClearLine(_characterMap, CursorPosition.Y, CharacterMatrixDefinition.CharacterEmpty);
         ClearLine(_characterColorMap, CursorPosition.Y, CurrentCursorColor);
         _terminations[CursorPosition.Y] = true;
-        
+
         if (CursorPosition.Y > TextRenderLimit)
             _terminations[CursorPosition.Y - 1] = true;
         else if (!_automaticScroll)
             _terminations[CharacterHeight - 1] = true;
-        
+
         CurrentCursorColor = promptColor;
         Write(prompt);
         CurrentCursorColor = valueColor;
@@ -1567,10 +1589,10 @@ public partial class TerminalMatrixControl : UserControl
         TerminalState.InputStartY = CursorPosition.Y;
         CursorPosition.X = TerminalState.InputStartX;
         TerminalState.InputMode = true;
-        
+
         foreach (var c in defaultValue)
             TypeCharacter(c);
-        
+
         UpdateBitmap();
         Invalidate();
     }
@@ -1587,7 +1609,7 @@ public partial class TerminalMatrixControl : UserControl
             (!last.HasValue || line.Key <= last.Value)).Select(line => line.Value.RawString).ToArray();
 
         BeginPagedOutput();
-        
+
         try
         {
             foreach (var line in lines)
