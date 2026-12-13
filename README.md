@@ -116,13 +116,3 @@ Of the 101 games, we support the ones followed by a 1:
 ## Documentation
 
 Documentation is located here: [https://abl.winsoft.se/](https://abl.winsoft.se/)
-
-## Version history
-
-### Version 1.0
-
-- Emulates most games listed in the book 101 BASIC Computer Games (1975)
-
-## Install ABL
-
-[Download the Windows installer (abl.exe)](https://abl.winsoft.se/abl.exe), run it, and follow the installation instructions. ABL requires Windows 11 or later.
