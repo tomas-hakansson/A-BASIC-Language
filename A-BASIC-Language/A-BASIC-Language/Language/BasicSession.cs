@@ -19,6 +19,10 @@ public sealed class BasicSession
     private int _continuationVersion;
     public bool CanContinue => _pausedInterpreter?.CanContinue == true;
     public bool IsRunning { get; private set; }
+    /// <summary>The executing line number, or null while idle or paused. Direct commands use zero.</summary>
+    public int? CurrentLineNumber => IsRunning ? _interpreter?.CurrentLineNumber : null;
+    /// <summary>The executing source line without its number, or null while idle or paused.</summary>
+    public string? CurrentLineCode => IsRunning ? _interpreter?.CurrentLineCode : null;
     public DirectoryInfo? DataDirectory;
     public FileInfo? ProgramFile;
 

@@ -942,6 +942,68 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void ScrollLockBreakCanContinueRepeatedlyWithoutRepeatingLoopWork()
+    {
+        foreach (bool fast in new[] { false, true })
+        {
+            using var window = new MainWindow();
+            using var terminal = new TerminalMatrixControl();
+            terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+            var adapter = new TerminalAdapter(window, terminal);
+            var session = new BasicSession();
+            var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+            string source = "10 " + (fast ? "FAST:" : "") + "FOR I=1 TO 60:PRINT I:A=A+1:NEXT I\n20 DONE=1";
+            int pages = 0;
+            using var timer = PageKeyTimer(terminal, () => { pages++; return Keys.Control | Keys.C; });
+            void Execute(string command) => session.Execute(command, log, adapter, () => source,
+                (_, _) => { }, () => { }, _ => { });
+            Execute("RUN");
+            for (int page = 1; page <= 2; page++)
+            {
+                Assert.AreEqual(page, pages);
+                Assert.IsTrue(session.CanContinue);
+                Assert.IsFalse(session.IsRunning);
+                Assert.IsTrue(terminal.AutomaticScreenUpdates);
+                Assert.IsFalse(ScreenText(terminal).Contains("More... ("));
+                StringAssert.Contains(ScreenText(terminal), "User break.");
+                Assert.IsFalse(session.GetRuntimeState().Variables.ContainsKey("DONE"));
+                Execute("CONT");
+            }
+            Assert.AreEqual(2, pages);
+            Assert.IsFalse(session.CanContinue);
+            Assert.AreEqual(60d, (double)session.GetRuntimeState().Variables["A"].GetValueAsType<ValueTypes.FloatValue>());
+            Assert.AreEqual(1d, (double)session.GetRuntimeState().Variables["DONE"].GetValueAsType<ValueTypes.FloatValue>());
+            Assert.IsFalse(ScreenText(terminal).Contains("?Can't continue."));
+        }
+    }
+
+    [TestMethod]
+    public void ScrollLockBreakFinishesWrappedOutputBeforeSavingContinuation()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var session = new BasicSession();
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        string source = "10 PRINT \"" + new string('X', terminal.CharacterWidth * 25) + "TAIL\":DONE=1";
+        int pages = 0;
+        using var timer = PageKeyTimer(terminal, () => { pages++; return Keys.Control | Keys.C; });
+        void Execute(string command) => session.Execute(command, log, adapter, () => source,
+            (_, _) => { }, () => { }, _ => { });
+        Execute("RUN");
+        Assert.AreEqual(1, pages);
+        Assert.IsTrue(session.CanContinue);
+        StringAssert.Contains(ScreenText(terminal), "TAIL");
+        Assert.IsFalse(ScreenText(terminal).Contains("More... ("));
+        Assert.IsFalse(session.GetRuntimeState().Variables.ContainsKey("DONE"));
+        Execute("CONT");
+        Assert.IsFalse(session.CanContinue);
+        Assert.AreEqual(1d, (double)session.GetRuntimeState().Variables["DONE"].GetValueAsType<ValueTypes.FloatValue>());
+        Assert.AreEqual(1, pages);
+    }
+
+    [TestMethod]
     public void ScrollLockCountsPhysicalRowsAndConsumesContinuationKeys()
     {
         using var window = new MainWindow();
@@ -1679,6 +1741,82 @@ public class ContinuationTests
         Assert.AreEqual(1d, host.Number("A"));
         host.Session.InvalidateContinuation();
         Assert.IsFalse(host.Session.CanContinue);
+    }
+
+    [TestMethod]
+    public void SessionExposesExecutingSourceAcrossBranchesSubroutinesAndContinuation()
+    {
+        const string first = "IF 0 THEN A=1 ELSE INPUT A$";
+        const string second = "@ASK: INPUT B$:RETURN";
+        var host = new Host("10 " + first + "\r\n20 GOSUB 100:STOP\r\n30 INPUT C$:END\r\n100 " + second);
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
+        int inputs = 0;
+        host.Terminal.OnInput = () =>
+        {
+            Assert.IsTrue(host.Session.IsRunning);
+            inputs++;
+            Assert.AreEqual(inputs == 1 ? 10 : inputs == 2 ? 100 : 30, host.Session.CurrentLineNumber);
+            Assert.AreEqual(inputs == 1 ? first : inputs == 2 ? second : "INPUT C$:END", host.Session.CurrentLineCode);
+        };
+        host.Execute("RUN");
+        Assert.AreEqual(2, inputs);
+        Assert.IsTrue(host.Session.CanContinue);
+        Assert.IsFalse(host.Session.IsRunning);
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
+        host.Execute("CONT");
+        Assert.AreEqual(3, inputs);
+        Assert.IsFalse(host.Session.IsRunning);
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
+    }
+
+    [TestMethod]
+    public void SessionSourceUsesRunningSnapshotAndClearsAfterErrorsAndDirectCommands()
+    {
+        var host = new Host("10 INPUT A$:INPUT B$\n20 A=1/0");
+        host.Terminal.OnInput = () =>
+        {
+            host.Source = "10 PRINT \"CHANGED\"";
+            Assert.AreEqual(10, host.Session.CurrentLineNumber);
+            Assert.AreEqual("INPUT A$:INPUT B$", host.Session.CurrentLineCode);
+        };
+        host.Execute("RUN");
+        StringAssert.Contains(host.Terminal.Output.ToString(), "?Error in line 20");
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
+        host.Terminal.OnInput = () =>
+        {
+            Assert.IsTrue(host.Session.IsRunning);
+            Assert.AreEqual(0, host.Session.CurrentLineNumber);
+            Assert.AreEqual("INPUT D$", host.Session.CurrentLineCode);
+        };
+        host.Execute("INPUT D$");
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
+        host.Source = "10 NOTACOMMAND";
+        host.Execute("RUN");
+        Assert.IsFalse(host.Session.IsRunning);
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
+    }
+
+    [TestMethod]
+    public void SessionReportsForLineWhenNextReturnsToStatementsOnThatLine()
+    {
+        var host = new Host("10 FOR I=1 TO 3:INPUT A$\n20 NEXT I");
+        int inputs = 0;
+        host.Terminal.OnInput = () =>
+        {
+            inputs++;
+            Assert.AreEqual(10, host.Session.CurrentLineNumber);
+            Assert.AreEqual("FOR I=1 TO 3:INPUT A$", host.Session.CurrentLineCode);
+        };
+        host.Execute("RUN");
+        Assert.AreEqual(3, inputs);
+        Assert.IsNull(host.Session.CurrentLineNumber);
+        Assert.IsNull(host.Session.CurrentLineCode);
     }
 
     private sealed class Host

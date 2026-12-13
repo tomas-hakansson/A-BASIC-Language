@@ -747,7 +747,7 @@ CURSOR OFF</code></pre>
                 <pre><code>SCRLOCK ON
 SCRLOCK OFF</code></pre>
                 <p>ON is the default. With <code>SCROLL 1</code>, text output pauses after 24 screen rows, including automatic line wraps, and displays <code>More... (Current time)</code> on row 25. Press any key to clear the message and continue for up to 24 more rows. This applies to PRINT, LIST (including ranges), and other sequential text output. A smaller WINDOW uses one fewer row than the height of its text area.</p>
-                <p>Ctrl+C clears the message and stops the output. During runtime it also stops the program and displays <code>User break.</code>; in direct mode it displays <code>User interrupt.</code>.</p>
+                <p>Ctrl+C clears the message and leaves the paging pause. During program execution, the current output operation finishes before the program pauses with <code>User break.</code>; <code>CONT</code> resumes from the next instruction, with paging enabled again. In direct mode and LIST, Ctrl+C cancels the output with <code>User interrupt.</code>.</p>
                 <p>OFF allows continuous scrolling. With <code>SCROLL 0</code>, SCRLOCK has no effect, but its setting is retained for when <code>SCROLL 1</code> is enabled again. The argument must be ON or OFF.</p>
             </article>
             <article id="scroll">

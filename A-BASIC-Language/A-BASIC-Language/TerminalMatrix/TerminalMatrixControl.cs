@@ -28,6 +28,7 @@ public partial class TerminalMatrixControl : UserControl
     private bool _automaticScroll = true;
     private bool _scrollLock = true;
     private bool _pagedOutput;
+    private Action? _pagedOutputInterrupted;
     private int _pageRows;
     private bool _morePending;
     private bool _moreInterrupted;
@@ -110,14 +111,18 @@ public partial class TerminalMatrixControl : UserControl
         InitializeComponent();
     }
 
-    internal void BeginPagedOutput()
+    internal void BeginPagedOutput(Action? onInterrupted = null)
     {
+        _pagedOutputInterrupted = onInterrupted;
         _pagedOutput = true;
         _pageRows = 0;
     }
 
-    internal void EndPagedOutput() =>
+    internal void EndPagedOutput()
+    {
         _pagedOutput = false;
+        _pagedOutputInterrupted = null;
+    }
 
     internal void SetScrollLock(bool enabled)
     {
@@ -174,8 +179,20 @@ public partial class TerminalMatrixControl : UserControl
                 SetAutomaticScreenUpdates(false);
         }
 
-        if (_moreInterrupted || QuitFlag || IsDisposed)
+        if (QuitFlag || IsDisposed)
             throw new OperationCanceledException();
+
+        if (_moreInterrupted)
+        {
+            var onInterrupted = _pagedOutputInterrupted;
+            EndPagedOutput();
+            if (onInterrupted == null)
+                throw new OperationCanceledException();
+
+            // Finish the current output operation so its stack effects and any
+            // wrapped text are complete before the interpreter saves CONT.
+            onInterrupted();
+        }
     }
 
     protected override void OnHandleCreated(EventArgs e)

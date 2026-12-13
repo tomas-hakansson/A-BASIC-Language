@@ -8,6 +8,7 @@ namespace A_BASIC_Language.Language;
 
 public class ParseResult
 {
+    internal Dictionary<int, string> SourceLines { get; } = new();
     public List<string> Errors { get; } = [];
     public bool Success { get; set; } = false;
     public InstructionList EvalValues { get; set; } = [];

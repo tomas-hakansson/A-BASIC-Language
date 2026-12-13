@@ -2,12 +2,14 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
 using System.Windows.Forms;
 
 namespace A_BASIC_Language.Gui.Dialogs;
 
 public partial class ProgramPropertiesDialog : Form
 {
+    private static DateTime? _lastProgramsCheck = null;
     public BasicSession? BasicSession { private get; set; }
     public string ProgramSource { private get; set; } = string.Empty;
     public bool AutoClose { private get; set; }
@@ -69,15 +71,39 @@ public partial class ProgramPropertiesDialog : Form
         if (BasicSession == null)
             throw new SystemException("BasicSession not initialized.");
 
-        Cursor = Cursors.WaitCursor;
-        Refresh();
-        WriteLine("Ensure that the 101 BASIC Games folder exists...");
-        BasicSession.CreateDataDirectories(WriteLine);
-        Cursor = Cursors.Default;
-        Refresh();
+        if (ShouldCheckForThe101BasicGamesFolder())
+        {
+            Cursor = Cursors.WaitCursor;
+            Refresh();
+            WriteLine("Ensure that the 101 BASIC Games folder exists...");
+            BasicSession.CreateDataDirectories(WriteLine);
+            Cursor = Cursors.Default;
+            Refresh();
+        }
+
+        if (BasicSession.IsRunning)
+        {
+            WriteLine("Program is running.");
+        }
+        else
+        {
+            WriteLine(BasicSession.CanContinue ? "Program is halted." : "No program is running.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(BasicSession.CurrentLineCode))
+            WriteLine($@"Current BASIC line at number {(BasicSession.CurrentLineNumber.HasValue ? BasicSession.CurrentLineNumber.Value.ToString() : "?")}: {BasicSession.CurrentLineCode!.Trim()}");
 
         if (AutoClose)
             Close();
+    }
+
+    private static bool ShouldCheckForThe101BasicGamesFolder()
+    {
+        if (_lastProgramsCheck != null)
+            return DateTime.Now.Subtract(_lastProgramsCheck.Value).Hours > 1.0;
+
+        _lastProgramsCheck = DateTime.Now;
+        return true;
     }
 
     private void WriteLine(string text, bool withRefresh = true)

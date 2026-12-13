@@ -32,6 +32,10 @@ public class Interpreter
     private Random _random; //Note: For RND and SRND.
     private readonly Stack<(int Index, int LineNumber)> _subroutineCalls = new();
     private int _currentLineNumber;
+    /// <summary>The current BASIC line number; direct commands use zero.</summary>
+    public int CurrentLineNumber => _currentLineNumber;
+    /// <summary>The current source line without its line number, or null before a line is reached.</summary>
+    public string? CurrentLineCode => _parseResult.SourceLines.TryGetValue(_currentLineNumber, out var code) ? code : null;
     private readonly RuntimeState _state;
     internal Func<FileInfo?>? GetProgramFile { get; set; }
     private Resolution? _programStartResolution;
@@ -137,7 +141,7 @@ public class Interpreter
                 terminal.SetCursorVisible(_programCursorVisible);
             }
 
-            (terminal as TerminalAdapter)?.BeginPagedOutput();
+            (terminal as TerminalAdapter)?.BeginPagedOutput(_runtime ? () => UserBreak = true : null);
             Eval();
         }
         catch (OperationCanceledException)
@@ -458,7 +462,7 @@ public class Interpreter
                     if (step > 0 ? initial > limit : initial < limit)
                         i = FindNext(i);
                     else
-                        loops.Push(new LoopFrame(loop.Symbol, limit, step, i));
+                        loops.Push(new LoopFrame(loop.Symbol, limit, step, i, _currentLineNumber));
                     break;
                 }
                 case AblNext next:
@@ -481,14 +485,19 @@ public class Interpreter
                     _variables?[frame.Symbol] = new FloatValue(value);
                     
                     if (frame.Step > 0 ? value <= frame.Limit : value >= frame.Limit)
+                    {
                         i = frame.Start;
+                        _currentLineNumber = frame.LineNumber;
+                    }
                     else
                         loops.Pop();
 
                     break;
                 }
                 case AblLabel lbl:
-                    _currentLineNumber = lbl.Value;
+                    // Negative labels are internal IF branch targets, not source lines.
+                    if (lbl.Value >= 0)
+                        _currentLineNumber = lbl.Value;
                     break;
                 case AblNumber n:
                     _data.Push(ValueBase.GetValueType(n.Value));
@@ -1512,12 +1521,15 @@ public class Interpreter
         public double Step { get; }
         public int Start { get; }
 
-        public LoopFrame(string symbol, double limit, double step, int start)
+        public int LineNumber { get; }
+
+        public LoopFrame(string symbol, double limit, double step, int start, int lineNumber)
         {
             Symbol = symbol;
             Limit = limit;
             Step = step;
             Start = start;
+            LineNumber = lineNumber;
         }
     }
 

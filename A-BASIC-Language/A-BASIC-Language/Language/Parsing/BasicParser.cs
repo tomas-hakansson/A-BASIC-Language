@@ -179,6 +179,10 @@ public class BasicParser
         //Note: We prime the next line by adding a new label to _lines.
         _lines.Add(_currentLabel, [new AblLabel(_currentLabel)]);
         SkipWhitespace();
+        var lineEnd = _source.IndexOf('\n', _index);
+        if (lineEnd < 0)
+            lineEnd = _source.Length;
+        Result.SourceLines[_currentLabel] = _source.Substring(_index, lineEnd - _index).Trim();
         return matched;
     }
 

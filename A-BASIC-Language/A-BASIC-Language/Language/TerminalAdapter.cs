@@ -98,8 +98,8 @@ public sealed class TerminalAdapter : IBasicTerminal
     internal void HomeCursor() =>
         _terminal.SetStartPosition(0, 0);
 
-    internal void BeginPagedOutput() =>
-        _terminal.BeginPagedOutput();
+    internal void BeginPagedOutput(Action? onInterrupted = null) =>
+        _terminal.BeginPagedOutput(onInterrupted);
 
     internal void EndPagedOutput() =>
         _terminal.EndPagedOutput();
