@@ -39,7 +39,9 @@ public partial class MainWindow : Form
             d.Create();
     }
 
-    public MainWindow() : this(null) { }
+    public MainWindow() : this(null)
+    {
+    }
 
     internal MainWindow(StartupOptions? startup)
     {
@@ -188,6 +190,7 @@ public partial class MainWindow : Form
                 Environment.ExitCode = 1;
                 Close();
             }
+
             return;
         }
 
@@ -438,7 +441,7 @@ public partial class MainWindow : Form
 
         _session.Break();
         terminalMatrixControl1.SetProgramLines(x.SourceCode);
-        ListOrRun(SourceCodeDialog.Run);
+        ListOrRun();
     }
 
     private void btnTextEditor_Click(object sender, EventArgs e) =>
@@ -600,10 +603,10 @@ Type SAVE ""filename""", "Current BASIC program directory");
 
         _session.Break();
         terminalMatrixControl1.SetProgramLines(x.SourceCode);
-        ListOrRun(SourceCodeDialog.Run);
+        ListOrRun();
     }
 
-    private void ListOrRun(bool run)
+    private void ListOrRun()
     {
         if (SourceCodeDialog.Run)
         {

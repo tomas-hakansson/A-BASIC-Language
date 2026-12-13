@@ -338,6 +338,44 @@ public partial class TerminalMatrixControl : UserControl
             UpdateBitmap();
     }
 
+    public void DrawBox(int x1, int y1, int x2, int y2, bool filled, int? color = null)
+    {
+        if (color.HasValue)
+            SetGraphicsColor(color.Value);
+        int left = Math.Min(x1, x2), right = Math.Max(x1, x2);
+        int top = Math.Min(y1, y2), bottom = Math.Max(y1, y2);
+        int firstX = Math.Max(0, left), lastX = Math.Min(PixelWidth - 1, right);
+        int firstY = Math.Max(0, top), lastY = Math.Min(PixelHeight - 1, bottom);
+        int pixel = _palette.GetColor(GraphicsForegroundColor - 1).ToArgb();
+        bool changed = false;
+        for (int y = firstY; y <= lastY; y++)
+        {
+            if (filled || y == top || y == bottom)
+            {
+                for (int x = firstX; x <= lastX; x++)
+                {
+                    GraphicsPixels[x, y] = pixel;
+                    changed = true;
+                }
+            }
+            else if (firstX <= lastX)
+            {
+                if (left >= firstX && left <= lastX)
+                {
+                    GraphicsPixels[left, y] = pixel;
+                    changed = true;
+                }
+                if (right >= firstX && right <= lastX)
+                {
+                    GraphicsPixels[right, y] = pixel;
+                    changed = true;
+                }
+            }
+        }
+        if (changed && GraphicsEnabled)
+            UpdateBitmap();
+    }
+
     public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null)
     {
         if (color.HasValue)

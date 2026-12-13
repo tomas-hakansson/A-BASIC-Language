@@ -700,6 +700,65 @@ public class ContinuationTests
     }
 
     [TestMethod]
+    public void BoxDrawsFramesAndFillsWithoutMovingGraphicsCursor()
+    {
+        using var window = new MainWindow();
+        using var terminal = new TerminalMatrixControl();
+        terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+        var adapter = new TerminalAdapter(window, terminal);
+        var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+        new Interpreter("PSET 99,99:BOX 10,10,13,12", false, log).Run(adapter);
+        Assert.AreEqual(new Point(99, 99), terminal.GraphicsCursor);
+        Assert.AreEqual(2, terminal.GraphicsForegroundColor);
+        Assert.IsFalse(terminal.GraphicsEnabled);
+        for (int x = 10; x <= 13; x++)
+        for (int y = 10; y <= 12; y++)
+            Assert.AreEqual(x == 10 || x == 13 || y == 10 || y == 12 ? Color.White.ToArgb() : 0,
+                terminal.GraphicsPixels[x, y]);
+        new Interpreter("10 FAST\n20 BOX 3,23,22,20,20,1\n30 BOX 30,30,32,32,1\n40 SLOW", true, log).Run(adapter);
+        int red = Color.FromArgb(136, 0, 0).ToArgb();
+        Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+        Assert.AreEqual(new Point(99, 99), terminal.GraphicsCursor);
+        for (int x = 20; x <= 23; x++)
+        for (int y = 20; y <= 22; y++)
+            Assert.AreEqual(red, terminal.GraphicsPixels[x, y]);
+        Assert.AreEqual(red, terminal.GraphicsPixels[31, 31]);
+        new Interpreter("BOX 40,40,42,42,0:BOX 16,50,50,50,50,0", false, log).Run(adapter);
+        Assert.AreEqual(0, terminal.GraphicsPixels[41, 41]);
+        Assert.AreEqual(red, terminal.GraphicsPixels[40, 41]);
+        Assert.AreEqual(16, terminal.GraphicsForegroundColor);
+        terminal.ClearGraphics();
+        terminal.DrawBox(int.MinValue, int.MinValue, int.MaxValue, int.MaxValue, false);
+        Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == 0));
+        terminal.DrawBox(-2, -2, 2, 2, false, 2);
+        Assert.AreEqual(0, terminal.GraphicsPixels[0, 0]);
+        Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[2, 0]);
+        terminal.SetGraphics(true, false);
+        terminal.DrawBox(int.MinValue, int.MinValue, int.MaxValue, int.MaxValue, true);
+        Assert.IsTrue(terminal.GraphicsPixels.Cast<int>().All(pixel => pixel == Color.White.ToArgb()));
+        Assert.AreEqual(new Point(99, 99), terminal.GraphicsCursor);
+    }
+
+    [TestMethod]
+    public void BoxRejectsInvalidArgumentsAndHighlightsAsAKeyword()
+    {
+        foreach (var args in new[] { "", "1,2,3", "1,2,3,4,", "1,2,3,4,2", "1,2,3,4,-1",
+            "0,1,2,3,4,1", "17,1,2,3,4,1", "1,2,3,4,0.5", "1.5,2,3,4",
+            "1,2,3,2147483648", "1,2,3,4,1,0,9", "2,1,2,3,4,1.5", "\"x\",1,2,3" })
+        {
+            var host = new Host("");
+            host.Execute("BOX " + args);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?", args);
+        }
+        var variables = new Host("");
+        variables.Execute("BOXVALUE=7");
+        Assert.AreEqual(7d, variables.Number("BOXVALUE"));
+        Assert.AreEqual("BOX 1,2,3,4", Gui.UserControls.CodeEditor.BasicSyntax.UppercaseKeywords("box 1,2,3,4"));
+        Assert.IsTrue(Gui.UserControls.CodeEditor.BasicSyntax.GetSpans("BOX 1,2,3,4")
+            .Any(span => span.Start == 0 && span.Length == 3 && span.Color == Color.Blue));
+    }
+
+    [TestMethod]
     public void GclsClearsGraphicsAndPreservesDrawingState()
     {
         using var window = new MainWindow();
@@ -1699,6 +1758,7 @@ public class ContinuationTests
         public void ClearGraphics() { }
         public void ResetGraphics() { }
         public void PlotPixel(int x, int y, int? color = null) { }
+        public void DrawBox(int x1, int y1, int x2, int y2, bool filled, int? color = null) { }
         public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null) { }
 
         public void SetCursorVisible(bool visible) => CursorVisible = visible;

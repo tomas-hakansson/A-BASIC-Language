@@ -1222,6 +1222,20 @@ public class Interpreter
                                 _terminal.PlotPixel(x, y, color);
                             }
                             break;
+                        case "BOX":
+                        case "#BOX-WITH-FILL":
+                        case "#BOX-WITH-COLOR":
+                            {
+                                var filled = p.Name == "BOX" ? 0 : CommandInteger(_data.Pop(), "BOX", "filled", 0, 1);
+                                var y2 = CommandInteger(_data.Pop(), "BOX", "y2");
+                                var x2 = CommandInteger(_data.Pop(), "BOX", "x2");
+                                var y1 = CommandInteger(_data.Pop(), "BOX", "y1");
+                                var x1 = CommandInteger(_data.Pop(), "BOX", "x1");
+                                int? color = p.Name == "#BOX-WITH-COLOR"
+                                    ? CommandInteger(_data.Pop(), "BOX", "color", 1, 16) : null;
+                                _terminal.DrawBox(x1, y1, x2, y2, filled == 1, color);
+                            }
+                            break;
                         case "LINE":
                         case "#LINE-WITH-COLOR":
                         case "LINETO":

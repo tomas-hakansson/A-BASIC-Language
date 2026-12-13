@@ -401,6 +401,17 @@
             ON is the default. With SCROLL 1, pauses text output after 24 screen rows and shows "More... (<i>Current time</i>)"" on the last row. Press any key to continue, or Ctrl+C to cancel. Cancellation reports User break. in a running program and User interrupt. in direct mode. OFF allows continuous scrolling. SCROLL 0 ignores this setting but retains it for SCROLL 1.
         </p>
         <p>
+            <b><a href="../index.html#box"><code>BOX</code></a></b><br />
+            <code>BOX x1, y1, x2, y2</code><br />
+            <code>BOX x1, y1, x2, y2, filled</code><br />
+            <code>BOX color, x1, y1, x2, y2, filled</code><br />
+            Draws a rectangle between opposite corners, including the corner pixels, in either corner order.
+            filled=0 (the default) draws only the frame; filled=1 fills the rectangle.
+            Uses the current graphics foreground color unless a color (1–16) is supplied, which also becomes the current color.
+            The graphics cursor never moves. Coordinates are signed 32-bit whole numbers.
+            Drawing is clipped to the screen and works while graphics are hidden; FAST/SLOW controls display updates.
+        </p>
+        <p>
             <b><a href="../index.html#gcls"><code>GCLS</code></a></b><br />
             Clears the graphics layer to transparent pixels without changing its visibility, foreground color or graphics cursor.
             Text and sprites remain unchanged. Hidden graphics are cleared without enabling them.
