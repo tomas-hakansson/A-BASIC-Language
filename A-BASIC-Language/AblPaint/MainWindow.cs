@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Drawing;
 using System.IO;
@@ -7,9 +8,9 @@ namespace AblPaint;
 
 public partial class MainWindow : Form
 {
-    private readonly int[] zoomLevels = { 1, 2, 4, 8, 16 };
-    private bool updatingZoom;
-    private Point pointer;
+    private readonly int[] _zoomLevels = [1, 2, 4, 8, 16];
+    private bool _updatingZoom;
+    private Point _pointer;
 
     public MainWindow()
     {
@@ -19,79 +20,142 @@ public partial class MainWindow : Form
     private void MainWindow_Load(object sender, EventArgs e)
     {
         // Document data is runtime state, not part of the designer layout.
-        if (DesignMode || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || canvas.Document != null) return;
+        if (DesignMode || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime || canvas.Document != null)
+            return;
+        
         canvas.Document = new PaintDocument(new PicImage(320, 200));
-        zoomBox.SelectedIndex = Array.IndexOf(zoomLevels, canvas.Zoom);
+        zoomBox.SelectedIndex = Array.IndexOf(_zoomLevels, canvas.Zoom);
         RefreshDocument();
         UpdateColors();
     }
 
-    private void NewMenuItem_Click(object sender, EventArgs e) { NewImage(); }
-    private void OpenMenuItem_Click(object sender, EventArgs e) { OpenImage(); }
-    private void SaveMenuItem_Click(object sender, EventArgs e) { SaveImage(false); }
-    private void SaveAsMenuItem_Click(object sender, EventArgs e) { SaveImage(true); }
-    private void ExitMenuItem_Click(object sender, EventArgs e) { Close(); }
+    private void NewMenuItem_Click(object sender, EventArgs e)
+    {
+        NewImage();
+    }
+
+    private void OpenMenuItem_Click(object sender, EventArgs e)
+    {
+        OpenImage();
+    }
+
+    private void SaveMenuItem_Click(object sender, EventArgs e)
+    {
+        SaveImage(false);
+    }
+
+    private void SaveAsMenuItem_Click(object sender, EventArgs e)
+    {
+        SaveImage(true);
+    }
+
+    private void ExitMenuItem_Click(object sender, EventArgs e)
+    {
+        Close();
+    }
+    
     private void UndoMenuItem_Click(object sender, EventArgs e)
     {
         canvas.FinishStroke();
         canvas.Document.Undo();
         RefreshDocument();
     }
+
     private void RedoMenuItem_Click(object sender, EventArgs e)
     {
         canvas.FinishStroke();
         canvas.Document.Redo();
         RefreshDocument();
     }
+
     private void GridMenuItem_CheckedChanged(object sender, EventArgs e)
     {
         canvas.Grid = gridMenuItem.Checked;
         canvas.Invalidate();
     }
-    private void ZoomInMenuItem_Click(object sender, EventArgs e) { StepZoom(1, CenterAnchor()); }
-    private void ZoomOutMenuItem_Click(object sender, EventArgs e) { StepZoom(-1, CenterAnchor()); }
+
+    private void ZoomInMenuItem_Click(object sender, EventArgs e)
+    {
+        StepZoom(1, CenterAnchor());
+    }
+
+    private void ZoomOutMenuItem_Click(object sender, EventArgs e)
+    {
+        StepZoom(-1, CenterAnchor());
+    }
+
     private void ToolButton_CheckedChanged(object sender, EventArgs e)
     {
         var button = (RadioButton)sender;
-        if (!button.Checked) return;
+
+        if (!button.Checked)
+            return;
+        
         canvas.FinishStroke();
         canvas.Tool = (PaintTool)Enum.Parse(typeof(PaintTool), (string)button.Tag);
     }
+
     private void FilledCheckBox_CheckedChanged(object sender, EventArgs e)
     {
         canvas.Filled = filledCheckBox.Checked;
     }
+
     private void ZoomBox_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (canvas.Document != null && !updatingZoom && zoomBox.SelectedIndex >= 0)
-            ChangeZoom(zoomLevels[zoomBox.SelectedIndex], CenterAnchor());
+        if (canvas.Document != null && !_updatingZoom && zoomBox.SelectedIndex >= 0)
+            ChangeZoom(_zoomLevels[zoomBox.SelectedIndex], CenterAnchor());
     }
+
     private void PaletteButton_MouseDown(object sender, MouseEventArgs e)
     {
-        byte index = byte.Parse((string)((Button)sender).Tag, System.Globalization.CultureInfo.InvariantCulture);
-        if (e.Button == MouseButtons.Left) canvas.Foreground = index;
-        else if (e.Button == MouseButtons.Right) canvas.Background = index;
+        var index = byte.Parse((string)((Button)sender).Tag, System.Globalization.CultureInfo.InvariantCulture);
+        
+        if (e.Button == MouseButtons.Left)
+            canvas.Foreground = index;
+        else if (e.Button == MouseButtons.Right)
+            canvas.Background = index;
+        
         UpdateColors();
     }
-    private void Canvas_Changed(object sender, EventArgs e) { UpdateState(); }
-    private void Canvas_ColorsChanged(object sender, EventArgs e) { UpdateColors(); }
-    private void Canvas_PointerMoved(Point point) { pointer = point; UpdateStatus(); }
+
+    private void Canvas_Changed(object sender, EventArgs e)
+    {
+        UpdateState();
+    }
+
+    private void Canvas_ColorsChanged(object sender, EventArgs e)
+    {
+        UpdateColors();
+    }
+
+    private void Canvas_PointerMoved(Point point)
+    {
+        _pointer = point;
+        UpdateStatus();
+    }
+    
     private void Canvas_ZoomRequested(int delta, Point screen)
     {
         StepZoom(Math.Sign(delta), viewport.PointToClient(screen));
     }
+
     private void MainWindow_FormClosing(object sender, FormClosingEventArgs e)
     {
         canvas.FinishStroke();
         e.Cancel = canvas.Document != null && !ConfirmDiscard();
     }
 
-    private Point CenterAnchor() { return new Point(viewport.ClientSize.Width / 2, viewport.ClientSize.Height / 2); }
+    private Point CenterAnchor()
+    {
+        return new Point(viewport.ClientSize.Width / 2, viewport.ClientSize.Height / 2);
+    }
+    
     private void StepZoom(int direction, Point anchor)
     {
-        int index = Array.IndexOf(zoomLevels, canvas.Zoom);
-        ChangeZoom(zoomLevels[Math.Max(0, Math.Min(zoomLevels.Length - 1, index + direction))], anchor);
+        var index = Array.IndexOf(_zoomLevels, canvas.Zoom);
+        ChangeZoom(_zoomLevels[Math.Max(0, Math.Min(_zoomLevels.Length - 1, index + direction))], anchor);
     }
+
     private void ChangeZoom(int zoom, Point anchor)
     {
         canvas.FinishStroke();
@@ -100,64 +164,94 @@ public partial class MainWindow : Form
         canvas.SetZoom(zoom);
         viewport.PerformLayout();
         viewport.AutoScrollPosition = new Point(Math.Max(0, (int)Math.Round(x * zoom - anchor.X)), Math.Max(0, (int)Math.Round(y * zoom - anchor.Y)));
-        updatingZoom = true; zoomBox.SelectedIndex = Array.IndexOf(zoomLevels, zoom); updatingZoom = false;
+        _updatingZoom = true; zoomBox.SelectedIndex = Array.IndexOf(_zoomLevels, zoom); _updatingZoom = false;
         UpdateStatus();
     }
+
     private void UpdateColors()
     {
         foreach (Control control in palettePanel.Controls)
         {
-            var button = control as Button;
-            if (button == null) continue;
-            byte index = byte.Parse((string)button.Tag, System.Globalization.CultureInfo.InvariantCulture);
+            if (control is not Button button)
+                continue;
+            
+            var index = byte.Parse((string)button.Tag, System.Globalization.CultureInfo.InvariantCulture);
             button.FlatAppearance.BorderSize = index == canvas.Foreground || index == canvas.Background ? 3 : 1;
             button.FlatAppearance.BorderColor = index == canvas.Foreground ? Color.DeepSkyBlue : index == canvas.Background ? Color.OrangeRed : Color.DimGray;
         }
-        colors.Text = "Foreground: " + canvas.Foreground + "   Background: " + canvas.Background;
+
+        colors.Text = $@"Foreground: {canvas.Foreground}   Background: {canvas.Background}";
     }
+
     private void UpdateStatus()
-    { status.Text = string.Format("{0} × {1}   |   X: {2}  Y: {3}   |   {4} %", canvas.Document.Image.Width, canvas.Document.Image.Height, pointer.X, pointer.Y, canvas.Zoom * 100); }
+    {
+        status.Text = $@"{canvas.Document.Image.Width} × {canvas.Document.Image.Height}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {canvas.Zoom * 100} %";
+    }
+    
     private void UpdateState()
     {
-        Text = (canvas.Document.IsDirty ? "* " : "") + (canvas.Document.FileName == null ? "Untitled" : Path.GetFileName(canvas.Document.FileName)) + " – AblPaint";
+        Text = (canvas.Document.IsDirty ? "* " : "") + (canvas.Document.FileName == null ? "Untitled" : Path.GetFileName(canvas.Document.FileName)) + @" – AblPaint";
         undo.Enabled = canvas.Document.CanUndo; redo.Enabled = canvas.Document.CanRedo; UpdateStatus();
     }
-    private void RefreshDocument() { canvas.RefreshImage(); UpdateState(); }
+
+    private void RefreshDocument()
+    {
+        canvas.RefreshImage();
+        UpdateState();
+    }
+
     private bool ConfirmDiscard()
     {
-        if (!canvas.Document.IsDirty) return true;
-        var answer = MessageBox.Show(this, "Do you want to save your changes?", "AblPaint", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        if (!canvas.Document.IsDirty)
+            return true;
+
+        var answer = MessageBox.Show(this, @"Do you want to save your changes?", @"AblPaint", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
         return answer == DialogResult.No || (answer == DialogResult.Yes && SaveImage(false));
     }
     private void NewImage()
     {
         canvas.FinishStroke();
-        using (var dialog = new NewImageDialog())
-        {
-            if (dialog.ShowDialog(this) != DialogResult.OK || !ConfirmDiscard()) return;
-            canvas.Document = new PaintDocument(new PicImage(dialog.ImageWidth, dialog.ImageHeight));
-            viewport.AutoScrollPosition = Point.Empty; pointer = Point.Empty; RefreshDocument();
-        }
+        using var dialog = new NewImageDialog();
+
+        if (dialog.ShowDialog(this) != DialogResult.OK || !ConfirmDiscard())
+            return;
+        
+        canvas.Document = new PaintDocument(new PicImage(dialog.ImageWidth, dialog.ImageHeight));
+        viewport.AutoScrollPosition = Point.Empty; _pointer = Point.Empty; RefreshDocument();
     }
+
     private void OpenImage()
     {
         canvas.FinishStroke();
-        if (openImageDialog.ShowDialog(this) != DialogResult.OK) return;
+        
+        if (openImageDialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
         try
         {
             PicImage image;
             using (var stream = File.OpenRead(openImageDialog.FileName)) image = PicFile.Read(stream);
-            if (!ConfirmDiscard()) return;
+
+            if (!ConfirmDiscard())
+                return;
+            
             canvas.Document = new PaintDocument(image, openImageDialog.FileName);
-            viewport.AutoScrollPosition = Point.Empty; pointer = Point.Empty; RefreshDocument();
+            viewport.AutoScrollPosition = Point.Empty;
+            _pointer = Point.Empty;
+            RefreshDocument();
         }
-        catch (Exception ex) when (ex is InvalidDataException || ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
-        { ShowError("Could not open the image", ex); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            ShowError("Could not open the image", ex);
+        }
     }
+
     private bool SaveImage(bool saveAs)
     {
         canvas.FinishStroke();
-        string path = canvas.Document.FileName;
+        var path = canvas.Document.FileName;
+
         if (saveAs || path == null)
         {
             var dialog = saveImageDialog;
@@ -165,11 +259,24 @@ public partial class MainWindow : Form
             if (dialog.ShowDialog(this) != DialogResult.OK) return false;
             path = dialog.FileName;
         }
+
         try
-        { PicFile.Save(path, canvas.Document.Image); canvas.Document.MarkSaved(path); UpdateState(); return true; }
-        catch (Exception ex) when (ex is InvalidDataException || ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
-        { ShowError("Could not save the image", ex); return false; }
+        {
+            PicFile.Save(path, canvas.Document.Image);
+            canvas.Document.MarkSaved(path);
+            UpdateState();
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            ShowError("Could not save the image", ex); return false;
+        }
     }
+
     private void ShowError(string message, Exception ex)
-    { MessageBox.Show(this, message + ".\n\n" + ex.Message, "AblPaint", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+    {
+        MessageBox.Show(this, $@"{message}.
+
+{ex.Message}", @"AblPaint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
 }
