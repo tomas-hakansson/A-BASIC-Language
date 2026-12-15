@@ -57,6 +57,9 @@ public partial class MainWindow : Form
     
     private void UndoMenuItem_Click(object sender, EventArgs e)
     {
+        if (canvas.Document == null)
+            return;
+
         canvas.FinishStroke();
         canvas.Document.Undo();
         RefreshDocument();
@@ -64,6 +67,9 @@ public partial class MainWindow : Form
 
     private void RedoMenuItem_Click(object sender, EventArgs e)
     {
+        if (canvas.Document == null)
+            return;
+
         canvas.FinishStroke();
         canvas.Document.Redo();
         RefreshDocument();
@@ -187,12 +193,24 @@ public partial class MainWindow : Form
 
     private void UpdateStatus()
     {
+        if (canvas.Document == null)
+        {
+            status.Text = @"No image loaded";
+            return;
+        }
+
         status.Text = $@"{canvas.Document.Image.Width} × {canvas.Document.Image.Height}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {canvas.Zoom * 100} %";
     }
     
     private void UpdateState()
     {
-        Text = (canvas.Document.IsDirty ? "* " : "") + (canvas.Document.FileName == null ? "Untitled" : Path.GetFileName(canvas.Document.FileName)) + @" – AblPaint";
+        if (canvas.Document == null)
+            return;
+
+        Text = (canvas.Document.IsDirty ? "* " : "") + (canvas.Document.FileName == null
+            ? "Untitled"
+            : Path.GetFileName(canvas.Document.FileName)) + @" – AblPaint";
+
         undo.Enabled = canvas.Document.CanUndo; redo.Enabled = canvas.Document.CanRedo; UpdateStatus();
     }
 
@@ -204,6 +222,9 @@ public partial class MainWindow : Form
 
     private bool ConfirmDiscard()
     {
+        if (canvas.Document == null)
+            return true;
+
         if (!canvas.Document.IsDirty)
             return true;
 
@@ -251,14 +272,21 @@ public partial class MainWindow : Form
 
     private bool SaveImage(bool saveAs)
     {
+        if (canvas.Document == null)
+            return false;
+
         canvas.FinishStroke();
         var path = canvas.Document.FileName;
 
         if (saveAs || path == null)
         {
             var dialog = saveImageDialog;
+
             dialog.FileName = path == null ? "image.pic" : Path.GetFileName(path);
-            if (dialog.ShowDialog(this) != DialogResult.OK) return false;
+            
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return false;
+
             path = dialog.FileName;
         }
 
