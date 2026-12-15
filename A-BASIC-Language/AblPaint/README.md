@@ -19,7 +19,7 @@ Start `bin/Release/AblPaint.exe`.
 - Eraser uses background; picker selects a color using either mouse button.
 - Pencil, eraser, flood fill, line, rectangle and ellipse are available.
 - Shapes have a live preview and an optional filled mode. Escape cancels a stroke.
-- Zoom with the wheel over the canvas or the zoom selector (100–1600%).
+- Zoom with the wheel over the canvas or viewport, or the zoom selector (100–3200%).
   Ctrl+Plus/Minus zooms around the viewport center. Scrollbars pan the image.
 - Enable the pixel grid in the View menu; it appears at 800% and above.
 - New images start black. Dimensions are 1–640 by 1–200 pixels.

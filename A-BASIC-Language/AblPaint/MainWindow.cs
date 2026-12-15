@@ -9,7 +9,7 @@ namespace AblPaint;
 
 public partial class MainWindow : Form
 {
-    private readonly int[] _zoomLevels = [1, 2, 4, 8, 16];
+    private readonly int[] _zoomLevels = [1, 2, 4, 8, 16, 32];
     private bool _updatingZoom;
     private Point _pointer;
 
@@ -141,8 +141,11 @@ public partial class MainWindow : Form
         UpdateStatus();
     }
     
-    private void Canvas_ZoomRequested(int delta, Point screen)
+    private void PaintSurface_ZoomRequested(int delta, Point screen)
     {
+        if (canvas.Document == null)
+            return;
+
         StepZoom(Math.Sign(delta), viewport.PointToClient(screen));
     }
 

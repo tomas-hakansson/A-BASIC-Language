@@ -164,6 +164,7 @@ namespace AblPaint
             this.viewport.Name = "viewport";
             this.viewport.Size = new System.Drawing.Size(975, 600);
             this.viewport.TabIndex = 1;
+            this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             // canvas
             this.canvas.BackColor = System.Drawing.Color.Black;
             this.canvas.Location = new System.Drawing.Point(0, 0);
@@ -173,7 +174,7 @@ namespace AblPaint
             this.canvas.Changed += new System.EventHandler(this.Canvas_Changed);
             this.canvas.ColorsChanged += new System.EventHandler(this.Canvas_ColorsChanged);
             this.canvas.PointerMoved += new System.Action<System.Drawing.Point>(this.Canvas_PointerMoved);
-            this.canvas.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.Canvas_ZoomRequested);
+            this.canvas.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             // toolsPanel
             this.toolsPanel.Controls.Add(this.pencilButton);
             this.toolsPanel.Controls.Add(this.eraserButton);
@@ -302,7 +303,7 @@ namespace AblPaint
             // zoomBox
             this.zoomBox.AutoSize = false;
             this.zoomBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.zoomBox.Items.AddRange(new object[] { "100 %", "200 %", "400 %", "800 %", "1600 %" });
+            this.zoomBox.Items.AddRange(new object[] { "100 %", "200 %", "400 %", "800 %", "1600 %", "3200 %" });
             this.zoomBox.Name = "zoomBox";
             this.zoomBox.Size = new System.Drawing.Size(90, 23);
             this.zoomBox.SelectedIndexChanged += new System.EventHandler(this.ZoomBox_SelectedIndexChanged);
