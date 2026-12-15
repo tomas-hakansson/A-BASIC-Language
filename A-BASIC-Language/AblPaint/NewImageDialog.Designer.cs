@@ -26,58 +26,96 @@ namespace AblPaint
             ((System.ComponentModel.ISupportInitialize)(this.widthInput)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.heightInput)).BeginInit();
             this.SuspendLayout();
+            // 
             // widthLabel
+            // 
             this.widthLabel.AutoSize = true;
-            this.widthLabel.Location = new System.Drawing.Point(15, 18);
+            this.widthLabel.Location = new System.Drawing.Point(8, 10);
             this.widthLabel.Name = "widthLabel";
-            this.widthLabel.Size = new System.Drawing.Size(35, 13);
+            this.widthLabel.Size = new System.Drawing.Size(38, 13);
             this.widthLabel.TabIndex = 0;
-            this.widthLabel.Text = "Width";
-            // widthInput
-            this.widthInput.Location = new System.Drawing.Point(105, 15);
-            this.widthInput.Maximum = new decimal(new int[] { 640, 0, 0, 0 });
-            this.widthInput.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-            this.widthInput.Name = "widthInput";
-            this.widthInput.Size = new System.Drawing.Size(140, 20);
-            this.widthInput.TabIndex = 1;
-            this.widthInput.Value = new decimal(new int[] { 320, 0, 0, 0 });
+            this.widthLabel.Text = "Width:";
+            // 
             // heightLabel
+            // 
             this.heightLabel.AutoSize = true;
-            this.heightLabel.Location = new System.Drawing.Point(15, 53);
+            this.heightLabel.Location = new System.Drawing.Point(8, 34);
             this.heightLabel.Name = "heightLabel";
-            this.heightLabel.Size = new System.Drawing.Size(38, 13);
+            this.heightLabel.Size = new System.Drawing.Size(41, 13);
             this.heightLabel.TabIndex = 2;
-            this.heightLabel.Text = "Height";
+            this.heightLabel.Text = "Height:";
+            // 
+            // widthInput
+            // 
+            this.widthInput.Location = new System.Drawing.Point(64, 8);
+            this.widthInput.Maximum = new decimal(new int[] {
+            640,
+            0,
+            0,
+            0});
+            this.widthInput.Minimum = new decimal(new int[] {
+            1,
+            0,
+            0,
+            0});
+            this.widthInput.Name = "widthInput";
+            this.widthInput.Size = new System.Drawing.Size(128, 20);
+            this.widthInput.TabIndex = 1;
+            this.widthInput.Value = new decimal(new int[] {
+            320,
+            0,
+            0,
+            0});
+            // 
             // heightInput
-            this.heightInput.Location = new System.Drawing.Point(105, 50);
-            this.heightInput.Maximum = new decimal(new int[] { 200, 0, 0, 0 });
-            this.heightInput.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            // 
+            this.heightInput.Location = new System.Drawing.Point(64, 32);
+            this.heightInput.Maximum = new decimal(new int[] {
+            200,
+            0,
+            0,
+            0});
+            this.heightInput.Minimum = new decimal(new int[] {
+            1,
+            0,
+            0,
+            0});
             this.heightInput.Name = "heightInput";
-            this.heightInput.Size = new System.Drawing.Size(140, 20);
+            this.heightInput.Size = new System.Drawing.Size(128, 20);
             this.heightInput.TabIndex = 3;
-            this.heightInput.Value = new decimal(new int[] { 200, 0, 0, 0 });
+            this.heightInput.Value = new decimal(new int[] {
+            200,
+            0,
+            0,
+            0});
+            // 
             // createButton
+            // 
             this.createButton.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this.createButton.Location = new System.Drawing.Point(80, 105);
+            this.createButton.Location = new System.Drawing.Point(44, 60);
             this.createButton.Name = "createButton";
-            this.createButton.Size = new System.Drawing.Size(75, 23);
+            this.createButton.Size = new System.Drawing.Size(71, 23);
             this.createButton.TabIndex = 4;
             this.createButton.Text = "Create";
             this.createButton.UseVisualStyleBackColor = true;
+            // 
             // cancelButton
+            // 
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cancelButton.Location = new System.Drawing.Point(170, 105);
+            this.cancelButton.Location = new System.Drawing.Point(120, 60);
             this.cancelButton.Name = "cancelButton";
-            this.cancelButton.Size = new System.Drawing.Size(75, 23);
+            this.cancelButton.Size = new System.Drawing.Size(71, 23);
             this.cancelButton.TabIndex = 5;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
+            // 
             // NewImageDialog
+            // 
             this.AcceptButton = this.createButton;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.cancelButton;
-            this.ClientSize = new System.Drawing.Size(280, 150);
+            this.ClientSize = new System.Drawing.Size(197, 89);
             this.Controls.Add(this.widthLabel);
             this.Controls.Add(this.widthInput);
             this.Controls.Add(this.heightLabel);
@@ -95,6 +133,7 @@ namespace AblPaint
             ((System.ComponentModel.ISupportInitialize)(this.heightInput)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
         #endregion

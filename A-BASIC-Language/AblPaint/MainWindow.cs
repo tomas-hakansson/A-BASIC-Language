@@ -3,6 +3,7 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using AblPaint.Components;
 
 namespace AblPaint;
 
@@ -159,8 +160,9 @@ public partial class MainWindow : Form
     private void ChangeZoom(int zoom, Point anchor)
     {
         canvas.FinishStroke();
-        Point scroll = viewport.AutoScrollPosition;
-        double x = (anchor.X - scroll.X) / (double)canvas.Zoom, y = (anchor.Y - scroll.Y) / (double)canvas.Zoom;
+        var scroll = viewport.AutoScrollPosition;
+        var x = (anchor.X - scroll.X) / (double)canvas.Zoom;
+        var y = (anchor.Y - scroll.Y) / (double)canvas.Zoom;
         canvas.SetZoom(zoom);
         viewport.PerformLayout();
         viewport.AutoScrollPosition = new Point(Math.Max(0, (int)Math.Round(x * zoom - anchor.X)), Math.Max(0, (int)Math.Round(y * zoom - anchor.Y)));

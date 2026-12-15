@@ -1,14 +1,14 @@
+#nullable enable
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace AblPaint
+namespace AblPaint;
+
+public class PaintViewport : Panel
 {
-    public class PaintViewport : Panel
+    // Focusing the large canvas must not reset the user's scroll position.
+    protected override Point ScrollToControl(Control activeControl)
     {
-        // Focusing the large canvas must not reset the user's scroll position.
-        protected override Point ScrollToControl(Control activeControl)
-        {
-            return DisplayRectangle.Location;
-        }
+        return DisplayRectangle.Location;
     }
 }
