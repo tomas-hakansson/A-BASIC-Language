@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using A_BASIC_Language.TerminalMatrix.TerminalColor;
+using AblPaint.Components;
 
 namespace AblPaint
 {
