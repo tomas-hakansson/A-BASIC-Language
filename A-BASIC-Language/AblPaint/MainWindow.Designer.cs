@@ -21,6 +21,7 @@ namespace AblPaint
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainWindow));
             this.openImageDialog = new System.Windows.Forms.OpenFileDialog();
             this.saveImageDialog = new System.Windows.Forms.SaveFileDialog();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
@@ -38,6 +39,8 @@ namespace AblPaint
             this.gridMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.zoomInMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.zoomOutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.viewport = new AblPaint.PaintViewport();
             this.canvas = new AblPaint.PaintCanvas();
             this.toolsPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -95,7 +98,8 @@ namespace AblPaint
             this.menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileMenuItem,
             this.editMenuItem,
-            this.viewMenuItem});
+            this.viewMenuItem,
+            this.helpToolStripMenuItem});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
             this.menuStrip.Size = new System.Drawing.Size(1100, 24);
@@ -220,6 +224,21 @@ namespace AblPaint
             this.zoomOutMenuItem.Size = new System.Drawing.Size(222, 22);
             this.zoomOutMenuItem.Text = "Zoom Out";
             this.zoomOutMenuItem.Click += new System.EventHandler(this.ZoomOutMenuItem_Click);
+            // 
+            // helpToolStripMenuItem
+            // 
+            this.helpToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.aboutToolStripMenuItem});
+            this.helpToolStripMenuItem.Name = "helpToolStripMenuItem";
+            this.helpToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
+            this.helpToolStripMenuItem.Text = "&Help";
+            // 
+            // aboutToolStripMenuItem
+            // 
+            this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
+            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.aboutToolStripMenuItem.Text = "About...";
+            this.aboutToolStripMenuItem.Click += new System.EventHandler(this.aboutToolStripMenuItem_Click);
             // 
             // viewport
             // 
@@ -383,14 +402,14 @@ namespace AblPaint
             this.zoomLabel.Location = new System.Drawing.Point(9, 329);
             this.zoomLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
             this.zoomLabel.Name = "zoomLabel";
-            this.zoomLabel.Size = new System.Drawing.Size(34, 13);
+            this.zoomLabel.Size = new System.Drawing.Size(37, 13);
             this.zoomLabel.TabIndex = 8;
-            this.zoomLabel.Text = "Zoom";
+            this.zoomLabel.Text = "Zoom:";
             // 
             // zoomBox
             // 
-            this.zoomBox.FormattingEnabled = true;
             this.zoomBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.zoomBox.FormattingEnabled = true;
             this.zoomBox.Items.AddRange(new object[] {
             "100 %",
             "200 %",
@@ -706,11 +725,12 @@ namespace AblPaint
             this.Controls.Add(this.palettePanel);
             this.Controls.Add(this.statusStrip);
             this.Controls.Add(this.menuStrip);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.menuStrip;
             this.MinimumSize = new System.Drawing.Size(780, 480);
             this.Name = "MainWindow";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Untitled – AblPaint";
+            this.Text = "ABL Paint";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainWindow_FormClosing);
             this.Load += new System.EventHandler(this.MainWindow_Load);
             this.menuStrip.ResumeLayout(false);
@@ -779,5 +799,7 @@ namespace AblPaint
         private System.Windows.Forms.ToolStripStatusLabel status;
         private System.Windows.Forms.OpenFileDialog openImageDialog;
         private System.Windows.Forms.SaveFileDialog saveImageDialog;
+        private System.Windows.Forms.ToolStripMenuItem helpToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
     }
 }

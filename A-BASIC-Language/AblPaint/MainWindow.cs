@@ -1,9 +1,11 @@
 #nullable enable
+using AblPaint.Components;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
-using AblPaint.Components;
 
 namespace AblPaint;
 
@@ -210,10 +212,7 @@ public partial class MainWindow : Form
         if (canvas.Document == null)
             return;
 
-        Text = (canvas.Document.IsDirty ? "* " : "") + (canvas.Document.FileName == null
-            ? "Untitled"
-            : Path.GetFileName(canvas.Document.FileName)) + @" – AblPaint";
-
+        Text = $@"ABL Paint - {(canvas.Document.IsDirty ? "* " : "")}{(canvas.Document.FileName == null ? "Untitled" : Path.GetFileName(canvas.Document.FileName))}";
         undo.Enabled = canvas.Document.CanUndo; redo.Enabled = canvas.Document.CanRedo; UpdateStatus();
     }
 
@@ -231,7 +230,7 @@ public partial class MainWindow : Form
         if (!canvas.Document.IsDirty)
             return true;
 
-        var answer = MessageBox.Show(this, @"Do you want to save your changes?", @"AblPaint", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        var answer = MessageBox.Show(this, @"Do you want to save your changes?", @"Exit ABL Paint", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 
         return answer == DialogResult.No || (answer == DialogResult.Yes && SaveImage(false));
     }
@@ -310,6 +309,15 @@ public partial class MainWindow : Form
     {
         MessageBox.Show(this, $@"{message}.
 
-{ex.Message}", @"AblPaint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+{ex.Message}", @"ABL Paint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        var asm = Assembly.GetExecutingAssembly();
+        var vInfo = FileVersionInfo.GetVersionInfo(asm.Location);
+        var v = vInfo.ProductVersion!.Split('.', '+');
+        var version = $"{v[0]}.{v[1]}";
+        MessageBox.Show($@"ABL Paint version {version} by Anders Hesselbom. Icon by Vincent Le Moign.", @"About ABL Paint", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }
