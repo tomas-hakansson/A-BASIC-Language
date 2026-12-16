@@ -32,10 +32,11 @@ public partial class MainWindow : Form
         UpdateColors();
     }
 
-    private void NewMenuItem_Click(object sender, EventArgs e)
-    {
+    private void NewMenuItem_Click(object sender, EventArgs e) =>
         NewImage();
-    }
+
+    private void btnNew_Click(object sender, EventArgs e) =>
+        NewMenuItem_Click(sender, e);
 
     private void OpenMenuItem_Click(object sender, EventArgs e)
     {

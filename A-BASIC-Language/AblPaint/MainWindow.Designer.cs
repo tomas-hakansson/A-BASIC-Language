@@ -74,11 +74,14 @@ namespace AblPaint
             this.colors = new System.Windows.Forms.Label();
             this.statusStrip = new System.Windows.Forms.StatusStrip();
             this.status = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStrip1 = new System.Windows.Forms.ToolStrip();
+            this.btnNew = new System.Windows.Forms.ToolStripButton();
             this.menuStrip.SuspendLayout();
             this.viewport.SuspendLayout();
             this.toolsPanel.SuspendLayout();
             this.palettePanel.SuspendLayout();
             this.statusStrip.SuspendLayout();
+            this.toolStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // openImageDialog
@@ -120,6 +123,7 @@ namespace AblPaint
             // 
             // newMenuItem
             // 
+            this.newMenuItem.Image = global::AblPaint.Properties.Resources.NewDocumentHS;
             this.newMenuItem.Name = "newMenuItem";
             this.newMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N)));
             this.newMenuItem.Size = new System.Drawing.Size(195, 22);
@@ -236,7 +240,7 @@ namespace AblPaint
             // aboutToolStripMenuItem
             // 
             this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(116, 22);
             this.aboutToolStripMenuItem.Text = "About...";
             this.aboutToolStripMenuItem.Click += new System.EventHandler(this.aboutToolStripMenuItem_Click);
             // 
@@ -246,9 +250,9 @@ namespace AblPaint
             this.viewport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(65)))), ((int)(((byte)(65)))));
             this.viewport.Controls.Add(this.canvas);
             this.viewport.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.viewport.Location = new System.Drawing.Point(104, 24);
+            this.viewport.Location = new System.Drawing.Point(104, 49);
             this.viewport.Name = "viewport";
-            this.viewport.Size = new System.Drawing.Size(996, 608);
+            this.viewport.Size = new System.Drawing.Size(996, 583);
             this.viewport.TabIndex = 1;
             this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             // 
@@ -285,10 +289,10 @@ namespace AblPaint
             this.toolsPanel.Controls.Add(this.zoomBox);
             this.toolsPanel.Dock = System.Windows.Forms.DockStyle.Left;
             this.toolsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.toolsPanel.Location = new System.Drawing.Point(0, 24);
+            this.toolsPanel.Location = new System.Drawing.Point(0, 49);
             this.toolsPanel.Name = "toolsPanel";
             this.toolsPanel.Padding = new System.Windows.Forms.Padding(6);
-            this.toolsPanel.Size = new System.Drawing.Size(104, 608);
+            this.toolsPanel.Size = new System.Drawing.Size(104, 583);
             this.toolsPanel.TabIndex = 2;
             this.toolsPanel.WrapContents = false;
             // 
@@ -715,6 +719,27 @@ namespace AblPaint
             this.status.Size = new System.Drawing.Size(174, 17);
             this.status.Text = "320 × 200   |   X: 0  Y: 0   |   200 %";
             // 
+            // toolStrip1
+            // 
+            this.toolStrip1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.btnNew});
+            this.toolStrip1.Location = new System.Drawing.Point(0, 24);
+            this.toolStrip1.Name = "toolStrip1";
+            this.toolStrip1.Size = new System.Drawing.Size(1100, 25);
+            this.toolStrip1.TabIndex = 5;
+            this.toolStrip1.Text = "toolStrip1";
+            // 
+            // btnNew
+            // 
+            this.btnNew.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnNew.Image = global::AblPaint.Properties.Resources.NewDocumentHS;
+            this.btnNew.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnNew.Name = "btnNew";
+            this.btnNew.Size = new System.Drawing.Size(23, 22);
+            this.btnNew.Text = "New...";
+            this.btnNew.Click += new System.EventHandler(this.btnNew_Click);
+            // 
             // MainWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -724,6 +749,7 @@ namespace AblPaint
             this.Controls.Add(this.toolsPanel);
             this.Controls.Add(this.palettePanel);
             this.Controls.Add(this.statusStrip);
+            this.Controls.Add(this.toolStrip1);
             this.Controls.Add(this.menuStrip);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.menuStrip;
@@ -742,6 +768,8 @@ namespace AblPaint
             this.palettePanel.PerformLayout();
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
+            this.toolStrip1.ResumeLayout(false);
+            this.toolStrip1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -801,5 +829,7 @@ namespace AblPaint
         private System.Windows.Forms.SaveFileDialog saveImageDialog;
         private System.Windows.Forms.ToolStripMenuItem helpToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
+        private System.Windows.Forms.ToolStrip toolStrip1;
+        private System.Windows.Forms.ToolStripButton btnNew;
     }
 }

@@ -20,10 +20,11 @@ public sealed class PaintCanvas : Control
     private bool _drawing;
     private PaintTool _strokeTool;
     private bool _strokeFilled;
+    private Point? _hoverPosition;
+    private PaintTool _tool;
+    private byte _foreground = 1;
+    private byte _background;
     public static readonly Palette Palette = new();
-    public PaintTool Tool { get; set; }
-    public byte Foreground { get; set; } = 1;
-    public byte Background { get; set; }
     public bool Filled { get; set; }
     public bool Grid { get; set; }
     public int Zoom { get; private set; } = 2;
@@ -42,6 +43,22 @@ public sealed class PaintCanvas : Control
         TabStop = true;
         Cursor = Cursors.Cross;
         SetStyle(ControlStyles.Selectable | ControlStyles.ResizeRedraw, true);
+    }
+
+    public PaintTool Tool
+    {
+        get => _tool;
+        set { _tool = value; InvalidatePreview(); }
+    }
+    public byte Foreground
+    {
+        get => _foreground;
+        set { _foreground = value; InvalidatePreview(); }
+    }
+    public byte Background
+    {
+        get => _background;
+        set { _background = value; InvalidatePreview(); }
     }
 
     public void SetZoom(int zoom)
@@ -97,16 +114,95 @@ public sealed class PaintCanvas : Control
         e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
         e.Graphics.DrawImage(_bitmap, new Rectangle(0, 0, Width, Height), 0, 0, _bitmap.Width, _bitmap.Height, GraphicsUnit.Pixel);
         
-        if (!Grid || Zoom < 8)
+        if (Grid && Zoom >= 8)
+        {
+            using var pen = new Pen(Color.FromArgb(95, Color.Gray));
+
+            for (var x = 0; x < Width; x += Zoom)
+                e.Graphics.DrawLine(pen, x, 0, x, Height);
+
+            for (var y = 0; y < Height; y += Zoom)
+                e.Graphics.DrawLine(pen, 0, y, Width, y);
+        }
+
+        // Paint only on the control, never into the image or bitmap cache.
+        var bounds = PreviewBounds();
+
+        if (bounds.IsEmpty)
             return;
-        
-        using var pen = new Pen(Color.FromArgb(95, Color.Gray));
 
-        for (var x = 0; x < Width; x += Zoom)
-            e.Graphics.DrawLine(pen, x, 0, x, Height);
+        var colorIndex = _drawing ? _strokeColor : Tool == PaintTool.Eraser || (MouseButtons & MouseButtons.Right) != 0 ? Background : Foreground;
+        var color = Palette.GetColor(colorIndex);
+        e.Graphics.PixelOffsetMode = PixelOffsetMode.None;
+        using var brush = new SolidBrush(color);
+        e.Graphics.FillRectangle(brush, bounds);
 
-        for (var y = 0; y < Height; y += Zoom)
-            e.Graphics.DrawLine(pen, 0, y, Width, y);
+        // Keep the cursor visible even over pixels of the same color.
+        if (Zoom >= 4)
+        {
+            using var outline = new Pen(color.GetBrightness() < 0.5f ? Color.White : Color.Black);
+            e.Graphics.DrawRectangle(outline, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+        }
+    }
+
+    private Rectangle PreviewBounds()
+    {
+        if (Document == null || !_hoverPosition.HasValue || !ClientRectangle.Contains(_hoverPosition.Value))
+            return Rectangle.Empty;
+
+        var pixel = Pixel(_hoverPosition.Value);
+        return new Rectangle(pixel.X * Zoom, pixel.Y * Zoom, Zoom, Zoom);
+    }
+
+    private void InvalidatePreview()
+    {
+        var bounds = PreviewBounds();
+        if (!bounds.IsEmpty)
+            Invalidate(bounds);
+    }
+
+    private void SetPreviewPosition(Point? location)
+    {
+        var previous = PreviewBounds();
+        _hoverPosition = location;
+        var current = PreviewBounds();
+
+        if (previous == current)
+            return;
+
+        if (!previous.IsEmpty)
+            Invalidate(previous);
+
+        if (!current.IsEmpty)
+            Invalidate(current);
+    }
+
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        SetPreviewPosition(PointToClient(MousePosition));
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        SetPreviewPosition(null);
+    }
+
+    protected override void OnLocationChanged(EventArgs e)
+    {
+        base.OnLocationChanged(e);
+
+        if (_hoverPosition.HasValue && IsHandleCreated)
+            SetPreviewPosition(PointToClient(MousePosition));
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+
+        if (_hoverPosition.HasValue && IsHandleCreated)
+            SetPreviewPosition(PointToClient(MousePosition));
     }
 
     private Point Pixel(Point p)
@@ -126,6 +222,7 @@ public sealed class PaintCanvas : Control
         if (Document == null)
             return;
 
+        SetPreviewPosition(e.Location);
         Focus();
 
         if (_drawing || (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right))
@@ -180,6 +277,7 @@ public sealed class PaintCanvas : Control
             return;
 
         var p = Pixel(e.Location);
+        SetPreviewPosition(e.Location);
         PointerMoved?.Invoke(p);
 
         if (_drawing)
@@ -189,6 +287,8 @@ public sealed class PaintCanvas : Control
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        SetPreviewPosition(e.Location);
+        InvalidatePreview();
 
         if (!_drawing)
             return;
@@ -205,6 +305,7 @@ public sealed class PaintCanvas : Control
         _drawing = false;
         _before = null;
         Capture = false;
+        InvalidatePreview();
         Document?.Commit();
         Changed?.Invoke(this, EventArgs.Empty);
     }
