@@ -26,14 +26,21 @@ namespace AblPaint
             this.saveImageDialog = new System.Windows.Forms.SaveFileDialog();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
             this.fileMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.openMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.saveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.fileSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.editMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.undo = new System.Windows.Forms.ToolStripMenuItem();
+            this.redo = new System.Windows.Forms.ToolStripMenuItem();
             this.viewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.gridMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.zoomInMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.zoomOutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.viewport = new AblPaint.PaintViewport();
             this.canvas = new AblPaint.PaintCanvas();
             this.toolsPanel = new System.Windows.Forms.FlowLayoutPanel();
@@ -68,20 +75,13 @@ namespace AblPaint
             this.statusStrip = new System.Windows.Forms.StatusStrip();
             this.status = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
-            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.btnNew = new System.Windows.Forms.ToolStripButton();
             this.btnOpen = new System.Windows.Forms.ToolStripButton();
             this.btnSave = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.btnUndo = new System.Windows.Forms.ToolStripButton();
             this.btnRedo = new System.Windows.Forms.ToolStripButton();
-            this.newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.openMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.undo = new System.Windows.Forms.ToolStripMenuItem();
-            this.redo = new System.Windows.Forms.ToolStripMenuItem();
-            this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.btnAbout = new System.Windows.Forms.ToolStripButton();
             this.menuStrip.SuspendLayout();
             this.viewport.SuspendLayout();
@@ -128,6 +128,43 @@ namespace AblPaint
             this.fileMenuItem.Size = new System.Drawing.Size(37, 20);
             this.fileMenuItem.Text = "File";
             // 
+            // newMenuItem
+            // 
+            this.newMenuItem.Image = global::AblPaint.Properties.Resources.NewDocumentHS;
+            this.newMenuItem.Name = "newMenuItem";
+            this.newMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N)));
+            this.newMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.newMenuItem.Text = "New…";
+            this.newMenuItem.Click += new System.EventHandler(this.NewMenuItem_Click);
+            // 
+            // openMenuItem
+            // 
+            this.openMenuItem.Image = global::AblPaint.Properties.Resources.openHS;
+            this.openMenuItem.Name = "openMenuItem";
+            this.openMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
+            this.openMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.openMenuItem.Text = "Open…";
+            this.openMenuItem.Click += new System.EventHandler(this.OpenMenuItem_Click);
+            // 
+            // saveMenuItem
+            // 
+            this.saveMenuItem.Image = global::AblPaint.Properties.Resources.saveHS;
+            this.saveMenuItem.Name = "saveMenuItem";
+            this.saveMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
+            this.saveMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.saveMenuItem.Text = "Save";
+            this.saveMenuItem.Click += new System.EventHandler(this.SaveMenuItem_Click);
+            // 
+            // saveAsMenuItem
+            // 
+            this.saveAsMenuItem.Image = global::AblPaint.Properties.Resources.SaveAsWebPageHS;
+            this.saveAsMenuItem.Name = "saveAsMenuItem";
+            this.saveAsMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
+            | System.Windows.Forms.Keys.S)));
+            this.saveAsMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.saveAsMenuItem.Text = "Save As…";
+            this.saveAsMenuItem.Click += new System.EventHandler(this.SaveAsMenuItem_Click);
+            // 
             // fileSeparator
             // 
             this.fileSeparator.Name = "fileSeparator";
@@ -149,6 +186,26 @@ namespace AblPaint
             this.editMenuItem.Name = "editMenuItem";
             this.editMenuItem.Size = new System.Drawing.Size(39, 20);
             this.editMenuItem.Text = "Edit";
+            // 
+            // undo
+            // 
+            this.undo.Enabled = false;
+            this.undo.Image = global::AblPaint.Properties.Resources._112_ArrowReturnLeft_Blue_16x16_72;
+            this.undo.Name = "undo";
+            this.undo.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z)));
+            this.undo.Size = new System.Drawing.Size(144, 22);
+            this.undo.Text = "Undo";
+            this.undo.Click += new System.EventHandler(this.UndoMenuItem_Click);
+            // 
+            // redo
+            // 
+            this.redo.Enabled = false;
+            this.redo.Image = global::AblPaint.Properties.Resources._112_ArrowReturnRight_Blue_16x16_72;
+            this.redo.Name = "redo";
+            this.redo.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y)));
+            this.redo.Size = new System.Drawing.Size(144, 22);
+            this.redo.Text = "Redo";
+            this.redo.Click += new System.EventHandler(this.RedoMenuItem_Click);
             // 
             // viewMenuItem
             // 
@@ -191,6 +248,14 @@ namespace AblPaint
             this.helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             this.helpToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
             this.helpToolStripMenuItem.Text = "&Help";
+            // 
+            // aboutToolStripMenuItem
+            // 
+            this.aboutToolStripMenuItem.Image = global::AblPaint.Properties.Resources.Help;
+            this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
+            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(116, 22);
+            this.aboutToolStripMenuItem.Text = "About...";
+            this.aboutToolStripMenuItem.Click += new System.EventHandler(this.aboutToolStripMenuItem_Click);
             // 
             // viewport
             // 
@@ -687,16 +752,6 @@ namespace AblPaint
             this.toolStrip1.TabIndex = 5;
             this.toolStrip1.Text = "toolStrip1";
             // 
-            // toolStripSeparator1
-            // 
-            this.toolStripSeparator1.Name = "toolStripSeparator1";
-            this.toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
-            // 
-            // toolStripSeparator2
-            // 
-            this.toolStripSeparator2.Name = "toolStripSeparator2";
-            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 25);
-            // 
             // btnNew
             // 
             this.btnNew.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -727,6 +782,11 @@ namespace AblPaint
             this.btnSave.Text = "Save";
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
+            // toolStripSeparator1
+            // 
+            this.toolStripSeparator1.Name = "toolStripSeparator1";
+            this.toolStripSeparator1.Size = new System.Drawing.Size(6, 25);
+            // 
             // btnUndo
             // 
             this.btnUndo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
@@ -747,70 +807,10 @@ namespace AblPaint
             this.btnRedo.Text = "toolStripButton2";
             this.btnRedo.Click += new System.EventHandler(this.btnRedo_Click);
             // 
-            // newMenuItem
+            // toolStripSeparator2
             // 
-            this.newMenuItem.Image = global::AblPaint.Properties.Resources.NewDocumentHS;
-            this.newMenuItem.Name = "newMenuItem";
-            this.newMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N)));
-            this.newMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.newMenuItem.Text = "New…";
-            this.newMenuItem.Click += new System.EventHandler(this.NewMenuItem_Click);
-            // 
-            // openMenuItem
-            // 
-            this.openMenuItem.Image = global::AblPaint.Properties.Resources.openHS;
-            this.openMenuItem.Name = "openMenuItem";
-            this.openMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
-            this.openMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.openMenuItem.Text = "Open…";
-            this.openMenuItem.Click += new System.EventHandler(this.OpenMenuItem_Click);
-            // 
-            // saveMenuItem
-            // 
-            this.saveMenuItem.Image = global::AblPaint.Properties.Resources.saveHS;
-            this.saveMenuItem.Name = "saveMenuItem";
-            this.saveMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
-            this.saveMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.saveMenuItem.Text = "Save";
-            this.saveMenuItem.Click += new System.EventHandler(this.SaveMenuItem_Click);
-            // 
-            // saveAsMenuItem
-            // 
-            this.saveAsMenuItem.Image = global::AblPaint.Properties.Resources.SaveAsWebPageHS;
-            this.saveAsMenuItem.Name = "saveAsMenuItem";
-            this.saveAsMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
-            | System.Windows.Forms.Keys.S)));
-            this.saveAsMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.saveAsMenuItem.Text = "Save As…";
-            this.saveAsMenuItem.Click += new System.EventHandler(this.SaveAsMenuItem_Click);
-            // 
-            // undo
-            // 
-            this.undo.Enabled = false;
-            this.undo.Image = global::AblPaint.Properties.Resources._112_ArrowReturnLeft_Blue_16x16_72;
-            this.undo.Name = "undo";
-            this.undo.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z)));
-            this.undo.Size = new System.Drawing.Size(144, 22);
-            this.undo.Text = "Undo";
-            this.undo.Click += new System.EventHandler(this.UndoMenuItem_Click);
-            // 
-            // redo
-            // 
-            this.redo.Enabled = false;
-            this.redo.Image = global::AblPaint.Properties.Resources._112_ArrowReturnRight_Blue_16x16_72;
-            this.redo.Name = "redo";
-            this.redo.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y)));
-            this.redo.Size = new System.Drawing.Size(144, 22);
-            this.redo.Text = "Redo";
-            this.redo.Click += new System.EventHandler(this.RedoMenuItem_Click);
-            // 
-            // aboutToolStripMenuItem
-            // 
-            this.aboutToolStripMenuItem.Image = global::AblPaint.Properties.Resources.Help;
-            this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.aboutToolStripMenuItem.Text = "About...";
-            this.aboutToolStripMenuItem.Click += new System.EventHandler(this.aboutToolStripMenuItem_Click);
+            this.toolStripSeparator2.Name = "toolStripSeparator2";
+            this.toolStripSeparator2.Size = new System.Drawing.Size(6, 25);
             // 
             // btnAbout
             // 
@@ -837,7 +837,6 @@ namespace AblPaint
             this.MainMenuStrip = this.menuStrip;
             this.MinimumSize = new System.Drawing.Size(780, 480);
             this.Name = "MainWindow";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "ABL Paint";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainWindow_FormClosing);
             this.Load += new System.EventHandler(this.MainWindow_Load);

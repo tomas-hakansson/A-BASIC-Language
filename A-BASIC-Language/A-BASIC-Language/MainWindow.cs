@@ -678,4 +678,16 @@ Type SAVE ""filename""", "Current BASIC program directory");
         Settings.Default.Save();
         toolStrip1.Visible = Settings.Default.ViewToolbar;
     }
+
+    private void loadTheImageEditorToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        var baseDir = AppContext.BaseDirectory;
+        var exePath = Path.Combine(baseDir, "AblPaint.exe");
+
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = exePath,
+            UseShellExecute = true
+        });
+    }
 }

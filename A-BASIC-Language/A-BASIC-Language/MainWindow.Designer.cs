@@ -99,6 +99,7 @@ namespace A_BASIC_Language
             this.lblUserAction = new System.Windows.Forms.ToolStripStatusLabel();
             this.terminalMatrixControl1 = new A_BASIC_Language.TerminalMatrix.TerminalMatrixControl();
             this.timer1 = new System.Windows.Forms.Timer(this.components);
+            this.loadTheImageEditorToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
@@ -194,21 +195,21 @@ namespace A_BASIC_Language
             // bouncingLineToolStripMenuItem
             // 
             this.bouncingLineToolStripMenuItem.Name = "bouncingLineToolStripMenuItem";
-            this.bouncingLineToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.bouncingLineToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
             this.bouncingLineToolStripMenuItem.Text = "Bouncing line";
             this.bouncingLineToolStripMenuItem.Click += new System.EventHandler(this.bouncingLineToolStripMenuItem_Click);
             // 
             // spaceFlightToolStripMenuItem
             // 
             this.spaceFlightToolStripMenuItem.Name = "spaceFlightToolStripMenuItem";
-            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.spaceFlightToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
             this.spaceFlightToolStripMenuItem.Text = "Space flight";
             this.spaceFlightToolStripMenuItem.Click += new System.EventHandler(this.spaceFlightToolStripMenuItem_Click);
             // 
             // sineWaveToolStripMenuItem
             // 
             this.sineWaveToolStripMenuItem.Name = "sineWaveToolStripMenuItem";
-            this.sineWaveToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.sineWaveToolStripMenuItem.Size = new System.Drawing.Size(147, 22);
             this.sineWaveToolStripMenuItem.Text = "Sine wave";
             this.sineWaveToolStripMenuItem.Click += new System.EventHandler(this.sineWaveToolStripMenuItem_Click);
             // 
@@ -282,7 +283,7 @@ namespace A_BASIC_Language
             // 
             this.typeToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.key;
             this.typeToolStripMenuItem.Name = "typeToolStripMenuItem";
-            this.typeToolStripMenuItem.Size = new System.Drawing.Size(128, 22);
+            this.typeToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.typeToolStripMenuItem.Text = "Type...";
             this.typeToolStripMenuItem.Click += new System.EventHandler(this.typeToolStripMenuItem_Click);
             // 
@@ -290,7 +291,7 @@ namespace A_BASIC_Language
             // 
             this.lineEditToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.edit16;
             this.lineEditToolStripMenuItem.Name = "lineEditToolStripMenuItem";
-            this.lineEditToolStripMenuItem.Size = new System.Drawing.Size(128, 22);
+            this.lineEditToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.lineEditToolStripMenuItem.Text = "Line edit...";
             this.lineEditToolStripMenuItem.Click += new System.EventHandler(this.lineEditToolStripMenuItem_Click);
             // 
@@ -360,21 +361,21 @@ namespace A_BASIC_Language
             this.runToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.PlayHS;
             this.runToolStripMenuItem.Name = "runToolStripMenuItem";
             this.runToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F5;
-            this.runToolStripMenuItem.Size = new System.Drawing.Size(155, 22);
+            this.runToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.runToolStripMenuItem.Text = "Run";
             this.runToolStripMenuItem.Click += new System.EventHandler(this.runToolStripMenuItem_Click);
             // 
             // toolStripMenuItem2
             // 
             this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-            this.toolStripMenuItem2.Size = new System.Drawing.Size(152, 6);
+            this.toolStripMenuItem2.Size = new System.Drawing.Size(177, 6);
             // 
             // propertiesToolStripMenuItem
             // 
             this.propertiesToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.PropertiesHS;
             this.propertiesToolStripMenuItem.Name = "propertiesToolStripMenuItem";
             this.propertiesToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.F4;
-            this.propertiesToolStripMenuItem.Size = new System.Drawing.Size(155, 22);
+            this.propertiesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.propertiesToolStripMenuItem.Text = "Properties...";
             this.propertiesToolStripMenuItem.Click += new System.EventHandler(this.propertiesToolStripMenuItem_Click);
             // 
@@ -382,7 +383,8 @@ namespace A_BASIC_Language
             // 
             this.toolsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.textEditorToolStripMenuItem,
-            this.optionsToolStripMenuItem});
+            this.optionsToolStripMenuItem,
+            this.loadTheImageEditorToolStripMenuItem});
             this.toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             this.toolsToolStripMenuItem.Size = new System.Drawing.Size(47, 20);
             this.toolsToolStripMenuItem.Text = "&Tools";
@@ -391,7 +393,7 @@ namespace A_BASIC_Language
             // 
             this.textEditorToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.TextboxHS;
             this.textEditorToolStripMenuItem.Name = "textEditorToolStripMenuItem";
-            this.textEditorToolStripMenuItem.Size = new System.Drawing.Size(138, 22);
+            this.textEditorToolStripMenuItem.Size = new System.Drawing.Size(199, 22);
             this.textEditorToolStripMenuItem.Text = "Text editor...";
             this.textEditorToolStripMenuItem.Click += new System.EventHandler(this.textEditorToolStripMenuItem_Click);
             // 
@@ -399,7 +401,7 @@ namespace A_BASIC_Language
             // 
             this.optionsToolStripMenuItem.Image = global::A_BASIC_Language.Properties.Resources.settings;
             this.optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
-            this.optionsToolStripMenuItem.Size = new System.Drawing.Size(138, 22);
+            this.optionsToolStripMenuItem.Size = new System.Drawing.Size(199, 22);
             this.optionsToolStripMenuItem.Text = "Options...";
             this.optionsToolStripMenuItem.Click += new System.EventHandler(this.optionsToolStripMenuItem_Click);
             // 
@@ -673,6 +675,13 @@ namespace A_BASIC_Language
             this.timer1.Interval = 2000;
             this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
             // 
+            // loadTheImageEditorToolStripMenuItem
+            // 
+            this.loadTheImageEditorToolStripMenuItem.Name = "loadTheImageEditorToolStripMenuItem";
+            this.loadTheImageEditorToolStripMenuItem.Size = new System.Drawing.Size(199, 22);
+            this.loadTheImageEditorToolStripMenuItem.Text = "Load the image editor...";
+            this.loadTheImageEditorToolStripMenuItem.Click += new System.EventHandler(this.loadTheImageEditorToolStripMenuItem_Click);
+            // 
             // MainWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -769,5 +778,6 @@ namespace A_BASIC_Language
         private ToolStripMenuItem bouncingLineToolStripMenuItem;
         private ToolStripMenuItem toolbarToolStripMenuItem;
         private ToolStripMenuItem currentBASICProgramDirectoryToolStripMenuItem;
+        private ToolStripMenuItem loadTheImageEditorToolStripMenuItem;
     }
 }
