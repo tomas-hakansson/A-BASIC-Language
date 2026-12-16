@@ -38,15 +38,17 @@ public partial class MainWindow : Form
     private void btnNew_Click(object sender, EventArgs e) =>
         NewMenuItem_Click(sender, e);
 
-    private void OpenMenuItem_Click(object sender, EventArgs e)
-    {
+    private void OpenMenuItem_Click(object sender, EventArgs e) =>
         OpenImage();
-    }
 
-    private void SaveMenuItem_Click(object sender, EventArgs e)
-    {
+    private void btnOpen_Click(object sender, EventArgs e) =>
+        OpenMenuItem_Click(sender, e);
+
+    private void SaveMenuItem_Click(object sender, EventArgs e) =>
         SaveImage(false);
-    }
+
+    private void btnSave_Click(object sender, EventArgs e) =>
+        SaveMenuItem_Click(sender, e);
 
     private void SaveAsMenuItem_Click(object sender, EventArgs e)
     {
@@ -68,6 +70,9 @@ public partial class MainWindow : Form
         RefreshDocument();
     }
 
+    private void btnUndo_Click(object sender, EventArgs e) =>
+        UndoMenuItem_Click(sender, e);
+
     private void RedoMenuItem_Click(object sender, EventArgs e)
     {
         if (canvas.Document == null)
@@ -77,6 +82,9 @@ public partial class MainWindow : Form
         canvas.Document.Redo();
         RefreshDocument();
     }
+
+    private void btnRedo_Click(object sender, EventArgs e) =>
+        RedoMenuItem_Click(sender, e);
 
     private void GridMenuItem_CheckedChanged(object sender, EventArgs e)
     {
@@ -321,4 +329,7 @@ public partial class MainWindow : Form
         var version = $"{v[0]}.{v[1]}";
         MessageBox.Show($@"ABL Paint version {version} by Anders Hesselbom. Icon by Vincent Le Moign.", @"About ABL Paint", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
+
+    private void btnAbout_Click(object sender, EventArgs e) =>
+        aboutToolStripMenuItem_Click(sender, e);
 }

@@ -121,6 +121,12 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="paint.ico" />
+    <None Include="Resources\Help.png" />
+    <None Include="Resources\112_ArrowReturnRight_Blue_16x16_72.png" />
+    <None Include="Resources\112_ArrowReturnLeft_Blue_16x16_72.png" />
+    <None Include="Resources\SaveAsWebPageHS.png" />
+    <None Include="Resources\saveHS.png" />
+    <None Include="Resources\openHS.png" />
     <None Include="Resources\NewDocumentHS.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
