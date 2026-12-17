@@ -291,8 +291,13 @@ public partial class MainWindow : Form
 
         if (saveAs || path == null)
         {
+            if (path == null)
+            {
+                using var x = new SuggestPathDialog();
+                x.ShowDialog(this);
+            }
+            
             var dialog = saveImageDialog;
-
             dialog.FileName = path == null ? "image.pic" : Path.GetFileName(path);
             
             if (dialog.ShowDialog(this) != DialogResult.OK)

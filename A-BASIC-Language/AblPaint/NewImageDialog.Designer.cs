@@ -66,6 +66,7 @@ namespace AblPaint
             0,
             0,
             0});
+            this.widthInput.Enter += new System.EventHandler(this.widthInput_Enter);
             // 
             // heightInput
             // 
@@ -88,6 +89,7 @@ namespace AblPaint
             0,
             0,
             0});
+            this.heightInput.Enter += new System.EventHandler(this.heightInput_Enter);
             // 
             // createButton
             // 

@@ -681,13 +681,20 @@ Type SAVE ""filename""", "Current BASIC program directory");
 
     private void loadTheImageEditorToolStripMenuItem_Click(object sender, EventArgs e)
     {
-        var baseDir = AppContext.BaseDirectory;
-        var exePath = Path.Combine(baseDir, "AblPaint.exe");
-
-        Process.Start(new ProcessStartInfo
+        try
         {
-            FileName = exePath,
-            UseShellExecute = true
-        });
+            var baseDir = AppContext.BaseDirectory;
+            var exePath = Path.Combine(baseDir, "AblPaint.exe");
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = exePath,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            _msgBox.Fail(ex.Message, "Failed to launch the image editor");
+        }
     }
 }

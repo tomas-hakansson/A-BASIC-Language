@@ -14,4 +14,10 @@ public partial class NewImageDialog : Form
 
     public int ImageHeight =>
         (int)heightInput.Value;
+
+    private void widthInput_Enter(object sender, System.EventArgs e) =>
+        widthInput.Select(0, widthInput.Text.Length);
+
+    private void heightInput_Enter(object sender, System.EventArgs e) =>
+        heightInput.Select(0, heightInput.Text.Length);
 }
