@@ -258,7 +258,20 @@ public partial class MainWindow : Form
     private void OpenImage()
     {
         canvas.FinishStroke();
-        
+
+        var path = canvas.Document?.FileName;
+
+        if (path == null)
+        {
+            using var x = new SuggestPathDialog();
+
+            if (x.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            if (x is { SelectionType: PathSelectionType.Selected, SelectedPath: not null })
+                openImageDialog.InitialDirectory = x.SelectedPath.FullName;
+        }
+
         if (openImageDialog.ShowDialog(this) != DialogResult.OK)
             return;
 
@@ -294,12 +307,27 @@ public partial class MainWindow : Form
             if (path == null)
             {
                 using var x = new SuggestPathDialog();
-                x.ShowDialog(this);
+
+                if (x.ShowDialog(this) != DialogResult.OK)
+                    return false;
+
+                if (x is { SelectionType: PathSelectionType.Selected, SelectedPath: not null })
+                    path = Path.Combine(x.SelectedPath.FullName, "image.pic");
             }
             
             var dialog = saveImageDialog;
-            dialog.FileName = path == null ? "image.pic" : Path.GetFileName(path);
-            
+
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                dialog.FileName = Path.GetFileName("image.pic");
+            }
+            else
+            {
+                var fi = new FileInfo(path);
+                dialog.InitialDirectory = fi.DirectoryName;
+                dialog.FileName = fi.Name;
+            }
+
             if (dialog.ShowDialog(this) != DialogResult.OK)
                 return false;
 
@@ -308,8 +336,8 @@ public partial class MainWindow : Form
 
         try
         {
-            PicFile.Save(path, canvas.Document.Image);
-            canvas.Document.MarkSaved(path);
+            PicFile.Save(path!, canvas.Document.Image);
+            canvas.Document.MarkSaved(path!);
             UpdateState();
             return true;
         }
