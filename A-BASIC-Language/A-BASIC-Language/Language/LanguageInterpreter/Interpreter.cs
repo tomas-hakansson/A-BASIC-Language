@@ -1188,9 +1188,10 @@ public class Interpreter
                         case "DRAW":
                         case "#DRAW-WITH-TRANSPARENCY":
                             {
-                                int? transparentIndex = p.Name == "#DRAW-WITH-TRANSPARENCY"
-                                    ? CommandInteger(_data.Pop(), "DRAW", "transparent color", 1, 16) - 1
-                                    : null;
+                                var transparentColor = p.Name == "#DRAW-WITH-TRANSPARENCY"
+                                    ? CommandInteger(_data.Pop(), "DRAW", "transparent color", 0, 16)
+                                    : 0;
+                                int? transparentIndex = transparentColor == 0 ? null : transparentColor - 1;
 
                                 var y = CommandInteger(_data.Pop(), "DRAW", "y");
                                 var x = CommandInteger(_data.Pop(), "DRAW", "x");

@@ -1228,7 +1228,7 @@ PRINT LOG(100)/LOG(10)</code></pre>
                 <h3>DRAW – draw a loaded image</h3>
                 <pre><code>DRAW imageNumber, x, y[, transparentColor]</code></pre>
                 <p>Copies the image into the graphics layer with its top-left pixel at (x, y). Coordinates are signed 32-bit whole numbers in logical screen pixels, excluding the border. Pixels outside the screen are clipped. An unloaded image number raises an error.</p>
-                <p>By default all pixels are copied. Specify an ABL color from 1 to 16 to skip every pixel of that color and let the existing graphics show through. Color 1 skips black. DRAW leaves the graphics cursor, foreground color and visibility as they were. It also works while graphics are hidden and respects FAST and SLOW. Drawing again at another position leaves the first copy in place.</p>
+                <p>Omit the transparency argument or pass 0 to copy all pixels. Specify an ABL color from 1 to 16 to skip every pixel of that color and let the existing graphics show through. Color 1 skips black. DRAW leaves the graphics cursor, foreground color and visibility as they were. It also works while graphics are hidden and respects FAST and SLOW. Drawing again at another position leaves the first copy in place.</p>
                 <pre><code>10 ILOAD 1, "logo.pic"
 20 GRAPHICS 1
 30 DRAW 1, 16, 8

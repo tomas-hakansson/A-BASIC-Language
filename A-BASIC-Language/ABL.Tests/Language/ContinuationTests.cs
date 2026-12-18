@@ -868,6 +868,10 @@ public class ContinuationTests
             Assert.AreEqual(Color.Black.ToArgb(), terminal.GraphicsPixels[10, 10]);
             Assert.AreEqual(red, terminal.GraphicsPixels[11, 10]);
             Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[10, 11]);
+            Run("DRAW 1,40,40,0");
+            for (var y = 0; y < 2; y++)
+                for (var x = 0; x < 2; x++)
+                    Assert.AreEqual(terminal.GraphicsPixels[10 + x, 10 + y], terminal.GraphicsPixels[40 + x, 40 + y]);
 
             // A new interpreter can draw from the same slot while the layer is hidden.
             Run("10 BOX 3,20,20,21,21,1\n20 DRAW 1,20,20,1\n30 DRAW 1,-1,-1", true);

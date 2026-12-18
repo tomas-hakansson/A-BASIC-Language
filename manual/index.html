@@ -422,7 +422,7 @@
             <b><a href="../index.html#draw"><code>DRAW</code></a></b><br />
             <code>DRAW imageNumber, x, y[, transparentColor]</code><br />
             Draws a loaded image at (x, y), its top-left corner in screen pixels. Off-screen pixels are clipped.
-            The optional ABL color (1–16) is skipped, so existing pixels show through. DRAW preserves the graphics cursor, foreground color and layer visibility.
+            Omit the transparency argument or pass 0 to draw all pixels. Pass an ABL color (1–16) to skip that color and show existing pixels underneath. DRAW preserves the graphics cursor, foreground color and layer visibility.
         </p>
         <p>
             <b><a href="../index.html#box"><code>BOX</code></a></b><br />
