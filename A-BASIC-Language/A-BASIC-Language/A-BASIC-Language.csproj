@@ -59,6 +59,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Extensions.cs" />
+    <Compile Include="..\AblPaint\Components\PicFile.cs">
+      <Link>Shared\PicFile.cs</Link>
+    </Compile>
+    <Compile Include="..\AblPaint\Components\PicImage.cs">
+      <Link>Shared\PicImage.cs</Link>
+    </Compile>
     <Compile Include="Gui\Dialogs\EditLineDialog.cs">
       <SubType>Form</SubType>
     </Compile>

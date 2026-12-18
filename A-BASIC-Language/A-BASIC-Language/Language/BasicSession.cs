@@ -123,6 +123,7 @@ public sealed class BasicSession
     private void ApplyReset(bool hard, IBasicTerminal terminal, Action clearProgram)
     {
         InvalidateContinuation();
+        _state.Images.Clear();
         terminal.ResetGraphics();
         terminal.ResetAppearance();
 
@@ -185,6 +186,7 @@ public sealed class BasicSession
             InvalidateContinuation();
             clearProgram();
             _state.Clear();
+            _state.Images.Clear();
             DataDirectory = null;
             ProgramFile = null;
             terminal.WriteLine(true, "Ready.");

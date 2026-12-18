@@ -386,6 +386,12 @@ public class BasicParser
                     case "PLOT":
                         ParseFixedArguments("PSET", 2, "#PSET-WITH-COLOR");
                         break;
+                    case "ILOAD":
+                        ParseFixedArguments("ILOAD", 2);
+                        break;
+                    case "DRAW":
+                        ParseFixedArguments("DRAW", 3, "#DRAW-WITH-TRANSPARENCY");
+                        break;
                     case "BOX":
                         Box();
                         break;
@@ -2028,7 +2034,7 @@ public class BasicParser
     }
 
     private static Regex StatementRegex() =>
-        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|(?:OPEN|CLOSE|READLINE|WRITELINE|READRECORD|WRITERECORD)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|GCLS|SCNCLR|SCRLOCK|SCROLL|FAST|SLOW|GRAPHICS|BOX|PSET|PLOT|LINETO|LINE|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|(?:OPEN|CLOSE|READLINE|WRITELINE|READRECORD|WRITERECORD)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|GCLS|SCNCLR|SCRLOCK|SCROLL|FAST|SLOW|GRAPHICS|BOX|PSET|PLOT|LINETO|LINE|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|(?:ILOAD|DRAW)(?![A-Z0-9$%])|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static Regex VariableRegex() =>
         new(@"\G(?<var>[A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);

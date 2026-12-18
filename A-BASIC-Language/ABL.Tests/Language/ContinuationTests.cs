@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -838,6 +838,68 @@ public class ContinuationTests
             host.Execute(command + " " + arguments);
             StringAssert.Contains(host.Terminal.Output.ToString(), "?", command + " " + arguments);
         }
+    }
+
+    [TestMethod]
+    public void ImageCommandsLoadDrawAndPreserveTheSlotOnFailedReplacement()
+    {
+        var directory = System.IO.Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+        var program = new FileInfo(Path.Combine(directory.FullName, "demo.bas"));
+        var data = directory.CreateSubdirectory("demo");
+        var picture = Path.Combine(data.FullName, "logo.pic");
+        try
+        {
+            // 2×2 pixels, row-major: black and red, then white and light gray.
+            File.WriteAllBytes(picture, new byte[] { 2, 0, 2, 0, 2, 1, 15 });
+            using var window = new MainWindow();
+            using var terminal = new TerminalMatrixControl();
+            terminal.SetResolution(Resolution.Pixels320X200Characters40X25);
+            var adapter = new TerminalAdapter(window, terminal);
+            var log = new Log(new ToolStripStatusLabel(), SystemFonts.DefaultFont);
+            var state = new RuntimeState();
+            void Run(string source, bool numbered = false)
+            {
+                var interpreter = new Interpreter(source, numbered, log, state) { GetProgramFile = () => program };
+                interpreter.Run(adapter);
+            }
+
+            Run("PSET 3,99,99:ILOAD 1,\"logo.pic\":DRAW 1,10,10");
+            var red = Color.FromArgb(136, 0, 0).ToArgb();
+            Assert.AreEqual(Color.Black.ToArgb(), terminal.GraphicsPixels[10, 10]);
+            Assert.AreEqual(red, terminal.GraphicsPixels[11, 10]);
+            Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[10, 11]);
+
+            // A new interpreter can draw from the same slot while the layer is hidden.
+            Run("10 BOX 3,20,20,21,21,1\n20 DRAW 1,20,20,1\n30 DRAW 1,-1,-1", true);
+            Assert.AreEqual(red, terminal.GraphicsPixels[20, 20]);
+            Assert.AreEqual(Color.White.ToArgb(), terminal.GraphicsPixels[20, 21]);
+            Assert.AreEqual(terminal.GraphicsPixels[21, 21], terminal.GraphicsPixels[0, 0]);
+            Assert.AreEqual(new Point(99, 99), terminal.GraphicsCursor);
+            Assert.AreEqual(3, terminal.GraphicsForegroundColor);
+            Assert.IsFalse(terminal.GraphicsEnabled);
+
+            File.WriteAllBytes(picture, new byte[] { 2, 0, 2, 0, 2, 1 });
+            Run("ILOAD 1,\"logo.pic\"");
+            Run("DRAW 1,30,30");
+            Assert.AreEqual(red, terminal.GraphicsPixels[31, 30]);
+            Assert.AreEqual(Color.Black.ToArgb(), terminal.GraphicsPixels[10, 10]);
+
+            Run("DRAW 1,2147483647,-2147483648");
+            Assert.AreEqual(red, terminal.GraphicsPixels[31, 30]);
+        }
+        finally
+        {
+            File.Delete(picture);
+            data.Delete();
+            directory.Delete();
+        }
+    }
+
+    [TestMethod]
+    public void ImageCommandsRejectInvalidArity()
+    {
+        foreach (var statement in new[] { "ILOAD 1", "ILOAD 1,\"logo.pic\",2", "DRAW 1,2", "DRAW 1,2,3,", "DRAW 1,2,3,4,5" })
+            Assert.IsFalse(new Parsing.BasicParser(statement, true).Result.Success, statement);
     }
 
     [TestMethod]
@@ -2037,6 +2099,7 @@ public class ContinuationTests
         public void ClearGraphics() { }
         public void ResetGraphics() { }
         public void PlotPixel(int x, int y, int? color = null) { }
+        public void DrawImage(AblPaint.Components.PicImage image, int x, int y, int? transparentIndex) { }
         public void DrawBox(int x1, int y1, int x2, int y2, bool filled, int? color = null) { }
         public void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null) { }
 

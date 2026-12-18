@@ -355,6 +355,43 @@ public partial class TerminalMatrixControl : UserControl
             UpdateBitmap();
     }
 
+    public void DrawImage(AblPaint.Components.PicImage image, int x, int y, int? transparentIndex)
+    {
+        var left = Math.Max(0, x);
+        var top = Math.Max(0, y);
+        var right = (int)Math.Min(PixelWidth, (long)x + image.Width);
+        var bottom = (int)Math.Min(PixelHeight, (long)y + image.Height);
+
+        if (left >= right || top >= bottom)
+            return;
+
+        var colors = new int[16];
+        
+        for (var index = 0; index < colors.Length; index++)
+            colors[index] = _palette.GetColor(index).ToArgb();
+
+        var changed = false;
+        
+        for (var row = top; row < bottom; row++)
+        {
+            var source = (row - y) * image.Width + (left - x);
+
+            for (var column = left; column < right; column++)
+            {
+                var index = image.Pixels[source++];
+
+                if (index == transparentIndex)
+                    continue;
+
+                GraphicsPixels[column, row] = colors[index];
+                changed = true;
+            }
+        }
+
+        if (changed && GraphicsEnabled)
+            UpdateBitmap();
+    }
+
     public void DrawBox(int x1, int y1, int x2, int y2, bool filled, int? color = null)
     {
         if (color.HasValue)

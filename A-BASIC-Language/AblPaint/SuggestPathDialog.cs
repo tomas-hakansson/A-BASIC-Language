@@ -188,5 +188,4 @@ public enum PathSelectionType
 {
     None,
     Selected,
-    Cancelled
 }

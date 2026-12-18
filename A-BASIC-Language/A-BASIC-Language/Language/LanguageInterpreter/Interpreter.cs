@@ -1177,6 +1177,32 @@ public class Interpreter
                                 _state.TextFiles.WriteRecord(alias, FileRecordNumber(), text);
                             }
                             break;
+                        case "ILOAD":
+                            {
+                                var name = _data.Pop() as StringValue ?? throw new InvalidOperationException("ILOAD requires a string file name.");
+                                var number = CommandInteger(_data.Pop(), "ILOAD", "image number");
+                                LoadImage(number, name.Value);
+                            }
+
+                            break;
+                        case "DRAW":
+                        case "#DRAW-WITH-TRANSPARENCY":
+                            {
+                                int? transparentIndex = p.Name == "#DRAW-WITH-TRANSPARENCY"
+                                    ? CommandInteger(_data.Pop(), "DRAW", "transparent color", 1, 16) - 1
+                                    : null;
+
+                                var y = CommandInteger(_data.Pop(), "DRAW", "y");
+                                var x = CommandInteger(_data.Pop(), "DRAW", "x");
+                                var number = CommandInteger(_data.Pop(), "DRAW", "image number");
+                                
+                                if (!_state.Images.TryGetValue(number, out var image))
+                                    throw new InvalidOperationException($"DRAW image {number} is not loaded.");
+
+                                _terminal.DrawImage(image, x, y, transparentIndex);
+                            }
+
+                            break;
                         case "BLOAD":
                         case "BLOADAT":
                             {
@@ -1622,6 +1648,28 @@ public class Interpreter
             throw new InvalidOperationException("Illegal function call: string position or length is out of range.");
 
         return (int)number;
+    }
+
+    private void LoadImage(int number, string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName) || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            !fileName.EndsWith(".pic", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("ILOAD requires a valid .pic file name.");
+
+        var programFile = GetProgramFile?.Invoke()
+            ?? throw new InvalidOperationException("Save or load a program before using ILOAD.");
+        try
+        {
+            var directory = Paths.GetProgramDataPath(programFile, create: false);
+            AblPaint.Components.PicImage image;
+            using (var file = File.OpenRead(Path.Combine(directory.FullName, fileName)))
+                image = AblPaint.Components.PicFile.Read(file);
+            _state.Images[number] = image;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            throw new InvalidOperationException("ILOAD failed: " + ex.Message, ex);
+        }
     }
 
     private void BinaryLoad(string fileName, int? start)

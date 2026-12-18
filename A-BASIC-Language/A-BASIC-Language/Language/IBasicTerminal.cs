@@ -33,6 +33,7 @@ public interface IBasicTerminal
     void ResetGraphics();
     void ClearGraphics();
     void PlotPixel(int x, int y, int? color = null);
+    void DrawImage(AblPaint.Components.PicImage image, int x, int y, int? transparentIndex);
     void DrawBox(int x1, int y1, int x2, int y2, bool filled, int? color = null);
     void DrawLine(int? x1, int? y1, int x2, int y2, int? color = null);
     void SetTextRenderLimit(int limit);

@@ -95,6 +95,8 @@
                     <tr><td><a href="#gcls">GCLS</a></td><td>Yes</td><td>Yes</td><td>Clear graphics while retaining visibility, foreground color and graphics cursor.</td></tr>
                     <tr><td><a href="#graphics">GRAPHICS</a></td><td>Yes</td><td>Yes</td><td>Show or hide the graphics layer, optionally clearing it when enabled.</td></tr>
                     <tr><td><a href="#resolution-functions">TRES(axis) / GRES(axis)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read the current text or pixel dimensions; axis 0 selects width and 1 selects height.</td></tr>
+                    <tr><td><a href="#iload">ILOAD</a></td><td>Yes</td><td>Yes</td><td>Load an AblPaint image into a numbered slot.</td></tr>
+                    <tr><td><a href="#draw">DRAW</a></td><td>Yes</td><td>Yes</td><td>Copy a loaded image onto the graphics layer.</td></tr>
                     <tr><td><a href="#box">BOX</a></td><td>Yes</td><td>Yes</td><td>Draw an outlined or filled rectangle without moving the graphics cursor.</td></tr>
                     <tr><td><a href="#line">LINE / LINETO</a></td><td>Yes</td><td>Yes</td><td>Draw a line and update the graphics cursor and optional foreground color.</td></tr>
                     <tr><td><a href="#pset">PSET / PLOT</a></td><td>Yes</td><td>Yes</td><td>Draw one pixel and update the graphics cursor and optional foreground color.</td></tr>
@@ -1216,6 +1218,22 @@ PRINT LOG(100)/LOG(10)</code></pre>
 40 LINETO 150,50</code></pre>
                 <p>After clearing, LINETO still starts at (100, 100) and draws in color 3.</p>
             </article>
+            <article id="iload">
+                <h3>ILOAD – load an image</h3>
+                <pre><code>ILOAD imageNumber, filename$</code></pre>
+                <p>Loads an AblPaint <code>.pic</code> file into a numbered slot. Save or load a BASIC program first and place the image in that program's data folder. For example, put <code>logo.pic</code> in the <code>demo</code> folder beside <code>demo.bas</code>. Include the <code>.pic</code> extension in the file name.</p>
+                <p>Image numbers are signed 32-bit whole numbers. Loading into an occupied slot replaces the image after the entire file has been validated. A missing, unreadable or invalid file raises an error and preserves the previous image. Loaded images are available to direct commands and programs, persist across RUN and are released by NEW or RESET.</p>
+            </article>
+            <article id="draw">
+                <h3>DRAW – draw a loaded image</h3>
+                <pre><code>DRAW imageNumber, x, y[, transparentColor]</code></pre>
+                <p>Copies the image into the graphics layer with its top-left pixel at (x, y). Coordinates are signed 32-bit whole numbers in logical screen pixels, excluding the border. Pixels outside the screen are clipped. An unloaded image number raises an error.</p>
+                <p>By default all pixels are copied. Specify an ABL color from 1 to 16 to skip every pixel of that color and let the existing graphics show through. Color 1 skips black. DRAW leaves the graphics cursor, foreground color and visibility as they were. It also works while graphics are hidden and respects FAST and SLOW. Drawing again at another position leaves the first copy in place.</p>
+                <pre><code>10 ILOAD 1, "logo.pic"
+20 GRAPHICS 1
+30 DRAW 1, 16, 8
+40 DRAW 1, 120, 8, 1</code></pre>
+            </article>
             <article id="box">
                 <h3>BOX – draw a rectangle</h3>
                 <pre><code>BOX x1, y1, x2, y2
@@ -1304,7 +1322,7 @@ SLOW</code></pre>
             <h3>Clearing, reset and resolution changes</h3>
             <p>CLS without a resolution change and text scrolling leave graphics intact. RESET SOFT and RESET HARD clear and disable graphics, restore the graphics foreground color to 2, and return the graphics cursor to (0, 0). Use <a href="#gcls">GCLS</a> to clear the graphics layer while retaining its visibility, foreground color and cursor, or GRAPHICS 1,1 to clear and enable it.</p>
             <p>Resolution changes preserve or clear graphics in the same way as text. A preserving change keeps pixels at the same coordinates, crops them when shrinking, and leaves newly added space transparent when enlarging. A clearing change clears the graphics layer. Resolution changes retain the graphics visibility setting.</p>
-            <p>Individual pixel drawing is currently supported. Further vector drawing commands such as LINE, DRAW and CIRCLE are not yet implemented.</p>
+            <p>Use <a href="#iload">ILOAD</a> and <a href="#draw">DRAW</a> to display images created in AblPaint.</p>
         </section>
         <section id="limits">
             <h2>13. Scope and compatibility</h2>
@@ -1314,7 +1332,7 @@ SLOW</code></pre>
                 <li>DATA and READ require numbered program lines. DATA supports numeric and quoted string literals; RESTORE resets to the beginning and does not accept a line number.</li>
                 <li>WHILE/WEND, DO/LOOP, multiline IF blocks, ELSEIF and SELECT CASE are not supported.</li>
                 <li>MERGE, DELETE, EDIT and CLEAR are not implemented terminal commands. Delete a line with a number on its own, clear the entire program with NEW, or renumber it with <a href="#renumber">RENUMBER</a>. Use <a href="#cont">CONT</a> to resume a program paused by STOP or Ctrl+C.</li>
-                <li>High resolution graphics support <a href="#graphics">GRAPHICS</a> and <a href="#pset">PSET / PLOT</a> for drawing individual pixels and <a href="#line">LINE / LINETO</a> for drawing lines and <a href="#box">BOX</a> for outlined or filled rectangles on an independent graphics layer. DRAW and CIRCLE are not implemented. SOUND, BEEP and LOCATE are not implemented. COLOR supports background, text, border, and graphics foreground colors.</li>
+                <li>High resolution graphics support <a href="#graphics">GRAPHICS</a> and <a href="#pset">PSET / PLOT</a> for drawing individual pixels and <a href="#line">LINE / LINETO</a> for drawing lines and <a href="#box">BOX</a> for outlined or filled rectangles and <a href="#draw">DRAW</a> for loaded images on an independent graphics layer. CIRCLE is not implemented. SOUND, BEEP and LOCATE are not implemented. COLOR supports background, text, border, and graphics foreground colors.</li>
                 <li>No BASIC file handling with OPEN, CLOSE, PRINT# or INPUT#.</li>
                 <li>No implemented machine code, networking, process or system commands in the language.</li>
                 <li><a href="#datediff">DATEDIFF() – difference between dates</a></li>

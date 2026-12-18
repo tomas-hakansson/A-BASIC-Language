@@ -1,5 +1,4 @@
-﻿#nullable enable
-using System;
+﻿using System;
 using System.Windows.Forms;
 using A_BASIC_Language.TerminalMatrix;
 
@@ -13,6 +12,7 @@ public partial class EditLineDialog : Form
 
     public EditLineDialog()
     {
+        Code = "";
         InitializeComponent();
     }
 

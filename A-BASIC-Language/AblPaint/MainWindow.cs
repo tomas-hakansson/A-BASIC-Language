@@ -1,4 +1,3 @@
-#nullable enable
 using AblPaint.Components;
 using System;
 using System.Diagnostics;
@@ -221,7 +220,7 @@ public partial class MainWindow : Form
         if (canvas.Document == null)
             return;
 
-        Text = $@"ABL Paint - {(canvas.Document.IsDirty ? "* " : "")}{(canvas.Document.FileName == null ? "Untitled" : Path.GetFileName(canvas.Document.FileName))}";
+        Text = $@"ABL Paint - {(canvas.Document.FileName == null ? "Untitled" : Path.GetFileName(canvas.Document.FileName))}{(canvas.Document.IsDirty ? "* " : "")}";
         undo.Enabled = canvas.Document.CanUndo; redo.Enabled = canvas.Document.CanRedo; UpdateStatus();
     }
 

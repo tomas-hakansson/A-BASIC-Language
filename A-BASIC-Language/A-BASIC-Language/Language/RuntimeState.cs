@@ -12,6 +12,7 @@ public sealed class RuntimeState
     public Dictionary<string, AblFunctionDefinition> Functions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public int DataPointer { get; set; }
     internal TextFiles TextFiles { get; } = new();
+    internal Dictionary<int, AblPaint.Components.PicImage> Images { get; } = new();
     internal byte[] Memory { get; } = new byte[ushort.MaxValue + 1];
 
     public void Clear()

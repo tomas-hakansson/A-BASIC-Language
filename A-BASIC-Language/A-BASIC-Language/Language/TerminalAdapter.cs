@@ -77,6 +77,9 @@ public sealed class TerminalAdapter : IBasicTerminal
     public void ResetGraphics() =>
         _terminal.ResetGraphics();
 
+    public void DrawImage(AblPaint.Components.PicImage image, int x, int y, int? transparentIndex) =>
+        _terminal.DrawImage(image, x, y, transparentIndex);
+
     public void DrawBox(int x1, int y1, int x2, int y2, bool filled, int? color = null) =>
         _terminal.DrawBox(x1, y1, x2, y2, filled, color);
 

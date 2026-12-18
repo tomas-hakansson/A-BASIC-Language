@@ -413,6 +413,18 @@
             ON is the default. With SCROLL 1, pauses text output after 24 screen rows and shows "More... (<i>Current time</i>)"" on the last row. Press any key to continue, or Ctrl+C to cancel. During program execution, Ctrl+C clears the message, finishes the current output operation and pauses with User break.; CONT resumes from the next instruction with paging enabled again. In direct mode and LIST, it cancels output with User interrupt. OFF allows continuous scrolling. SCROLL 0 ignores this setting but retains it for SCROLL 1.
         </p>
         <p>
+            <b><a href="../index.html#iload"><code>ILOAD</code></a></b><br />
+            <code>ILOAD imageNumber, filename$</code><br />
+            Loads a <code>.pic</code> file from the saved program's data folder into a numbered image slot. Include the extension.
+            A failed load preserves the previous image in that slot. Images persist across RUN and are released by NEW or RESET.
+        </p>
+        <p>
+            <b><a href="../index.html#draw"><code>DRAW</code></a></b><br />
+            <code>DRAW imageNumber, x, y[, transparentColor]</code><br />
+            Draws a loaded image at (x, y), its top-left corner in screen pixels. Off-screen pixels are clipped.
+            The optional ABL color (1–16) is skipped, so existing pixels show through. DRAW preserves the graphics cursor, foreground color and layer visibility.
+        </p>
+        <p>
             <b><a href="../index.html#box"><code>BOX</code></a></b><br />
             <code>BOX x1, y1, x2, y2</code><br />
             <code>BOX x1, y1, x2, y2, filled</code><br />

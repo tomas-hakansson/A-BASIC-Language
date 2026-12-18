@@ -11,7 +11,9 @@ internal static class Program
     private static readonly Stopwatch ApplicationClock = Stopwatch.StartNew();
 
     // Initialize the monotonic clock before Main, rather than at the first TIMER call.
-    static Program() { }
+    static Program()
+    {
+    }
 
     internal static double ElapsedMilliseconds => ApplicationClock.Elapsed.TotalMilliseconds;
 
@@ -20,6 +22,7 @@ internal static class Program
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+
         try
         {
             var startup = StartupOptions.Parse(args);
@@ -27,7 +30,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "ABL startup failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, @"ABL startup failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Environment.ExitCode = 1;
         }
     }
@@ -49,17 +52,17 @@ internal sealed class StartupOptions
         if (args.Length == 0)
             return null;
 
-        if (args.Length != 2 ||
-            (!args[0].Equals("-run", StringComparison.OrdinalIgnoreCase) &&
-             !args[0].Equals("-load", StringComparison.OrdinalIgnoreCase)))
+        if (args.Length != 2 || (!args[0].Equals("-run", StringComparison.OrdinalIgnoreCase) && !args[0].Equals("-load", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("Use ABL -run \"folder\\program.bas\" or ABL -load \"folder\\program.bas\". Supply exactly one option and a path; quote paths containing spaces.");
 
         var path = args[1];
+
         if (string.IsNullOrWhiteSpace(path) || !Path.GetExtension(path).Equals(".bas", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Supply a relative or absolute path to a .bas file, for example \"folder\\program.bas\".");
 
         // Resolve relative paths against the working directory before configuring program folders.
         var file = new FileInfo(Path.GetFullPath(path));
+
         if (!file.Exists)
             throw new FileNotFoundException($"BASIC program not found: {file.FullName}\nCheck the path or copy the .bas file to this location, then start ABL again.");
 
