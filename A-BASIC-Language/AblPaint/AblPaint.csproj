@@ -48,6 +48,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Components\PaintDocument.cs" />
+    <Compile Include="Components\ImageImport.cs" />
     <Compile Include="Components\PicFile.cs" />
     <Compile Include="Components\PicImage.cs" />
     <Compile Include="MainWindow.cs">

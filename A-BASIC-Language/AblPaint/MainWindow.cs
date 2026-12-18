@@ -51,15 +51,11 @@ public partial class MainWindow : Form
     private void btnSave_Click(object sender, EventArgs e) =>
         SaveMenuItem_Click(sender, e);
 
-    private void SaveAsMenuItem_Click(object sender, EventArgs e)
-    {
+    private void SaveAsMenuItem_Click(object sender, EventArgs e) =>
         SaveImage(true);
-    }
 
-    private void ExitMenuItem_Click(object sender, EventArgs e)
-    {
+    private void ExitMenuItem_Click(object sender, EventArgs e) =>
         Close();
-    }
     
     private void UndoMenuItem_Click(object sender, EventArgs e)
     {
@@ -93,15 +89,11 @@ public partial class MainWindow : Form
         canvas.Invalidate();
     }
 
-    private void ZoomInMenuItem_Click(object sender, EventArgs e)
-    {
+    private void ZoomInMenuItem_Click(object sender, EventArgs e) =>
         StepZoom(1, CenterAnchor());
-    }
 
-    private void ZoomOutMenuItem_Click(object sender, EventArgs e)
-    {
+    private void ZoomOutMenuItem_Click(object sender, EventArgs e) =>
         StepZoom(-1, CenterAnchor());
-    }
 
     private void ToolButton_CheckedChanged(object sender, EventArgs e)
     {
@@ -167,10 +159,8 @@ public partial class MainWindow : Form
         e.Cancel = canvas.Document != null && !ConfirmDiscard();
     }
 
-    private Point CenterAnchor()
-    {
-        return new Point(viewport.ClientSize.Width / 2, viewport.ClientSize.Height / 2);
-    }
+    private Point CenterAnchor() =>
+        new(viewport.ClientSize.Width / 2, viewport.ClientSize.Height / 2);
     
     private void StepZoom(int direction, Point anchor)
     {
@@ -402,5 +392,33 @@ public partial class MainWindow : Form
         {
             ShowError("Could not export the image", ex);
         }
+    }
+
+    private void importToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        canvas.FinishStroke();
+        if (importImageDialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        PicImage image;
+        try
+        {
+            using var stream = File.OpenRead(importImageDialog.FileName);
+            image = ImageImport.Read(stream, PaintCanvas.Palette.GetColor(canvas.Background));
+        }
+        catch (Exception ex) when (ex is ArgumentException or ExternalException or InvalidDataException
+            or IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            ShowError("Could not import the image", ex);
+            return;
+        }
+
+        if (!ConfirmDiscard())
+            return;
+
+        canvas.Document = new PaintDocument(image, unsaved: true);
+        viewport.AutoScrollPosition = Point.Empty;
+        _pointer = Point.Empty;
+        RefreshDocument();
     }
 }

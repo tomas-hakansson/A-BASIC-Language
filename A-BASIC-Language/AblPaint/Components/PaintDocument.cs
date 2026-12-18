@@ -21,12 +21,12 @@ public sealed class PaintDocument
     public bool IsDirty =>
         _saved == null || Image.Width != _saved.Width || Image.Height != _saved.Height || !Image.Pixels.SequenceEqual(_saved.Pixels);
 
-    public PaintDocument(PicImage image, string? fileName = null)
+    public PaintDocument(PicImage image, string? fileName = null, bool unsaved = false)
     {
         Image = image;
         FileName = fileName;
         _history.Add(image.Clone());
-        _saved = image.Clone();
+        _saved = unsaved ? null : image.Clone();
     }
 
     public void Commit()
