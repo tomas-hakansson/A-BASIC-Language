@@ -6,6 +6,9 @@ namespace AblPaint
 
         protected override void Dispose(bool disposing)
         {
+            if (disposing)
+                exportImageDialog?.Dispose();
+
             if (disposing && (components != null))
             {
                 components.Dispose();
@@ -24,6 +27,7 @@ namespace AblPaint
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainWindow));
             this.openImageDialog = new System.Windows.Forms.OpenFileDialog();
             this.saveImageDialog = new System.Windows.Forms.SaveFileDialog();
+            this.exportImageDialog = new System.Windows.Forms.SaveFileDialog();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
             this.fileMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.newMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -83,6 +87,8 @@ namespace AblPaint
             this.btnRedo = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.btnAbout = new System.Windows.Forms.ToolStripButton();
+            this.exportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
             this.menuStrip.SuspendLayout();
             this.viewport.SuspendLayout();
             this.toolsPanel.SuspendLayout();
@@ -102,6 +108,13 @@ namespace AblPaint
             this.saveImageDialog.FileName = "image.pic";
             this.saveImageDialog.Filter = "ABL Images (*.pic)|*.pic";
             this.saveImageDialog.Title = "Save Image";
+            //
+            // exportImageDialog
+            //
+            this.exportImageDialog.DefaultExt = "png";
+            this.exportImageDialog.Filter = "PNG Images (*.png)|*.png";
+            this.exportImageDialog.RestoreDirectory = true;
+            this.exportImageDialog.Title = "Export PNG";
             // 
             // menuStrip
             // 
@@ -123,6 +136,8 @@ namespace AblPaint
             this.saveMenuItem,
             this.saveAsMenuItem,
             this.fileSeparator,
+            this.exportToolStripMenuItem,
+            this.toolStripMenuItem1,
             this.exitMenuItem});
             this.fileMenuItem.Name = "fileMenuItem";
             this.fileMenuItem.Size = new System.Drawing.Size(37, 20);
@@ -822,6 +837,18 @@ namespace AblPaint
             this.btnAbout.Text = "About...";
             this.btnAbout.Click += new System.EventHandler(this.btnAbout_Click);
             // 
+            // exportToolStripMenuItem
+            // 
+            this.exportToolStripMenuItem.Name = "exportToolStripMenuItem";
+            this.exportToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.exportToolStripMenuItem.Text = "Export...";
+            this.exportToolStripMenuItem.Click += new System.EventHandler(this.exportToolStripMenuItem_Click);
+            // 
+            // toolStripMenuItem1
+            // 
+            this.toolStripMenuItem1.Name = "toolStripMenuItem1";
+            this.toolStripMenuItem1.Size = new System.Drawing.Size(192, 6);
+            // 
             // MainWindow
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -908,6 +935,7 @@ namespace AblPaint
         private System.Windows.Forms.ToolStripStatusLabel status;
         private System.Windows.Forms.OpenFileDialog openImageDialog;
         private System.Windows.Forms.SaveFileDialog saveImageDialog;
+        private System.Windows.Forms.SaveFileDialog exportImageDialog;
         private System.Windows.Forms.ToolStripMenuItem helpToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
         private System.Windows.Forms.ToolStrip toolStrip1;
@@ -919,5 +947,7 @@ namespace AblPaint
         private System.Windows.Forms.ToolStripButton btnRedo;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripButton btnAbout;
+        private System.Windows.Forms.ToolStripMenuItem exportToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator toolStripMenuItem1;
     }
 }

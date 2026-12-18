@@ -2,8 +2,10 @@ using AblPaint.Components;
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace AblPaint;
@@ -364,4 +366,41 @@ public partial class MainWindow : Form
 
     private void btnAbout_Click(object sender, EventArgs e) =>
         aboutToolStripMenuItem_Click(sender, e);
+
+    private void exportToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+        var document = canvas.Document;
+
+        if (document == null)
+            return;
+
+        canvas.FinishStroke();
+
+        exportImageDialog.FileName = document.FileName == null
+            ? "image.png"
+            : Path.ChangeExtension(Path.GetFileName(document.FileName), ".png");
+
+        if (exportImageDialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            var image = document.Image;
+            using var bitmap = new Bitmap(image.Width, image.Height, PixelFormat.Format24bppRgb);
+
+            for (var y = 0; y < image.Height; y++)
+            {
+                for (var x = 0; x < image.Width; x++)
+                {
+                    bitmap.SetPixel(x, y, PaintCanvas.Palette.GetColor(image.Pixels[y * image.Width + x]));
+                }
+            }
+
+            bitmap.Save(exportImageDialog.FileName, ImageFormat.Png);
+        }
+        catch (Exception ex) when (ex is ExternalException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            ShowError("Could not export the image", ex);
+        }
+    }
 }
