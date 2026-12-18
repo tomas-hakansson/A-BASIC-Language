@@ -17,6 +17,7 @@ internal static class ImageImport
     public static PicImage Read(Stream stream, Color background)
     {
         using var source = Image.FromStream(stream, useEmbeddedColorManagement: true, validateImageData: true);
+
         if (source.RawFormat.Guid != ImageFormat.Png.Guid && source.RawFormat.Guid != ImageFormat.Jpeg.Guid)
             throw new InvalidDataException("Select a PNG or JPEG image.");
 
@@ -27,14 +28,14 @@ internal static class ImageImport
 
         using var resized = new Bitmap(width, height, PixelFormat.Format24bppRgb);
         using (var graphics = Graphics.FromImage(resized))
+
         using (var sampling = new ImageAttributes())
         {
             graphics.Clear(background);
             graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
             graphics.PixelOffsetMode = PixelOffsetMode.Half;
             sampling.SetWrapMode(WrapMode.TileFlipXY);
-            graphics.DrawImage(source, new Rectangle(0, 0, width, height),
-                0, 0, source.Width, source.Height, GraphicsUnit.Pixel, sampling);
+            graphics.DrawImage(source, new Rectangle(0, 0, width, height), 0, 0, source.Width, source.Height, GraphicsUnit.Pixel, sampling);
         }
 
         return Quantize(resized);
@@ -89,10 +90,12 @@ internal static class ImageImport
         {
             var direction = y % 2 == 0 ? 1 : -1;
             var start = direction == 1 ? 0 : width - 1;
+
             for (var x = start; x >= 0 && x < width; x += direction)
             {
                 var index = y * width + x;
                 var originalColor = Nearest(sourceLab[index], paletteLab, out var distance);
+
                 if (distance <= NearPaletteDistance * NearPaletteDistance)
                 {
                     // Keep palette-colored areas clean, even next to dithered pixels.
@@ -117,6 +120,7 @@ internal static class ImageImport
                         return;
 
                     var target = targetY * width + targetX;
+
                     if ((sourceLab[target] - sourceLab[index]).LengthSquared <= EdgeDistance * EdgeDistance)
                         errors[target] += error * weight;
                 }
@@ -130,9 +134,11 @@ internal static class ImageImport
     {
         byte best = 0;
         distance = double.PositiveInfinity;
+
         for (byte index = 0; index < palette.Length; index++)
         {
             var candidate = (color - palette[index]).LengthSquared;
+
             if (candidate < distance)
             {
                 best = index;
@@ -157,6 +163,7 @@ internal static class ImageImport
         var l = Math.Pow(0.4122214708 * rgb.X + 0.5363325363 * rgb.Y + 0.0514459929 * rgb.Z, 1.0 / 3);
         var m = Math.Pow(0.2119034982 * rgb.X + 0.6806995451 * rgb.Y + 0.1073969566 * rgb.Z, 1.0 / 3);
         var s = Math.Pow(0.0883024619 * rgb.X + 0.2817188376 * rgb.Y + 0.6299787005 * rgb.Z, 1.0 / 3);
+
         return new Channels(
             0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
             1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
@@ -172,10 +179,15 @@ internal static class ImageImport
 
         public Channels Clamp() => new(ClampChannel(X), ClampChannel(Y), ClampChannel(Z));
 
-        private static double ClampChannel(double value) => Math.Max(0, Math.Min(1, value));
+        private static double ClampChannel(double value) =>
+            Math.Max(0, Math.Min(1, value));
 
-        public static Channels operator +(Channels a, Channels b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
-        public static Channels operator -(Channels a, Channels b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+        public static Channels operator +(Channels a, Channels b) =>
+            new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+
+        public static Channels operator -(Channels a, Channels b) =>
+            new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+
         public static Channels operator *(Channels color, double weight) =>
             new(color.X * weight, color.Y * weight, color.Z * weight);
     }
