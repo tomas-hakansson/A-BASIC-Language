@@ -476,12 +476,12 @@ public partial class MainWindow : Form
             _ => throw new ArgumentOutOfRangeException()
         };
 
-        var ratio = importRatioDialog.Ratio;
-        var maxWidth = importRatioDialog.MaximumWidth;
-        var maxHeight = importRatioDialog.MaximumHeight;
-
         if (importRatioDialog.ShowDialog(this) != DialogResult.OK)
             return;
+
+        var ratioIndex = (int)importRatioDialog.Ratio;
+        var ratio = _pixelRatios[ratioIndex];
+        var maximumSize = new Size(importRatioDialog.MaximumWidth, importRatioDialog.MaximumHeight);
 
         if (importImageDialog.ShowDialog(this) != DialogResult.OK)
             return;
@@ -491,7 +491,7 @@ public partial class MainWindow : Form
         try
         {
             using var stream = File.OpenRead(importImageDialog.FileName);
-            image = ImageImport.Read(stream, PaintCanvas.Palette.GetColor(canvas.Background));
+            image = ImageImport.Read(stream, PaintCanvas.Palette.GetColor(canvas.Background), ratio, maximumSize);
         }
         catch (Exception ex) when (ex is ArgumentException or ExternalException or InvalidDataException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -503,6 +503,7 @@ public partial class MainWindow : Form
             return;
 
         canvas.Document = new PaintDocument(image, unsaved: true);
+        pixelRatioBox.SelectedIndex = ratioIndex;
         viewport.AutoScrollPosition = Point.Empty;
         _pointer = Point.Empty;
         RefreshDocument();

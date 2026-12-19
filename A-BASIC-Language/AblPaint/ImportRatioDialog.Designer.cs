@@ -190,6 +190,7 @@
             this.MinimizeBox = false;
             this.Name = "ImportRatioDialog";
             this.ShowInTaskbar = false;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Import ratio and size";
             this.Load += new System.EventHandler(this.ImportRatioDialog_Load);
             ((System.ComponentModel.ISupportInitialize)(this.widthInput)).EndInit();

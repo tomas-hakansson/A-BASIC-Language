@@ -14,7 +14,7 @@ internal static class ImageImport
     private const double EdgeDistance = 0.13;
     private static readonly double[] LinearChannel = Enumerable.Range(0, 256).Select(ToLinear).ToArray();
 
-    public static PicImage Read(Stream stream, Color background)
+    public static PicImage Read(Stream stream, Color background, Size pixelRatio, Size maximumSize)
     {
         using var source = Image.FromStream(stream, useEmbeddedColorManagement: true, validateImageData: true);
 
@@ -22,9 +22,12 @@ internal static class ImageImport
             throw new InvalidDataException("Select a PNG or JPEG image.");
 
         ApplyOrientation(source);
-        var scale = Math.Min(1, Math.Min(640.0 / source.Width, 200.0 / source.Height));
-        var width = Math.Max(1, (int)Math.Round(source.Width * scale));
-        var height = Math.Max(1, (int)Math.Round(source.Height * scale));
+        // Convert square source pixels to the selected display pixel shape before fitting the PIC limits.
+        var logicalWidth = source.Width / (double)pixelRatio.Width;
+        var logicalHeight = source.Height / (double)pixelRatio.Height;
+        var scale = Math.Min(1, Math.Min(maximumSize.Width / logicalWidth, maximumSize.Height / logicalHeight));
+        var width = Math.Max(1, (int)Math.Round(logicalWidth * scale));
+        var height = Math.Max(1, (int)Math.Round(logicalHeight * scale));
 
         using var resized = new Bitmap(width, height, PixelFormat.Format24bppRgb);
         using (var graphics = Graphics.FromImage(resized))
