@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Globalization;
+using System.IO;
 using A_BASIC_Language.Language.ValueTypes;
 using System.Text.RegularExpressions;
 using System.Text;
@@ -257,7 +258,7 @@ public class BasicParser
 
             if (match != null)
             {
-                var statement = match.Value.ToUpper();
+                var statement = match.Value.ToUpperInvariant();
                 if (statement != "GO")
                 {
                     //Note: Since 'GO' is ambiguous and can be either Go or GOTO we handle this differently.
@@ -267,6 +268,12 @@ public class BasicParser
 
                 switch (statement)
                 {
+                    case "USING":
+                        Using();
+                        break;
+                    case "GETOBJECT":
+                        GetObject();
+                        break;
                     case "RESTORE":
                         Generate(new AblProcedure("RESTORE"));
                         break;
@@ -1000,6 +1007,48 @@ public class BasicParser
 
     private void ParseError(string message) =>
         _parseErrors.Add((_index, FormatDiagnostic(message)));
+
+    private void Using()
+    {
+        if (Result.ExpansionModule.HasValue)
+            throw new InvalidOperationException("Only one USING statement is allowed per program.");
+
+        if (!AString(out var name) || !AtStatementEnd() || string.IsNullOrWhiteSpace(name) ||
+            name != name.Trim() || name.EndsWith(".", StringComparison.Ordinal) ||
+            name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
+            name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            throw new InvalidOperationException("USING requires a quoted DLL file name without a path or .dll extension.");
+        }
+
+        Result.ExpansionModule = (name + ".dll", _currentLabel);
+    }
+
+    private void GetObject()
+    {
+        if (!AString(out var className) || string.IsNullOrWhiteSpace(className) || !Maybe(','))
+            throw new InvalidOperationException("GETOBJECT requires a quoted class name followed by a comma.");
+
+        var variable = ReadObjectVariable("GETOBJECT");
+        if (!AtStatementEnd())
+            throw new InvalidOperationException("Unexpected text after GETOBJECT variable.");
+
+        Generate(new AblString(className), new AblString(variable), new AblProcedure("GETOBJECT"));
+    }
+
+    private string ReadObjectVariable(string operation)
+    {
+        var variable = VariableRegex().Match(_source, _index);
+        if (!variable.Success || _index + variable.Length >= _source.Length ||
+            _source[_index + variable.Length] != '@')
+        {
+            throw new InvalidOperationException($"{operation} requires an @ variable.");
+        }
+
+        _index += variable.Length + 1;
+        SkipWhitespace();
+        return variable.Value + "@";
+    }
 
     private string FormatDiagnostic(string message, int? position = null)
     {
@@ -1750,7 +1799,7 @@ public class BasicParser
         }
 
         //Note: If function
-        Regex regex = new(@"\G(?<fun>(?:EOF|RECORDCOUNT)(?=[ \t]*\()|(?:DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$)(?=[ \t]*\()|ROUND(?=[ \t]*\()|TIMER(?=[ \t]*\()|(?:TRES|GRES)(?=[ \t]*\()|CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        Regex regex = new(@"\G(?<fun>(?:EXECUTE|EOF|RECORDCOUNT)(?=[ \t]*\()|(?:DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$)(?=[ \t]*\()|ROUND(?=[ \t]*\()|TIMER(?=[ \t]*\()|(?:TRES|GRES)(?=[ \t]*\()|CHARAT(?=[ \t]*\()|KEYDOWN(?=[ \t]*\()|INKEY\$(?![A-Z0-9$%])|GET(?![A-Z0-9$%])|BLOCKSPRITECOLLIDE(?=[ \t]*\()|BLOCKSPRITEX(?=[ \t]*\()|BLOCKSPRITEY(?=[ \t]*\()|DATAPOINTER|ABS|ASC|ATN|CHR\$|COS|EXP|INT|LEFT\$|LEN|LOG|MID\$|PEEK(?=[ \t]*\()|RND|RIGHT\$|SGN|SIN|SQR|SRND(?=[ \t]*\()|STR\$|TAB|TAN|VAL)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var isFunction = regex.Match(_source, _index);
 
         if (isFunction.Success) //e.g. sqr(n)
@@ -1791,6 +1840,18 @@ public class BasicParser
                 Generate(new AblString(FileAlias()));
                 if (!Maybe(')')) throw new InvalidOperationException("Expected closing parenthesis after file alias.");
                 Generate(new AblProcedure("#FILE-" + functionName));
+                return;
+            }
+
+            if (functionName == "EXECUTE")
+            {
+                var variable = ReadObjectVariable("EXECUTE");
+                if (!Maybe(','))
+                    throw new InvalidOperationException("Expected a comma after the EXECUTE object variable.");
+                Expression();
+                if (!Maybe(')'))
+                    throw new InvalidOperationException("Expected closing parenthesis after the EXECUTE string argument.");
+                Generate(new AblString(variable), new AblProcedure("EXECUTE"));
                 return;
             }
 
@@ -2034,7 +2095,7 @@ public class BasicParser
     }
 
     private static Regex StatementRegex() =>
-        new(@"\G(?<statement>(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|(?:OPEN|CLOSE|READLINE|WRITELINE|READRECORD|WRITERECORD)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|GCLS|SCNCLR|SCRLOCK|SCROLL|FAST|SLOW|GRAPHICS|BOX|PSET|PLOT|LINETO|LINE|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|(?:ILOAD|DRAW)(?![A-Z0-9$%])|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new(@"\G(?<statement>(?:USING|GETOBJECT)(?![A-Z0-9$%@])|(?:DIRECTORY|DIR|CATALOG)(?![A-Z0-9$%])|(?:OPEN|CLOSE|READLINE|WRITELINE|READRECORD|WRITERECORD)(?![A-Z0-9$%])|RESTORE|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|IF|GETKEY(?![A-Z0-9$%])|INPUT|LET|(?:PRINTAT|CREATEBLOCKSPRITE|MOVEBLOCKSPRITE|RELMOVEBLOCKSPRITE|DELETEBLOCKSPRITE)(?![A-Z0-9$%])|PRINT|\?|(?:CLS|GCLS|SCNCLR|SCRLOCK|SCROLL|FAST|SLOW|GRAPHICS|BOX|PSET|PLOT|LINETO|LINE|SLEEP|CURSOR|RESET|RENUMBER|LOAD)(?![A-Z0-9$%])|WINDOW|COLOR|(?:ILOAD|DRAW)(?![A-Z0-9$%])|BLOAD(?![A-Z0-9$%])|BSAVE(?![A-Z0-9$%])|POKE(?![A-Z0-9$%])|RANDOMIZE|RETURN|REM|SAVE|STOP)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static Regex VariableRegex() =>
         new(@"\G(?<var>[A-Za-z][A-Za-z0-9]*)", RegexOptions.CultureInvariant);

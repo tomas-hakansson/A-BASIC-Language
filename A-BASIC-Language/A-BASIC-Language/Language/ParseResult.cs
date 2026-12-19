@@ -9,6 +9,7 @@ namespace A_BASIC_Language.Language;
 public class ParseResult
 {
     internal Dictionary<int, string> SourceLines { get; } = new();
+    internal (string FileName, int LineNumber)? ExpansionModule { get; set; }
     public List<string> Errors { get; } = [];
     public bool Success { get; set; } = false;
     public InstructionList EvalValues { get; set; } = [];

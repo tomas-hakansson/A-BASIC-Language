@@ -596,7 +596,12 @@
     <None Include="Resources\key.png" />
     <Content Include="Resources\settings.png" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\ABLExpansion\ABLExpansion.csproj">
+      <Project>{231c1c34-a9ec-44f0-9a14-af21adbf2b80}</Project>
+      <Name>ABLExpansion</Name>
+    </ProjectReference>
+  </ItemGroup>
   <ItemGroup>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -42,6 +42,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\bin\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\bin\Release\A-BASIC-Language.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\bin\Release\ABLExpansion.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\AblPaint\bin\Release\AblPaint.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\AblPaint\bin\Release\AblPaint.exe.config"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\Games\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

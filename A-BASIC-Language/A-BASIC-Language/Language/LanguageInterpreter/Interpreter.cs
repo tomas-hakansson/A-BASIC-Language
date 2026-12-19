@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Threading;
 using A_BASIC_Language.IO;
 using A_BASIC_Language.Language.InterpreterImplementations;
@@ -12,6 +14,7 @@ using A_BASIC_Language.Language.SpecificExecutors;
 using A_BASIC_Language.Language.ValueTypes;
 using A_BASIC_Language.StringManipulation;
 using A_BASIC_Language.TerminalMatrix;
+using ABLExpansion;
 using Directory = A_BASIC_Language.Language.InterpreterImplementations.Directory;
 
 namespace A_BASIC_Language.Language.LanguageInterpreter;
@@ -37,6 +40,7 @@ public class Interpreter
     /// <summary>The current source line without its line number, or null before a line is reached.</summary>
     public string? CurrentLineCode => _parseResult.SourceLines.TryGetValue(_currentLineNumber, out var code) ? code : null;
     private readonly RuntimeState _state;
+    private Type[]? _expansionClasses;
     internal Func<FileInfo?>? GetProgramFile { get; set; }
     private Resolution? _programStartResolution;
     public bool UserBreak { get; set; }
@@ -152,6 +156,12 @@ public class Interpreter
 
         try
         {
+            if (!_resuming && _parseResult.ExpansionModule is { } module)
+            {
+                _currentLineNumber = module.LineNumber;
+                _expansionClasses = LoadExpansion(module.FileName);
+            }
+
             if (_runtime)
             {
                 if (!_resuming)
@@ -197,6 +207,90 @@ public class Interpreter
 
     private static void Fail(string message) =>
         throw new InvalidOperationException(message);
+
+    private static Type[] LoadExpansion(string fileName)
+    {
+        try
+        {
+            var executableDirectory = Path.GetDirectoryName(typeof(Interpreter).Assembly.Location)!;
+            var matches = System.IO.Directory.EnumerateFiles(executableDirectory)
+                .Where(path => string.Equals(Path.GetFileName(path), fileName, StringComparison.OrdinalIgnoreCase))
+                .Take(2)
+                .ToArray();
+
+            if (matches.Length == 0)
+                throw new InvalidOperationException($"Expansion DLL '{fileName}' was not found next to the executable.");
+            if (matches.Length > 1)
+                throw new InvalidOperationException($"More than one expansion DLL matches '{fileName}'.");
+
+            var classes = Assembly.LoadFrom(matches[0]).GetExportedTypes()
+                .Where(type => type.IsClass && !type.IsAbstract && !type.ContainsGenericParameters &&
+                    typeof(IExpansionInterface).IsAssignableFrom(type))
+                .ToArray();
+
+            if (classes.Length == 0)
+                throw new InvalidOperationException($"Expansion DLL '{fileName}' contains no public, concrete IExpansionInterface classes.");
+
+            return classes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or BadImageFormatException
+            or ReflectionTypeLoadException or TypeLoadException or System.Security.SecurityException)
+        {
+            throw new InvalidOperationException($"Could not load expansion DLL '{fileName}': {ex.Message}", ex);
+        }
+    }
+
+    private void GetObject(string className, string variableName)
+    {
+        if (_expansionClasses == null)
+            throw new InvalidOperationException("GETOBJECT requires a USING statement in the program.");
+
+        var matches = _expansionClasses.Where(type =>
+                string.Equals(type.Name, className, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(type.FullName, className, StringComparison.OrdinalIgnoreCase))
+            .Take(2)
+            .ToArray();
+
+        if (matches.Length == 0)
+            throw new InvalidOperationException($"Expansion class '{className}' was not found.");
+        if (matches.Length > 1)
+            throw new InvalidOperationException($"Expansion class '{className}' is ambiguous. Use its fully qualified name.");
+
+        var constructor = matches[0].GetConstructor(Type.EmptyTypes);
+        if (constructor == null)
+            throw new InvalidOperationException($"Expansion class '{className}' requires a public parameterless constructor.");
+
+        try
+        {
+            var instance = (IExpansionInterface)constructor.Invoke(null);
+            _state.ObjectVariables[variableName] = instance;
+        }
+        catch (TargetInvocationException ex)
+        {
+            throw new InvalidOperationException(
+                $"Could not create expansion class '{className}': {ex.InnerException?.Message ?? ex.Message}", ex);
+        }
+    }
+
+    private void ExecuteObject(string variableName, ValueBase argument)
+    {
+        if (argument is not StringValue text)
+            throw new InvalidOperationException("EXECUTE requires a string as its second argument.");
+        if (!_state.ObjectVariables.TryGetValue(variableName, out var instance))
+            throw new InvalidOperationException($"Object variable '{variableName}' has no object. Use GETOBJECT first.");
+
+        int result;
+        try
+        {
+            result = instance.Execute(text.Value);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"EXECUTE failed for '{variableName}': {ex.Message}", ex);
+        }
+
+        _data.Push(new IntValue(result));
+    }
 
     private void Load(string fileName, int fileType)
     {
@@ -576,6 +670,14 @@ public class Interpreter
                 case AblProcedure p:
                     switch (p.Name)
                     {
+                        case "GETOBJECT":
+                            var variableName = ((StringValue)_data.Pop()).Value;
+                            var className = ((StringValue)_data.Pop()).Value;
+                            GetObject(className, variableName);
+                            break;
+                        case "EXECUTE":
+                            ExecuteObject(((StringValue)_data.Pop()).Value, _data.Pop());
+                            break;
                         case "RESTORE":
                             _state.DataPointer = 0;
                             break;

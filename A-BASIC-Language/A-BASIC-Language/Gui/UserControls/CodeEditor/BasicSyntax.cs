@@ -29,15 +29,15 @@ public static class BasicSyntax
         return result.ToString();
     }
 
-    private static bool IsWordCharacter(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '$' || c == '%';
+    private static bool IsWordCharacter(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '$' || c == '%' || c == '@';
 
     private static readonly Regex Tokens = new(
         "(?<String>\"[^\"\\r\\n]*(?:\"|$))|(?<Comment>REM[^\\r\\n]*)|" +
         @"(?<Label>@[\p{L}\p{Nd}_]+)|(?<Number>(?<![\p{L}\p{Nd}_$%])(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)|" +
-        @"(?<Keyword>" +
+        @"(?<Keyword>(?:USING|GETOBJECT)(?![A-Z0-9$%@])|" +
         @"(?:WRITERECORD|READRECORD|WRITELINE|READLINE|APPEND|RANDOM|WRITE|OPEN|CLOSE|AS)(?![A-Z0-9$%])|RELMOVEBLOCKSPRITE|CREATEBLOCKSPRITE|DELETEBLOCKSPRITE|MOVEBLOCKSPRITE|DIRECTORY|RANDOMIZE|RENUMBER|PRINTAT|GETKEY|RESTORE|GRAPHICS|SCRLOCK|SCROLL|CATALOG|RETURN|LINETO|WINDOW|CURSOR|RESET|SCNCLR|GOSUB|GOTO|(?:ILOAD|DRAW)(?![A-Z0-9$%])|BLOAD|BSAVE|INPUT|PRINT|COLOR|SLEEP|GCLS|PSET|PLOT|BOX|LINE|FAST|SLOW|LOAD|SAVE|STOP|READ|DATA|DEF|FOR|NEXT|DIM|END|GO|ON|OFF|IF|LET|CLS|POKE|THEN|ELSE|STEP|TO|SUB|AND|NOT|OR|HARD|SOFT|DIR|RENUM|FN|\?)|" +
-        @"(?<Function>RECORDCOUNT|EOF|DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$|ROUND|TIMER|TRES|GRES|CHARAT|KEYDOWN|INKEY\$|BLOCKSPRITECOLLIDE|BLOCKSPRITEX|BLOCKSPRITEY|DATAPOINTER|RIGHT\$|LEFT\$|MID\$|CHR\$|STR\$|SRND|PEEK|GET|ABS|ASC|ATN|COS|EXP|INT|LEN|LOG|RND|SGN|SIN|SQR|TAB|TAN|VAL)|" +
-        @"(?<Identifier>[\p{L}_][\p{L}\p{Nd}_]*[$%]?)",
+        @"(?<Function>EXECUTE(?=[ \t]*\()|RECORDCOUNT|EOF|DATEDIFF|DATEADD\$|DATETIME\$|DATE\$|TIME\$|ROUND|TIMER|TRES|GRES|CHARAT|KEYDOWN|INKEY\$|BLOCKSPRITECOLLIDE|BLOCKSPRITEX|BLOCKSPRITEY|DATAPOINTER|RIGHT\$|LEFT\$|MID\$|CHR\$|STR\$|SRND|PEEK|GET|ABS|ASC|ATN|COS|EXP|INT|LEN|LOG|RND|SGN|SIN|SQR|TAB|TAN|VAL)|" +
+        @"(?<Identifier>[\p{L}_][\p{L}\p{Nd}_]*[$%@]?)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Multiline);
 
     internal static IEnumerable<(int Start, int Length, Color Color)> GetSpans(string text)

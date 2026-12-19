@@ -196,6 +196,10 @@
         </p>
         <p><b><code>EOF()</code></b><br />Returns -1 at the end of a file opened FOR READ, otherwise 0: <code>EOF(alias)</code>.</p>
         <p>
+            <b><a href="#csharp-expansion"><code>EXECUTE(object@, text$)</code></a></b><br />
+            Calls <code>IExpansionInterface.Execute</code> on the instance stored in <code>object@</code>. The second argument is a string expression. The function returns an integer, which you can store in a <code>%</code> variable.
+        </p>
+        <p>
             <b><code>EXP()</code></b><br />
             Returns e raised to a specified power.
         </p>
@@ -218,6 +222,10 @@
         <p>
             <b><code>GETKEY</code></b><br />
             Waits for one key per optional target variable, accepting only digits for numeric targets.
+        </p>
+        <p>
+            <b><a href="#csharp-expansion"><code>GETOBJECT "ClassName", object@</code></a></b><br />
+            Creates a new instance of a class from the module declared by <code>USING</code> and stores it in an <code>@</code> variable. Class names are matched without regard to case. If the short name is ambiguous, use the fully qualified name, such as <code>ExampleExtension.SeeSharpExample</code>.
         </p>
         <p>
             <b><code>GO</code></b><br />
@@ -550,6 +558,10 @@
             Returns the current number of text columns with TRES(0), or rows (always 25) with TRES(1), independent of WINDOW. The argument must be a numeric whole number, 0 or 1.
         </p>
         <p>
+            <b><a href="#csharp-expansion"><code>USING "ModuleName"</code></a></b><br />
+            Loads a C# module before the BASIC program starts. Give the file name without the path or <code>.dll</code> extension. ABL looks next to <code>A-BASIC-Language.exe</code> and matches the file name without regard to case. A second <code>USING</code> anywhere in the program is a syntax error, even in a branch that never runs.
+        </p>
+        <p>
             <b><code>VAL()</code></b><br />
             Converts a numeric string to a number.
         </p>
@@ -568,6 +580,28 @@
             <b><code>^</code></b><br />
             Raises a number to a power.
         </p>
+
+        <section id="csharp-expansion">
+            <h2>C# expansion example</h2>
+            <p>Build the <code>ExampleExtension</code> project and place <code>ExampleExtension.dll</code> beside <code>A-BASIC-Language.exe</code>. The project references <code>ABLExpansion.dll</code>, which defines <code>ABLExpansion.IExpansionInterface</code>.</p>
+            <p>ABL makes public, concrete classes that implement <code>IExpansionInterface</code> available to <code>GETOBJECT</code>. The class you instantiate must have a public parameterless constructor. <code>SeeSharpExample</code> uses the default constructor and returns the length of the input string.</p>
+            <pre><code>using ABLExpansion;
+
+namespace ExampleExtension;
+
+public class SeeSharpExample : IExpansionInterface
+{
+    public int Execute(string input)
+    {
+        return input.Length;
+    }
+}</code></pre>
+            <pre><code>10 USING "ExampleExtension"
+20 GETOBJECT "SeeSharpExample", s@
+30 result% = EXECUTE(s@, "hej")
+40 PRINT result%</code></pre>
+            <p>The program prints <code>3</code>.</p>
+        </section>
 
         <p><a href="../index.html">Back to the language reference.</a></p>
     </main>

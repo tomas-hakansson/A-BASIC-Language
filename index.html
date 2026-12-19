@@ -48,6 +48,7 @@
                 <li><a href="#keyboard-polling">INKEY$ and GET – keyboard polling</a></li>
                 <li><a href="#keydown">KEYDOWN – held keys</a></li>
                 <li><a href="#getkey">GETKEY – wait for a key</a></li>
+                <li><a href="#csharp-expansion">C# modules – USING, GETOBJECT and EXECUTE</a></li>
                 <li><a href="#data">DATA – stored values</a></li>
                 <li><a href="#read">READ – consume stored values</a></li>
                 <li><a href="#restore">RESTORE – reset the data pointer</a></li>
@@ -105,6 +106,9 @@
                     <tr><td><a href="#text-files">READLINE / WRITELINE</a></td><td>Yes</td><td>Yes</td><td>Read and write sequential text lines.</td></tr>
                     <tr><td><a href="#text-files">READRECORD / WRITERECORD</a></td><td>Yes</td><td>Yes</td><td>Read or replace numbered text records, or append the next record.</td></tr>
                     <tr><td><a href="#text-files">EOF(alias) / RECORDCOUNT(alias)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Test sequential file end or count random-access text records.</td></tr>
+                    <tr><td><a href="#csharp-expansion">USING</a></td><td>Yes</td><td>Yes</td><td>Load one C# DLL before running BASIC statements.</td></tr>
+                    <tr><td><a href="#csharp-expansion">GETOBJECT</a></td><td>Yes, with USING in the same command</td><td>Yes</td><td>Create an instance from the DLL and store it in an @ variable.</td></tr>
+                    <tr><td><a href="#csharp-expansion">EXECUTE(object@, text$)</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Call the object's Execute method and return an integer.</td></tr>
                     <tr><td><a href="#input">INPUT</a></td><td>Yes</td><td>Yes</td><td>Read a separate response for each target variable.</td></tr>
                     <tr><td><a href="#keyboard-polling">INKEY$ / INKEY$()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read one buffered character or an empty string without waiting.</td></tr>
                     <tr><td><a href="#keyboard-polling">GET / GET()</a></td><td>Yes, in expressions</td><td>Yes, in expressions</td><td>Read one buffered key code or zero without waiting.</td></tr>
@@ -444,9 +448,10 @@ LIST</code></pre>
                     <tr><td><code>A</code>, <code>X1</code>, <code>SCORE</code></td><td>Numeric without a suffix: double precision.</td><td>0.</td></tr>
                     <tr><td><code>A%</code>, <code>COUNT%</code></td><td>32-bit signed integer, −2147483648 to 2147483647.</td><td>0.</td></tr>
                     <tr><td><code>A$</code>, <code>NAME$</code></td><td>String.</td><td>Empty string.</td></tr>
+                    <tr><td><code>S@</code></td><td><a href="#csharp-expansion">C# object reference</a>.</td><td>Unset until GETOBJECT assigns an instance.</td></tr>
                 </tbody>
             </table>
-            <p>Names start with A–Z/a–z and continue with letters or digits. % or $ may end the name. Underscores and Swedish letters are not part of the naming grammar. The entire name is significant. A, A% and A$ are different variables. Declarations are not required; variables that have never been assigned return their initial value.</p>
+            <p>Variable names start with A–Z/a–z and continue with letters or digits. An optional suffix (<code>%</code>, <code>$</code> or <code>@</code>) is part of the name. <code>A</code>, <code>A%</code>, <code>A$</code> and <code>A@</code> are distinct variables. Numeric and string variables return their initial value until assigned. An unset object variable produces an error when passed to <code>EXECUTE</code>.</p>
             <p>Assignment to % truncates the fractional part toward zero and checks the integer range. Numeric variables cannot be assigned strings, or vice versa. <code>A="5"</code> and <code>A$=5</code> produce type errors.</p>
             <h3>Constants</h3>
             <p>Numbers use a decimal point: <code>12</code>, <code>3.5</code>, <code>.5</code> and <code>2.</code>. Exponent notation is supported: <code>1E3</code>, <code>2.5E-2</code>. Leading plus/minus signs are operators. Hexadecimal and octal formats are not supported. Output uses a decimal point.</p>
@@ -805,6 +810,16 @@ CLOSE TEXTFILE</code></pre>
                 <p>These are ordinary editable text files, not fixed-length binary records. Random operations read the file's lines; updating a record rewrites the file through a temporary file before replacing the original. Access time therefore depends on file size.</p>
                 <h4>Closing and program lifetime</h4>
                 <p><code>CLOSE alias</code> closes an open file. Unknown aliases and operations in the wrong mode produce errors. All commands work in direct mode and numbered programs, including IF branches and colon-separated statements. Direct commands share open aliases. Files close automatically at normal numbered-program termination, runtime errors, NEW, RESET and a fresh RUN. STOP and a resumable Ctrl+C preserve open files and their read positions for CONT. NEW and RESET also clear the program's data-folder association: save or load a program before opening files again. Explicitly close files when finished.</p>
+            </article>
+            <article id="csharp-expansion">
+                <h3>C# modules</h3>
+                <p>Build the <code>ExampleExtension</code> project and place <code>ExampleExtension.dll</code> beside <code>A-BASIC-Language.exe</code>. <code>USING</code> takes the file name without the path or <code>.dll</code> extension and matches it without regard to case. ABL checks the entire program for a second <code>USING</code> before loading the module or running statements.</p>
+                <pre><code>10 USING "ExampleExtension"
+20 GETOBJECT "SeeSharpExample", s@
+30 result% = EXECUTE(s@, "hej")
+40 PRINT result%</code></pre>
+                <p><code>GETOBJECT</code> creates a new instance and stores it in <code>s@</code>. The class must be public and concrete, implement <code>ABLExpansion.IExpansionInterface</code> and have a public parameterless constructor. <code>EXECUTE</code> passes the string to the object's <code>Execute</code> method and returns its integer result. <code>SeeSharpExample</code> returns the string length, so this program prints <code>3</code>.</p>
+                <p><a href="./manual/index.html#csharp-expansion">See the C# source for SeeSharpExample in the keyword index</a>.</p>
             </article>
             <article id="poke">
                 <h3 id="bload">BLOAD</h3>
