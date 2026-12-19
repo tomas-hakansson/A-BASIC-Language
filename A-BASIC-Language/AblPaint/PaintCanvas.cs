@@ -13,6 +13,7 @@ namespace AblPaint;
 public sealed class PaintCanvas : Control
 {
     private Bitmap? _bitmap;
+    private int[]? _pixelColors;
     private PicImage? _before;
     private Point _start;
     private Point _previous;
@@ -21,13 +22,14 @@ public sealed class PaintCanvas : Control
     private PaintTool _strokeTool;
     private bool _strokeFilled;
     private Point? _hoverPosition;
-    private PaintTool _tool;
-    private byte _foreground = 1;
-    private byte _background;
+    private Size? _fitArea;
     public static readonly Palette Palette = new();
     public bool Filled { get; set; }
     public bool Grid { get; set; }
     public int Zoom { get; private set; } = 2;
+    public Size PixelRatio { get; private set; } = new(1, 1);
+    public bool FitsWindow => _fitArea.HasValue;
+    public double ViewScale { get; private set; } = 2;
     public event EventHandler? Changed;
     public event EventHandler? ColorsChanged;
     public event Action<Point>? PointerMoved;
@@ -47,27 +49,58 @@ public sealed class PaintCanvas : Control
 
     public PaintTool Tool
     {
-        get => _tool;
-        set { _tool = value; InvalidatePreview(); }
-    }
-    public byte Foreground
-    {
-        get => _foreground;
-        set { _foreground = value; InvalidatePreview(); }
-    }
-    public byte Background
-    {
-        get => _background;
-        set { _background = value; InvalidatePreview(); }
+        get;
+        set
+        {
+            field = value;
+            InvalidatePreview();
+        }
     }
 
-    public void SetZoom(int zoom)
+    public byte Foreground
+    {
+        get;
+        set
+        {
+            field = value;
+            InvalidatePreview();
+        }
+    } = 1;
+
+    public byte Background
+    {
+        get;
+        set
+        {
+            field = value;
+            InvalidatePreview();
+        }
+    }
+
+    public void SetZoom(int zoom) =>
+        SetView(zoom, PixelRatio);
+
+    internal void SetView(int zoom, Size pixelRatio, Size? fitArea = null)
+    {
+        Zoom = zoom;
+        PixelRatio = pixelRatio;
+        _fitArea = fitArea;
+        ResizeView();
+    }
+
+    private void ResizeView()
     {
         if (Document == null)
             return;
 
-        Zoom = zoom;
-        Size = new Size(Document.Image.Width * zoom, Document.Image.Height * zoom);
+        var width = Document.Image.Width * PixelRatio.Width;
+        var height = Document.Image.Height * PixelRatio.Height;
+
+        ViewScale = _fitArea is { } area
+            ? Math.Min(Math.Max(1, area.Width) / (double)width, Math.Max(1, area.Height) / (double)height)
+            : Zoom;
+
+        Size = new Size(Math.Max(1, (int)Math.Round(width * ViewScale)), Math.Max(1, (int)Math.Round(height * ViewScale)));
         Invalidate();
     }
 
@@ -88,6 +121,8 @@ public sealed class PaintCanvas : Control
         
         for (var i = 0; i < pixels.Length; i++)
             pixels[i] = Palette.GetColor(image.Pixels[i]).ToArgb();
+
+        _pixelColors = pixels;
         
         var data = _bitmap.LockBits(new Rectangle(0, 0, image.Width, image.Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
         
@@ -100,7 +135,7 @@ public sealed class PaintCanvas : Control
             _bitmap.UnlockBits(data);
         }
 
-        SetZoom(Zoom);
+        ResizeView();
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -110,25 +145,38 @@ public sealed class PaintCanvas : Control
         if (_bitmap == null)
             return;
         
-        e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-        e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
-        e.Graphics.DrawImage(_bitmap, new Rectangle(0, 0, Width, Height), 0, 0, _bitmap.Width, _bitmap.Height, GraphicsUnit.Pixel);
+        if (Width % _bitmap.Width != 0 || Height % _bitmap.Height != 0)
+        {
+            DrawFractionalView(e, _bitmap.Size);
+        }
+        else
+        {
+            e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+            e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+            e.Graphics.DrawImage(_bitmap, ClientRectangle, 0, 0, _bitmap.Width, _bitmap.Height, GraphicsUnit.Pixel);
+        }
         
-        if (Grid && Zoom >= 8)
+        if (Grid && Width / _bitmap.Width >= 8 && Height / _bitmap.Height >= 8)
         {
             using var pen = new Pen(Color.FromArgb(95, Color.Gray));
 
-            for (var x = 0; x < Width; x += Zoom)
-                e.Graphics.DrawLine(pen, x, 0, x, Height);
+            for (var x = 0; x < _bitmap.Width; x++)
+            {
+                var column = PixelBoundary(x, _bitmap.Width, Width);
+                e.Graphics.DrawLine(pen, column, 0, column, Height);
+            }
 
-            for (var y = 0; y < Height; y += Zoom)
-                e.Graphics.DrawLine(pen, 0, y, Width, y);
+            for (var y = 0; y < _bitmap.Height; y++)
+            {
+                var row = PixelBoundary(y, _bitmap.Height, Height);
+                e.Graphics.DrawLine(pen, 0, row, Width, row);
+            }
         }
 
         // Paint only on the control, never into the image or bitmap cache.
         var bounds = PreviewBounds();
 
-        if (bounds.IsEmpty)
+        if (bounds.Width == 0 || bounds.Height == 0)
             return;
 
         var colorIndex = _drawing ? _strokeColor : Tool == PaintTool.Eraser || (MouseButtons & MouseButtons.Right) != 0 ? Background : Foreground;
@@ -138,11 +186,48 @@ public sealed class PaintCanvas : Control
         e.Graphics.FillRectangle(brush, bounds);
 
         // Keep the cursor visible even over pixels of the same color.
-        if (Zoom >= 4)
+        if (bounds.Width >= 4 && bounds.Height >= 4)
         {
             using var outline = new Pen(color.GetBrightness() < 0.5f ? Color.White : Color.Black);
             e.Graphics.DrawRectangle(outline, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
         }
+    }
+
+    private void DrawFractionalView(PaintEventArgs e, Size imageSize)
+    {
+        var clip = Rectangle.Intersect(ClientRectangle, e.ClipRectangle);
+
+        if (_pixelColors == null || clip.Width == 0 || clip.Height == 0)
+            return;
+
+        // Use the same sampling as the pointer and only resample the area being repainted.
+        using var display = new Bitmap(clip.Width, clip.Height, PixelFormat.Format32bppArgb);
+        var columns = new int[clip.Width];
+        var row = new int[clip.Width];
+
+        for (var x = 0; x < columns.Length; x++)
+            columns[x] = PixelAt(clip.Left + x, imageSize.Width, Width);
+
+        var data = display.LockBits(new Rectangle(Point.Empty, display.Size), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+
+        try
+        {
+            for (var y = 0; y < clip.Height; y++)
+            {
+                var source = PixelAt(clip.Top + y, imageSize.Height, Height) * imageSize.Width;
+
+                for (var x = 0; x < row.Length; x++)
+                    row[x] = _pixelColors[source + columns[x]];
+                
+                Marshal.Copy(row, 0, IntPtr.Add(data.Scan0, y * data.Stride), row.Length);
+            }
+        }
+        finally
+        {
+            display.UnlockBits(data);
+        }
+
+        e.Graphics.DrawImageUnscaled(display, clip.Location);
     }
 
     private Rectangle PreviewBounds()
@@ -151,7 +236,13 @@ public sealed class PaintCanvas : Control
             return Rectangle.Empty;
 
         var pixel = Pixel(_hoverPosition.Value);
-        return new Rectangle(pixel.X * Zoom, pixel.Y * Zoom, Zoom, Zoom);
+        var image = Document.Image;
+
+        return Rectangle.FromLTRB(
+            PixelBoundary(pixel.X, image.Width, Width),
+            PixelBoundary(pixel.Y, image.Height, Height),
+            PixelBoundary(pixel.X + 1, image.Width, Width),
+            PixelBoundary(pixel.Y + 1, image.Height, Height));
     }
 
     private void InvalidatePreview()
@@ -210,10 +301,20 @@ public sealed class PaintCanvas : Control
         if (Document == null)
             return Point.Empty;
 
-        var x = Math.Max(0, Math.Min(Document.Image.Width - 1, (int)Math.Floor(p.X / (double)Zoom)));
-        var y = Math.Max(0, Math.Min(Document.Image.Height - 1, (int)Math.Floor(p.Y / (double)Zoom)));
-        return new Point(x, y);
+        return new Point(
+            PixelAt(p.X, Document.Image.Width, Width),
+            PixelAt(p.Y, Document.Image.Height, Height));
     }
+
+    // Sample at the center of each display pixel.
+    private static int PixelAt(int position, int imageSize, int displaySize)
+    {
+        var clipped = Math.Max(0, Math.Min(displaySize - 1, position));
+        return (int)(((2L * clipped + 1) * imageSize) / (2L * Math.Max(1, displaySize)));
+    }
+
+    private static int PixelBoundary(int pixel, int imageSize, int displaySize) =>
+        (int)Math.Ceiling(pixel * (double)displaySize / imageSize - 0.5);
     
     protected override void OnMouseDown(MouseEventArgs e)
     {

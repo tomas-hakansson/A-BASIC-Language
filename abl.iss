@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "ABL - A BASIC Language"
-#define MyAppVersion "1.2"
+#define MyAppVersion "1.3"
 #define MyAppPublisher "Winsoft.se"
 #define MyAppURL "https://abl.winsoft.se/"
 #define MyAppExeName "A-BASIC-Language.exe"
@@ -42,6 +42,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\bin\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\bin\Release\A-BASIC-Language.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\AblPaint\bin\Release\AblPaint.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\AblPaint\bin\Release\AblPaint.exe.config"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\GitRepos\A-BASIC-Language\A-BASIC-Language\A-BASIC-Language\Games\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 

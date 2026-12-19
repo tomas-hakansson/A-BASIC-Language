@@ -13,6 +13,7 @@ namespace AblPaint;
 public partial class MainWindow : Form
 {
     private readonly int[] _zoomLevels = [1, 2, 4, 8, 16, 32];
+    private readonly Size[] _pixelRatios = [new(2, 1), new(1, 1), new(2, 3), new(1, 2)];
     private bool _updatingZoom;
     private Point _pointer;
 
@@ -28,6 +29,7 @@ public partial class MainWindow : Form
             return;
         
         canvas.Document = new PaintDocument(new PicImage(320, 200));
+        pixelRatioBox.SelectedIndex = Array.IndexOf(_pixelRatios, canvas.PixelRatio);
         zoomBox.SelectedIndex = Array.IndexOf(_zoomLevels, canvas.Zoom);
         RefreshDocument();
         UpdateColors();
@@ -113,8 +115,25 @@ public partial class MainWindow : Form
 
     private void ZoomBox_SelectedIndexChanged(object sender, EventArgs e)
     {
-        if (canvas.Document != null && !_updatingZoom && zoomBox.SelectedIndex >= 0)
+        if (canvas.Document == null || _updatingZoom || zoomBox.SelectedIndex < 0)
+            return;
+
+        if (zoomBox.SelectedIndex == _zoomLevels.Length)
+            ChangeView(canvas.Zoom, canvas.PixelRatio, CenterAnchor(), fit: true);
+        else
             ChangeZoom(_zoomLevels[zoomBox.SelectedIndex], CenterAnchor());
+    }
+
+    private void PixelRatioBox_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        if (canvas.Document != null && pixelRatioBox.SelectedIndex >= 0)
+            ChangeView(canvas.Zoom, _pixelRatios[pixelRatioBox.SelectedIndex], CenterAnchor(), canvas.FitsWindow);
+    }
+
+    private void Viewport_SizeChanged(object sender, EventArgs e)
+    {
+        if (canvas.Document != null && canvas.FitsWindow && !_updatingZoom)
+            ChangeView(canvas.Zoom, canvas.PixelRatio, Point.Empty, fit: true);
     }
 
     private void PaletteButton_MouseDown(object sender, MouseEventArgs e)
@@ -164,20 +183,55 @@ public partial class MainWindow : Form
     
     private void StepZoom(int direction, Point anchor)
     {
+        if (direction == 0)
+            return;
+
+        if (canvas.FitsWindow)
+        {
+            var zoom = direction > 0
+                ? Array.Find(_zoomLevels, level => level > canvas.ViewScale)
+                : Array.FindLast(_zoomLevels, level => level < canvas.ViewScale);
+
+            if (zoom != 0)
+                ChangeZoom(zoom, anchor);
+
+            return;
+        }
+
         var index = Array.IndexOf(_zoomLevels, canvas.Zoom);
         ChangeZoom(_zoomLevels[Math.Max(0, Math.Min(_zoomLevels.Length - 1, index + direction))], anchor);
     }
 
-    private void ChangeZoom(int zoom, Point anchor)
+    private void ChangeZoom(int zoom, Point anchor) =>
+        ChangeView(zoom, canvas.PixelRatio, anchor, fit: false);
+
+    private void ChangeView(int zoom, Size ratio, Point anchor, bool fit)
     {
-        canvas.FinishStroke();
-        var scroll = viewport.AutoScrollPosition;
-        var x = (anchor.X - scroll.X) / (double)canvas.Zoom;
-        var y = (anchor.Y - scroll.Y) / (double)canvas.Zoom;
-        canvas.SetZoom(zoom);
-        viewport.PerformLayout();
-        viewport.AutoScrollPosition = new Point(Math.Max(0, (int)Math.Round(x * zoom - anchor.X)), Math.Max(0, (int)Math.Round(y * zoom - anchor.Y)));
-        _updatingZoom = true; zoomBox.SelectedIndex = Array.IndexOf(_zoomLevels, zoom); _updatingZoom = false;
+        if (canvas.Document == null || _updatingZoom)
+            return;
+
+        _updatingZoom = true;
+
+        try
+        {
+            canvas.FinishStroke();
+            var x = (anchor.X - canvas.Left) / (double)Math.Max(1, canvas.Width);
+            var y = (anchor.Y - canvas.Top) / (double)Math.Max(1, canvas.Height);
+            // The borderless viewport's outer size is the area available once scrollbars disappear.
+            canvas.SetView(zoom, ratio, fit ? viewport.Size : null);
+            viewport.PerformLayout();
+
+            viewport.AutoScrollPosition = fit
+                ? Point.Empty
+                : new Point(Math.Max(0, (int)Math.Round(x * canvas.Width - anchor.X)), Math.Max(0, (int)Math.Round(y * canvas.Height - anchor.Y)));
+            
+            zoomBox.SelectedIndex = fit ? _zoomLevels.Length : Array.IndexOf(_zoomLevels, zoom);
+        }
+        finally
+        {
+            _updatingZoom = false;
+        }
+
         UpdateStatus();
     }
 
@@ -204,7 +258,13 @@ public partial class MainWindow : Form
             return;
         }
 
-        status.Text = $@"{canvas.Document.Image.Width} × {canvas.Document.Image.Height}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {canvas.Zoom * 100} %";
+        var zoomValue = canvas.Zoom * 100;
+        var zoom = canvas.FitsWindow ? "Fit to Window" : $"{zoomValue} %";
+        var w = canvas.Document.Image.Width;
+        var h = canvas.Document.Image.Height;
+        var rw = canvas.PixelRatio.Width;
+        var rh = canvas.PixelRatio.Height;
+        status.Text = $"{w} × {h}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {rw}:{rh}   |   {zoom}";
     }
     
     private void UpdateState()
@@ -255,6 +315,7 @@ public partial class MainWindow : Form
         if (path == null)
         {
             using var x = new SuggestPathDialog();
+            x.Text = @"Open image";
 
             if (x.ShowDialog(this) != DialogResult.OK)
                 return;
@@ -298,6 +359,7 @@ public partial class MainWindow : Form
             if (path == null)
             {
                 using var x = new SuggestPathDialog();
+                x.Text = @"Save image";
 
                 if (x.ShowDialog(this) != DialogResult.OK)
                     return false;

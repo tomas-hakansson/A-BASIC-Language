@@ -2,6 +2,13 @@
 
 The version history for [ABL](https://abl.winsoft.se/).
 
+## Version 1.3
+
+*Released in 2026-12-18.*
+
+- Added an image editor
+- Added commands for loading and drawing images
+
 ## Version 1.2
 
 *Released in 2026-12-13.*

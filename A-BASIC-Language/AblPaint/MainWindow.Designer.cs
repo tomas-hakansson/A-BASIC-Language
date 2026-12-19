@@ -64,6 +64,8 @@ namespace AblPaint
             this.filledCheckBox = new System.Windows.Forms.CheckBox();
             this.zoomLabel = new System.Windows.Forms.Label();
             this.zoomBox = new System.Windows.Forms.ComboBox();
+            this.pixelRatioLabel = new System.Windows.Forms.Label();
+            this.pixelRatioBox = new System.Windows.Forms.ComboBox();
             this.palettePanel = new System.Windows.Forms.FlowLayoutPanel();
             this.color0Button = new System.Windows.Forms.Button();
             this.color1Button = new System.Windows.Forms.Button();
@@ -306,6 +308,7 @@ namespace AblPaint
             this.viewport.Name = "viewport";
             this.viewport.Size = new System.Drawing.Size(1000, 583);
             this.viewport.TabIndex = 1;
+            this.viewport.SizeChanged += new System.EventHandler(this.Viewport_SizeChanged);
             this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             // 
             // canvas
@@ -339,6 +342,8 @@ namespace AblPaint
             this.toolsPanel.Controls.Add(this.filledCheckBox);
             this.toolsPanel.Controls.Add(this.zoomLabel);
             this.toolsPanel.Controls.Add(this.zoomBox);
+            this.toolsPanel.Controls.Add(this.pixelRatioLabel);
+            this.toolsPanel.Controls.Add(this.pixelRatioBox);
             this.toolsPanel.Dock = System.Windows.Forms.DockStyle.Left;
             this.toolsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.toolsPanel.Location = new System.Drawing.Point(0, 49);
@@ -474,12 +479,34 @@ namespace AblPaint
             "400 %",
             "800 %",
             "1600 %",
-            "3200 %"});
+            "3200 %",
+            "Fit to View"});
             this.zoomBox.Location = new System.Drawing.Point(6, 338);
             this.zoomBox.Name = "zoomBox";
             this.zoomBox.Size = new System.Drawing.Size(87, 21);
             this.zoomBox.TabIndex = 9;
             this.zoomBox.SelectedIndexChanged += new System.EventHandler(this.ZoomBox_SelectedIndexChanged);
+            //
+            // pixelRatioLabel
+            //
+            this.pixelRatioLabel.AutoSize = true;
+            this.pixelRatioLabel.Location = new System.Drawing.Point(6, 372);
+            this.pixelRatioLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
+            this.pixelRatioLabel.Name = "pixelRatioLabel";
+            this.pixelRatioLabel.TabIndex = 10;
+            this.pixelRatioLabel.Text = "Pixel ratio:";
+            //
+            // pixelRatioBox
+            //
+            this.pixelRatioBox.AccessibleName = "Pixel ratio";
+            this.pixelRatioBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.pixelRatioBox.FormattingEnabled = true;
+            this.pixelRatioBox.Items.AddRange(new object[] {"2:1", "1:1", "2:3", "1:2"});
+            this.pixelRatioBox.Location = new System.Drawing.Point(6, 391);
+            this.pixelRatioBox.Name = "pixelRatioBox";
+            this.pixelRatioBox.Size = new System.Drawing.Size(87, 21);
+            this.pixelRatioBox.TabIndex = 11;
+            this.pixelRatioBox.SelectedIndexChanged += new System.EventHandler(this.PixelRatioBox_SelectedIndexChanged);
             // 
             // palettePanel
             // 
@@ -932,6 +959,8 @@ namespace AblPaint
         private System.Windows.Forms.CheckBox filledCheckBox;
         private System.Windows.Forms.Label zoomLabel;
         private System.Windows.Forms.ComboBox zoomBox;
+        private System.Windows.Forms.Label pixelRatioLabel;
+        private System.Windows.Forms.ComboBox pixelRatioBox;
         private System.Windows.Forms.FlowLayoutPanel palettePanel;
         private System.Windows.Forms.Button color0Button;
         private System.Windows.Forms.Button color1Button;
