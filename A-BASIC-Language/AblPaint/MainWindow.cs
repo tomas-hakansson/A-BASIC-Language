@@ -466,10 +466,28 @@ public partial class MainWindow : Form
     {
         canvas.FinishStroke();
 
+        using var importRatioDialog = new ImportRatioDialog();
+        importRatioDialog.Ratio = Array.IndexOf(_pixelRatios, canvas.PixelRatio) switch
+        {
+            0 => Ratio.Ratio2_1,
+            1 => Ratio.Ratio1_1,
+            2 => Ratio.Ratio2_3,
+            3 => Ratio.Ratio1_2,
+            _ => throw new ArgumentOutOfRangeException()
+        };
+
+        var ratio = importRatioDialog.Ratio;
+        var maxWidth = importRatioDialog.MaximumWidth;
+        var maxHeight = importRatioDialog.MaximumHeight;
+
+        if (importRatioDialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
         if (importImageDialog.ShowDialog(this) != DialogResult.OK)
             return;
 
         PicImage image;
+
         try
         {
             using var stream = File.OpenRead(importImageDialog.FileName);

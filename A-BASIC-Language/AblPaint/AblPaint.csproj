@@ -51,6 +51,12 @@
     <Compile Include="Components\ImageImport.cs" />
     <Compile Include="Components\PicFile.cs" />
     <Compile Include="Components\PicImage.cs" />
+    <Compile Include="ImportRatioDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ImportRatioDialog.Designer.cs">
+      <DependentUpon>ImportRatioDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="MainWindow.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -66,6 +72,9 @@
     <Compile Include="SuggestPathDialog.Designer.cs">
       <DependentUpon>SuggestPathDialog.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="ImportRatioDialog.resx">
+      <DependentUpon>ImportRatioDialog.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="MainWindow.resx">
       <DependentUpon>MainWindow.cs</DependentUpon>
     </EmbeddedResource>
