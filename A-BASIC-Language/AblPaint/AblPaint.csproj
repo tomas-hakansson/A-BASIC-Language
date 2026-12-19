@@ -132,6 +132,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="paint.ico" />
+    <None Include="Resources\ZoomOutHS.png" />
+    <None Include="Resources\ZoomInHS.png" />
     <None Include="Resources\Help.png" />
     <None Include="Resources\112_ArrowReturnRight_Blue_16x16_72.png" />
     <None Include="Resources\112_ArrowReturnLeft_Blue_16x16_72.png" />

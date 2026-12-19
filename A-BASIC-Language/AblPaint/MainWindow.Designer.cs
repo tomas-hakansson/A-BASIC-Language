@@ -40,6 +40,7 @@ namespace AblPaint
             this.saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.fileSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.exportToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.importToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
             this.exitMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.editMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -51,8 +52,6 @@ namespace AblPaint
             this.zoomOutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.viewport = new AblPaint.PaintViewport();
-            this.canvas = new AblPaint.PaintCanvas();
             this.toolsPanel = new System.Windows.Forms.FlowLayoutPanel();
             this.pencilButton = new System.Windows.Forms.RadioButton();
             this.eraserButton = new System.Windows.Forms.RadioButton();
@@ -93,15 +92,19 @@ namespace AblPaint
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.btnUndo = new System.Windows.Forms.ToolStripButton();
             this.btnRedo = new System.Windows.Forms.ToolStripButton();
+            this.toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
+            this.toolStripButton1 = new System.Windows.Forms.ToolStripButton();
+            this.btnZoomOut = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.btnAbout = new System.Windows.Forms.ToolStripButton();
-            this.importToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.viewport = new AblPaint.PaintViewport();
+            this.canvas = new AblPaint.PaintCanvas();
             this.menuStrip.SuspendLayout();
-            this.viewport.SuspendLayout();
             this.toolsPanel.SuspendLayout();
             this.palettePanel.SuspendLayout();
             this.statusStrip.SuspendLayout();
             this.toolStrip1.SuspendLayout();
+            this.viewport.SuspendLayout();
             this.SuspendLayout();
             // 
             // openImageDialog
@@ -122,9 +125,9 @@ namespace AblPaint
             this.exportImageDialog.Filter = "PNG Images (*.png)|*.png";
             this.exportImageDialog.RestoreDirectory = true;
             this.exportImageDialog.Title = "Export PNG";
-            //
+            // 
             // importImageDialog
-            //
+            // 
             this.importImageDialog.Filter = "PNG and JPEG Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
             this.importImageDialog.RestoreDirectory = true;
             this.importImageDialog.Title = "Import Image";
@@ -206,6 +209,13 @@ namespace AblPaint
             this.exportToolStripMenuItem.Text = "Export...";
             this.exportToolStripMenuItem.Click += new System.EventHandler(this.exportToolStripMenuItem_Click);
             // 
+            // importToolStripMenuItem
+            // 
+            this.importToolStripMenuItem.Name = "importToolStripMenuItem";
+            this.importToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.importToolStripMenuItem.Text = "Import...";
+            this.importToolStripMenuItem.Click += new System.EventHandler(this.importToolStripMenuItem_Click);
+            // 
             // toolStripMenuItem1
             // 
             this.toolStripMenuItem1.Name = "toolStripMenuItem1";
@@ -268,6 +278,7 @@ namespace AblPaint
             // 
             // zoomInMenuItem
             // 
+            this.zoomInMenuItem.Image = global::AblPaint.Properties.Resources.ZoomInHS;
             this.zoomInMenuItem.Name = "zoomInMenuItem";
             this.zoomInMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Oemplus)));
             this.zoomInMenuItem.Size = new System.Drawing.Size(222, 22);
@@ -276,6 +287,7 @@ namespace AblPaint
             // 
             // zoomOutMenuItem
             // 
+            this.zoomOutMenuItem.Image = global::AblPaint.Properties.Resources.ZoomOutHS;
             this.zoomOutMenuItem.Name = "zoomOutMenuItem";
             this.zoomOutMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.OemMinus)));
             this.zoomOutMenuItem.Size = new System.Drawing.Size(222, 22);
@@ -298,37 +310,6 @@ namespace AblPaint
             this.aboutToolStripMenuItem.Text = "About...";
             this.aboutToolStripMenuItem.Click += new System.EventHandler(this.aboutToolStripMenuItem_Click);
             // 
-            // viewport
-            // 
-            this.viewport.AutoScroll = true;
-            this.viewport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(65)))), ((int)(((byte)(65)))));
-            this.viewport.Controls.Add(this.canvas);
-            this.viewport.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.viewport.Location = new System.Drawing.Point(100, 49);
-            this.viewport.Name = "viewport";
-            this.viewport.Size = new System.Drawing.Size(1000, 583);
-            this.viewport.TabIndex = 1;
-            this.viewport.SizeChanged += new System.EventHandler(this.Viewport_SizeChanged);
-            this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
-            // 
-            // canvas
-            // 
-            this.canvas.BackColor = System.Drawing.Color.Black;
-            this.canvas.Background = ((byte)(0));
-            this.canvas.Cursor = System.Windows.Forms.Cursors.Cross;
-            this.canvas.Filled = false;
-            this.canvas.Foreground = ((byte)(1));
-            this.canvas.Grid = false;
-            this.canvas.Location = new System.Drawing.Point(0, 0);
-            this.canvas.Name = "canvas";
-            this.canvas.Size = new System.Drawing.Size(640, 400);
-            this.canvas.TabIndex = 0;
-            this.canvas.Tool = AblPaint.PaintTool.Pencil;
-            this.canvas.Changed += new System.EventHandler(this.Canvas_Changed);
-            this.canvas.ColorsChanged += new System.EventHandler(this.Canvas_ColorsChanged);
-            this.canvas.PointerMoved += new System.Action<System.Drawing.Point>(this.Canvas_PointerMoved);
-            this.canvas.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
-            // 
             // toolsPanel
             // 
             this.toolsPanel.AutoScroll = true;
@@ -347,10 +328,10 @@ namespace AblPaint
             this.toolsPanel.Dock = System.Windows.Forms.DockStyle.Left;
             this.toolsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.toolsPanel.Location = new System.Drawing.Point(0, 49);
-            this.toolsPanel.Margin = new System.Windows.Forms.Padding(3, 3, 1, 1);
+            this.toolsPanel.Margin = new System.Windows.Forms.Padding(2, 2, 0, 0);
             this.toolsPanel.Name = "toolsPanel";
-            this.toolsPanel.Padding = new System.Windows.Forms.Padding(3, 3, 2, 2);
-            this.toolsPanel.Size = new System.Drawing.Size(100, 583);
+            this.toolsPanel.Padding = new System.Windows.Forms.Padding(2, 2, 1, 1);
+            this.toolsPanel.Size = new System.Drawing.Size(98, 583);
             this.toolsPanel.TabIndex = 2;
             this.toolsPanel.WrapContents = false;
             // 
@@ -358,9 +339,9 @@ namespace AblPaint
             // 
             this.pencilButton.Appearance = System.Windows.Forms.Appearance.Button;
             this.pencilButton.Checked = true;
-            this.pencilButton.Location = new System.Drawing.Point(6, 6);
+            this.pencilButton.Location = new System.Drawing.Point(5, 5);
             this.pencilButton.Name = "pencilButton";
-            this.pencilButton.Size = new System.Drawing.Size(87, 34);
+            this.pencilButton.Size = new System.Drawing.Size(87, 27);
             this.pencilButton.TabIndex = 0;
             this.pencilButton.TabStop = true;
             this.pencilButton.Tag = "Pencil";
@@ -372,9 +353,9 @@ namespace AblPaint
             // eraserButton
             // 
             this.eraserButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.eraserButton.Location = new System.Drawing.Point(6, 46);
+            this.eraserButton.Location = new System.Drawing.Point(5, 38);
             this.eraserButton.Name = "eraserButton";
-            this.eraserButton.Size = new System.Drawing.Size(87, 34);
+            this.eraserButton.Size = new System.Drawing.Size(87, 26);
             this.eraserButton.TabIndex = 1;
             this.eraserButton.Tag = "Eraser";
             this.eraserButton.Text = "Eraser";
@@ -385,9 +366,9 @@ namespace AblPaint
             // fillButton
             // 
             this.fillButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.fillButton.Location = new System.Drawing.Point(6, 86);
+            this.fillButton.Location = new System.Drawing.Point(5, 70);
             this.fillButton.Name = "fillButton";
-            this.fillButton.Size = new System.Drawing.Size(87, 34);
+            this.fillButton.Size = new System.Drawing.Size(87, 26);
             this.fillButton.TabIndex = 2;
             this.fillButton.Tag = "Fill";
             this.fillButton.Text = "Fill";
@@ -398,9 +379,9 @@ namespace AblPaint
             // pickerButton
             // 
             this.pickerButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.pickerButton.Location = new System.Drawing.Point(6, 126);
+            this.pickerButton.Location = new System.Drawing.Point(5, 102);
             this.pickerButton.Name = "pickerButton";
-            this.pickerButton.Size = new System.Drawing.Size(87, 34);
+            this.pickerButton.Size = new System.Drawing.Size(87, 26);
             this.pickerButton.TabIndex = 3;
             this.pickerButton.Tag = "Picker";
             this.pickerButton.Text = "Color Picker";
@@ -411,9 +392,9 @@ namespace AblPaint
             // lineButton
             // 
             this.lineButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.lineButton.Location = new System.Drawing.Point(6, 166);
+            this.lineButton.Location = new System.Drawing.Point(5, 134);
             this.lineButton.Name = "lineButton";
-            this.lineButton.Size = new System.Drawing.Size(87, 34);
+            this.lineButton.Size = new System.Drawing.Size(87, 26);
             this.lineButton.TabIndex = 4;
             this.lineButton.Tag = "Line";
             this.lineButton.Text = "Line";
@@ -424,9 +405,9 @@ namespace AblPaint
             // rectangleButton
             // 
             this.rectangleButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.rectangleButton.Location = new System.Drawing.Point(6, 206);
+            this.rectangleButton.Location = new System.Drawing.Point(5, 166);
             this.rectangleButton.Name = "rectangleButton";
-            this.rectangleButton.Size = new System.Drawing.Size(87, 34);
+            this.rectangleButton.Size = new System.Drawing.Size(87, 26);
             this.rectangleButton.TabIndex = 5;
             this.rectangleButton.Tag = "Rectangle";
             this.rectangleButton.Text = "Rectangle";
@@ -437,9 +418,9 @@ namespace AblPaint
             // ellipseButton
             // 
             this.ellipseButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.ellipseButton.Location = new System.Drawing.Point(6, 246);
+            this.ellipseButton.Location = new System.Drawing.Point(5, 198);
             this.ellipseButton.Name = "ellipseButton";
-            this.ellipseButton.Size = new System.Drawing.Size(87, 34);
+            this.ellipseButton.Size = new System.Drawing.Size(87, 26);
             this.ellipseButton.TabIndex = 6;
             this.ellipseButton.Tag = "Ellipse";
             this.ellipseButton.Text = "Ellipse";
@@ -450,7 +431,7 @@ namespace AblPaint
             // filledCheckBox
             // 
             this.filledCheckBox.AutoSize = true;
-            this.filledCheckBox.Location = new System.Drawing.Point(9, 289);
+            this.filledCheckBox.Location = new System.Drawing.Point(8, 233);
             this.filledCheckBox.Margin = new System.Windows.Forms.Padding(6, 6, 3, 3);
             this.filledCheckBox.Name = "filledCheckBox";
             this.filledCheckBox.Size = new System.Drawing.Size(84, 17);
@@ -462,7 +443,7 @@ namespace AblPaint
             // zoomLabel
             // 
             this.zoomLabel.AutoSize = true;
-            this.zoomLabel.Location = new System.Drawing.Point(6, 319);
+            this.zoomLabel.Location = new System.Drawing.Point(5, 263);
             this.zoomLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
             this.zoomLabel.Name = "zoomLabel";
             this.zoomLabel.Size = new System.Drawing.Size(37, 13);
@@ -481,28 +462,33 @@ namespace AblPaint
             "1600 %",
             "3200 %",
             "Fit to View"});
-            this.zoomBox.Location = new System.Drawing.Point(6, 338);
+            this.zoomBox.Location = new System.Drawing.Point(5, 282);
             this.zoomBox.Name = "zoomBox";
             this.zoomBox.Size = new System.Drawing.Size(87, 21);
             this.zoomBox.TabIndex = 9;
             this.zoomBox.SelectedIndexChanged += new System.EventHandler(this.ZoomBox_SelectedIndexChanged);
-            //
+            // 
             // pixelRatioLabel
-            //
+            // 
             this.pixelRatioLabel.AutoSize = true;
-            this.pixelRatioLabel.Location = new System.Drawing.Point(6, 372);
+            this.pixelRatioLabel.Location = new System.Drawing.Point(5, 316);
             this.pixelRatioLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
             this.pixelRatioLabel.Name = "pixelRatioLabel";
+            this.pixelRatioLabel.Size = new System.Drawing.Size(55, 13);
             this.pixelRatioLabel.TabIndex = 10;
             this.pixelRatioLabel.Text = "Pixel ratio:";
-            //
+            // 
             // pixelRatioBox
-            //
+            // 
             this.pixelRatioBox.AccessibleName = "Pixel ratio";
             this.pixelRatioBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.pixelRatioBox.FormattingEnabled = true;
-            this.pixelRatioBox.Items.AddRange(new object[] {"2:1", "1:1", "2:3", "1:2"});
-            this.pixelRatioBox.Location = new System.Drawing.Point(6, 391);
+            this.pixelRatioBox.Items.AddRange(new object[] {
+            "2:1",
+            "1:1",
+            "2:3",
+            "1:2"});
+            this.pixelRatioBox.Location = new System.Drawing.Point(5, 335);
             this.pixelRatioBox.Name = "pixelRatioBox";
             this.pixelRatioBox.Size = new System.Drawing.Size(87, 21);
             this.pixelRatioBox.TabIndex = 11;
@@ -810,6 +796,9 @@ namespace AblPaint
             this.toolStripSeparator1,
             this.btnUndo,
             this.btnRedo,
+            this.toolStripSeparator3,
+            this.toolStripButton1,
+            this.btnZoomOut,
             this.toolStripSeparator2,
             this.btnAbout});
             this.toolStrip1.Location = new System.Drawing.Point(0, 24);
@@ -873,6 +862,31 @@ namespace AblPaint
             this.btnRedo.Text = "toolStripButton2";
             this.btnRedo.Click += new System.EventHandler(this.btnRedo_Click);
             // 
+            // toolStripSeparator3
+            // 
+            this.toolStripSeparator3.Name = "toolStripSeparator3";
+            this.toolStripSeparator3.Size = new System.Drawing.Size(6, 25);
+            // 
+            // toolStripButton1
+            // 
+            this.toolStripButton1.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.toolStripButton1.Image = global::AblPaint.Properties.Resources.ZoomInHS;
+            this.toolStripButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.toolStripButton1.Name = "toolStripButton1";
+            this.toolStripButton1.Size = new System.Drawing.Size(23, 22);
+            this.toolStripButton1.Text = "btnZoomIn";
+            this.toolStripButton1.Click += new System.EventHandler(this.toolStripButton1_Click);
+            // 
+            // btnZoomOut
+            // 
+            this.btnZoomOut.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnZoomOut.Image = global::AblPaint.Properties.Resources.ZoomOutHS;
+            this.btnZoomOut.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.btnZoomOut.Name = "btnZoomOut";
+            this.btnZoomOut.Size = new System.Drawing.Size(23, 22);
+            this.btnZoomOut.Text = "Zoom out";
+            this.btnZoomOut.Click += new System.EventHandler(this.btnZoomOut_Click);
+            // 
             // toolStripSeparator2
             // 
             this.toolStripSeparator2.Name = "toolStripSeparator2";
@@ -888,12 +902,36 @@ namespace AblPaint
             this.btnAbout.Text = "About...";
             this.btnAbout.Click += new System.EventHandler(this.btnAbout_Click);
             // 
-            // importToolStripMenuItem
+            // viewport
             // 
-            this.importToolStripMenuItem.Name = "importToolStripMenuItem";
-            this.importToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.importToolStripMenuItem.Text = "Import...";
-            this.importToolStripMenuItem.Click += new System.EventHandler(this.importToolStripMenuItem_Click);
+            this.viewport.AutoScroll = true;
+            this.viewport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(65)))), ((int)(((byte)(65)))));
+            this.viewport.Controls.Add(this.canvas);
+            this.viewport.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.viewport.Location = new System.Drawing.Point(98, 49);
+            this.viewport.Name = "viewport";
+            this.viewport.Size = new System.Drawing.Size(1002, 583);
+            this.viewport.TabIndex = 1;
+            this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
+            this.viewport.SizeChanged += new System.EventHandler(this.Viewport_SizeChanged);
+            // 
+            // canvas
+            // 
+            this.canvas.BackColor = System.Drawing.Color.Black;
+            this.canvas.Background = ((byte)(0));
+            this.canvas.Cursor = System.Windows.Forms.Cursors.Cross;
+            this.canvas.Filled = false;
+            this.canvas.Foreground = ((byte)(1));
+            this.canvas.Grid = false;
+            this.canvas.Location = new System.Drawing.Point(0, 0);
+            this.canvas.Name = "canvas";
+            this.canvas.Size = new System.Drawing.Size(640, 400);
+            this.canvas.TabIndex = 0;
+            this.canvas.Tool = AblPaint.PaintTool.Pencil;
+            this.canvas.Changed += new System.EventHandler(this.Canvas_Changed);
+            this.canvas.ColorsChanged += new System.EventHandler(this.Canvas_ColorsChanged);
+            this.canvas.PointerMoved += new System.Action<System.Drawing.Point>(this.Canvas_PointerMoved);
+            this.canvas.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             // 
             // MainWindow
             // 
@@ -915,7 +953,6 @@ namespace AblPaint
             this.Load += new System.EventHandler(this.MainWindow_Load);
             this.menuStrip.ResumeLayout(false);
             this.menuStrip.PerformLayout();
-            this.viewport.ResumeLayout(false);
             this.toolsPanel.ResumeLayout(false);
             this.toolsPanel.PerformLayout();
             this.palettePanel.ResumeLayout(false);
@@ -924,6 +961,7 @@ namespace AblPaint
             this.statusStrip.PerformLayout();
             this.toolStrip1.ResumeLayout(false);
             this.toolStrip1.PerformLayout();
+            this.viewport.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -999,5 +1037,8 @@ namespace AblPaint
         private System.Windows.Forms.ToolStripMenuItem exportToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem importToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
+        private System.Windows.Forms.ToolStripButton toolStripButton1;
+        private System.Windows.Forms.ToolStripButton btnZoomOut;
     }
 }

@@ -94,8 +94,14 @@ public partial class MainWindow : Form
     private void ZoomInMenuItem_Click(object sender, EventArgs e) =>
         StepZoom(1, CenterAnchor());
 
+    private void toolStripButton1_Click(object sender, EventArgs e) =>
+        ZoomInMenuItem_Click(sender, e);
+
     private void ZoomOutMenuItem_Click(object sender, EventArgs e) =>
         StepZoom(-1, CenterAnchor());
+
+    private void btnZoomOut_Click(object sender, EventArgs e) =>
+        ZoomOutMenuItem_Click(sender, e);
 
     private void ToolButton_CheckedChanged(object sender, EventArgs e)
     {
@@ -264,7 +270,7 @@ public partial class MainWindow : Form
         var h = canvas.Document.Image.Height;
         var rw = canvas.PixelRatio.Width;
         var rh = canvas.PixelRatio.Height;
-        status.Text = $"{w} × {h}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {rw}:{rh}   |   {zoom}";
+        status.Text = $@"{w} × {h}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {rw}:{rh}   |   {zoom}";
     }
     
     private void UpdateState()
@@ -459,6 +465,7 @@ public partial class MainWindow : Form
     private void importToolStripMenuItem_Click(object sender, EventArgs e)
     {
         canvas.FinishStroke();
+
         if (importImageDialog.ShowDialog(this) != DialogResult.OK)
             return;
 
@@ -468,8 +475,7 @@ public partial class MainWindow : Form
             using var stream = File.OpenRead(importImageDialog.FileName);
             image = ImageImport.Read(stream, PaintCanvas.Palette.GetColor(canvas.Background));
         }
-        catch (Exception ex) when (ex is ArgumentException or ExternalException or InvalidDataException
-            or IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        catch (Exception ex) when (ex is ArgumentException or ExternalException or InvalidDataException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
             ShowError("Could not import the image", ex);
             return;
