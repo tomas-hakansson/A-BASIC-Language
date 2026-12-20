@@ -2,6 +2,13 @@
 
 The version history for [ABL](https://abl.winsoft.se/).
 
+## Version 1.4
+
+*Released in 2026-12-18.*
+
+- Supprot for using C# objects in ABL
+- Aspect ration support for images
+
 ## Version 1.3
 
 *Released in 2026-12-18.*
