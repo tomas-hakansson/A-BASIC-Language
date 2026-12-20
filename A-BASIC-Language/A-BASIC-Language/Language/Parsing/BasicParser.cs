@@ -1030,6 +1030,7 @@ public class BasicParser
             throw new InvalidOperationException("GETOBJECT requires a quoted class name followed by a comma.");
 
         var variable = ReadObjectVariable("GETOBJECT");
+
         if (!AtStatementEnd())
             throw new InvalidOperationException("Unexpected text after GETOBJECT variable.");
 
@@ -1039,8 +1040,8 @@ public class BasicParser
     private string ReadObjectVariable(string operation)
     {
         var variable = VariableRegex().Match(_source, _index);
-        if (!variable.Success || _index + variable.Length >= _source.Length ||
-            _source[_index + variable.Length] != '@')
+
+        if (!variable.Success || _index + variable.Length >= _source.Length || _source[_index + variable.Length] != '@')
         {
             throw new InvalidOperationException($"{operation} requires an @ variable.");
         }
@@ -1154,7 +1155,10 @@ public class BasicParser
     {
         SkipWhitespace();
         var match = Regex.Match(_source.Substring(_index), @"^[A-Z][A-Z0-9]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        if (!match.Success) throw new InvalidOperationException("Expected a file alias (letters and digits, starting with a letter).");
+        
+        if (!match.Success) throw
+            new InvalidOperationException("Expected a file alias (letters and digits, starting with a letter).");
+        
         _index += match.Length;
         return match.Value.ToUpperInvariant();
     }
@@ -1163,7 +1167,10 @@ public class BasicParser
     {
         SkipWhitespace();
         var match = Regex.Match(_source.Substring(_index), "^" + word + @"(?![A-Z0-9$%])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        if (!match.Success) throw new InvalidOperationException("Expected " + word + " in OPEN.");
+        
+        if (!match.Success)
+            throw new InvalidOperationException("Expected " + word + " in OPEN.");
+
         _index += match.Length;
     }
 
@@ -1172,8 +1179,10 @@ public class BasicParser
         Expression();
         FileKeyword("FOR");
         var mode = FileAlias();
+
         if (mode is not ("READ" or "WRITE" or "APPEND" or "RANDOM"))
             throw new InvalidOperationException("OPEN mode must be READ, WRITE, APPEND or RANDOM.");
+        
         FileKeyword("AS");
         var alias = FileAlias();
         Generate(new AblString(mode), new AblString(alias), new AblProcedure("#FILE-OPEN"));
@@ -1182,24 +1191,33 @@ public class BasicParser
     private void TextFileStatement(string statement)
     {
         var alias = FileAlias();
+        
         if (statement == "CLOSE")
         {
             Generate(new AblString(alias), new AblProcedure("#FILE-CLOSE"));
             return;
         }
-        if (!Maybe(',')) throw new InvalidOperationException("Expected comma after file alias.");
+
+        if (!Maybe(','))
+            throw new InvalidOperationException("Expected comma after file alias.");
+        
         if (statement is "READRECORD" or "WRITERECORD")
         {
             Expression();
             if (!Maybe(',')) throw new InvalidOperationException("Expected comma after record number.");
         }
+
         if (statement is "READLINE" or "READRECORD")
         {
             // Save the record number before the target emits any array subscripts.
-            if (statement == "READRECORD") Generate(new AblProcedure("#FILE-RECORD-NUMBER"));
+            if (statement == "READRECORD")
+                Generate(new AblProcedure("#FILE-RECORD-NUMBER"));
+            
             var target = ASetVariable(true);
+
             if (!target.Success || target.TypeSpecifier != "$")
                 throw new InvalidOperationException(statement + " requires a string variable or string array element.");
+            
             Generate(new AblString(alias), new AblProcedure("#FILE-" + statement), ASetVariable_Helper(target));
         }
         else
