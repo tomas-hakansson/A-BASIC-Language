@@ -2,6 +2,13 @@
 
 The version history for [ABL](https://abl.winsoft.se/).
 
+## Version 1.5
+
+*Not yet released.*
+
+- Support for accessing C# object properties (int, string and double only)
+- Ability to access new C# objects from existing C# objects
+
 ## Version 1.4
 
 *Released in 2026-12-18.*

@@ -272,6 +272,29 @@ public class Interpreter
         }
     }
 
+    private void GetObjectFromObject(string source, ValueBase argument, string target)
+    {
+        if (argument is not StringValue text)
+            throw new InvalidOperationException("GETOBJECT requires a string as its second argument.");
+        if (!_state.ObjectVariables.TryGetValue(source, out var instance))
+            throw new InvalidOperationException($"Object variable '{source}' has no object. Use GETOBJECT first.");
+
+        IExpansionInterface result;
+        try
+        {
+            result = instance.GetObject(text.Value);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"GETOBJECT failed for '{source}': {ex.Message}", ex);
+        }
+
+        if (result is null)
+            throw new InvalidOperationException($"GETOBJECT for '{source}' returned null. GetObject must return an object; return this if unused.");
+
+        _state.ObjectVariables[target] = result;
+    }
+
     private void ExecuteObject(string variableName, ValueBase argument)
     {
         if (argument is not StringValue text)
@@ -687,6 +710,13 @@ public class Interpreter
                 case AblProcedure p:
                     switch (p.Name)
                     {
+                        case "#GETOBJECT-FROM-OBJECT":
+                        {
+                            var target = ((StringValue)_data.Pop()).Value;
+                            var source = ((StringValue)_data.Pop()).Value;
+                            GetObjectFromObject(source, _data.Pop(), target);
+                            break;
+                        }
                         case "GETOBJECT":
                             var variableName = ((StringValue)_data.Pop()).Value;
                             var className = ((StringValue)_data.Pop()).Value;

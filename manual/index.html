@@ -226,6 +226,7 @@
         <p>
             <b><a href="#csharp-expansion"><code>GETOBJECT "ClassName", object@</code></a></b><br />
             Creates a new instance of a class from the module declared by <code>USING</code> and stores it in an <code>@</code> variable. Class names are matched without regard to case. If the short name is ambiguous, use the fully qualified name, such as <code>ExampleExtension.SeeSharpExample</code>.
+            With three arguments, <code>GETOBJECT existingObject@, stringExpression, targetObject@</code> instead calls the existing object's <code>GetObject</code> method and stores its result in the target variable. The result must implement <code>IExpansionInterface</code> and must not be <code>null</code>. The source and target may be the same variable. An exception or a <code>null</code> result produces a runtime error and leaves the target unchanged.
         </p>
         <p>
             <b><code>GO</code></b><br />
@@ -594,6 +595,11 @@ public class SeeSharpExample : IExpansionInterface
     public int Execute(string input)
     {
         return input.Length;
+    }
+
+    public IExpansionInterface GetObject(string input)
+    {
+        return this; // If not used, return this. Never return null.
     }
 }</code></pre>
             <pre><code>10 USING "ExampleExtension"

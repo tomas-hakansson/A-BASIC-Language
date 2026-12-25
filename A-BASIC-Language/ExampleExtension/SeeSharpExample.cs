@@ -8,4 +8,9 @@ public class SeeSharpExample : IExpansionInterface
     {
         return input.Length;
     }
+
+    public IExpansionInterface GetObject(string input)
+    {
+        return this; // If not used, return this.
+    }
 }

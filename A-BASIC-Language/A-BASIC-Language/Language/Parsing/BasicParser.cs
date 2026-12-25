@@ -1026,6 +1026,21 @@ public class BasicParser
 
     private void GetObject()
     {
+        if (!Maybe('"', false))
+        {
+            var source = ReadObjectVariable("GETOBJECT");
+            if (!Maybe(','))
+                throw new InvalidOperationException("Expected a comma after the GETOBJECT source object.");
+            Expression();
+            if (!Maybe(','))
+                throw new InvalidOperationException("Expected a comma before the GETOBJECT target object.");
+            var target = ReadObjectVariable("GETOBJECT");
+            if (!AtStatementEnd())
+                throw new InvalidOperationException("Unexpected text after GETOBJECT variable.");
+            Generate(new AblString(source), new AblString(target), new AblProcedure("#GETOBJECT-FROM-OBJECT"));
+            return;
+        }
+
         if (!AString(out var className) || string.IsNullOrWhiteSpace(className) || !Maybe(','))
             throw new InvalidOperationException("GETOBJECT requires a quoted class name followed by a comma.");
 

@@ -24,6 +24,13 @@ public class ContinuationTests
         public string PrivateSetter { get; private set; } = "value";
         public int Failing => throw new InvalidOperationException("getter failed");
         public int Execute(string input) => input.Length;
+        public ABLExpansion.IExpansionInterface GetObject(string input) => input switch
+        {
+            "self" => this,
+            "null" => null!,
+            "throw" => throw new InvalidOperationException("factory failed"),
+            _ => new PropertyObject { Text = input, Count = input.Length }
+        };
     }
 
     private static PropertyObject AttachPropertyObject(Host host)
@@ -34,6 +41,87 @@ public class ContinuationTests
             .GetValue(host.Session.GetRuntimeState())!;
         objects["A@"] = instance;
         return instance;
+    }
+
+    [TestMethod]
+    public void GetObjectFromObjectReturnsUsableObjectsAndSupportsSelfAndReplacement()
+    {
+        var host = new Host("");
+        var original = AttachPropertyObject(host);
+        host.Execute("PARAM$=\"Hej\":GETOBJECT a@,PARAM$+\"!\",b@:TEXT$=B@.Text$:N=EXECUTE(B@,\"abc\"):B@.Count%=9");
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+        Assert.AreEqual("Hej!", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["TEXT$"]).Value);
+        Assert.AreEqual(3.0, host.Number("N"));
+        Assert.AreEqual(0, original.Count);
+        host.Execute("GETOBJECT A@,\"self\",B@:B@.Count%=7");
+        Assert.AreEqual(7, original.Count);
+        host.Execute("GETOBJECT A@,\"replacement\",A@:TEXT$=A@.Text$");
+        Assert.AreEqual("replacement", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["TEXT$"]).Value);
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+    }
+
+    [TestMethod]
+    public void GetObjectFromObjectWorksInProgramsAndIfBranches()
+    {
+        var host = new Host("10 STOP\n20 IF 1 THEN GETOBJECT A@,\"child\",B@ ELSE GETOBJECT A@,\"unused\",B@\n30 N=B@.Count%\n40 END");
+        host.Execute("RUN");
+        AttachPropertyObject(host);
+        host.Execute("CONT");
+        Assert.AreEqual(5.0, host.Number("N"));
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+    }
+
+    [TestMethod]
+    public void GetObjectFromObjectReportsErrorsAndPreservesTarget()
+    {
+        foreach (var (statement, message) in new[]
+        {
+            ("GETOBJECT A@,\"null\",A@", "returned null"),
+            ("GETOBJECT A@,\"throw\",A@", "factory failed"),
+            ("GETOBJECT A@,42,A@", "requires a string"),
+            ("GETOBJECT MISSING@,\"x\",A@", "Use GETOBJECT first")
+        })
+        {
+            var host = new Host("");
+            var original = AttachPropertyObject(host);
+            original.Count = 17;
+            host.Execute(statement);
+            StringAssert.Contains(host.Terminal.Output.ToString(), message);
+            host.Execute("N=A@.Count%");
+            Assert.AreEqual(17.0, host.Number("N"));
+        }
+    }
+
+    [TestMethod]
+    public void GetObjectClassCreationAndFactoryCallsWorkTogether()
+    {
+        foreach (var numbered in new[] { false, true })
+        {
+            var statements = new[]
+            {
+                "USING \"ABL.Tests\"", "GETOBJECT \"PropertyObject\",A@",
+                "GETOBJECT A@,\"child\",B@", "N=B@.Count%"
+            };
+            var host = new Host(numbered
+                ? string.Join("\n", statements.Select((statement, index) => $"{(index + 1) * 10} {statement}"))
+                : "");
+            host.Execute(numbered ? "RUN" : string.Join(":", statements));
+            Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+            Assert.AreEqual(5.0, host.Number("N"));
+        }
+    }
+
+    [TestMethod]
+    public void GetObjectValidatesBothForms()
+    {
+        foreach (var statement in new[] { "GETOBJECT \"Example\",A@", "GETOBJECT A@,\"x\",B@" })
+            Assert.IsTrue(new Parsing.BasicParser(statement, true).Result.Success, statement);
+        foreach (var statement in new[]
+        {
+            "GETOBJECT A,\"x\",B@", "GETOBJECT A@,\"x\",B", "GETOBJECT A@,\"x\"",
+            "GETOBJECT A@,,B@", "GETOBJECT A@,\"x\",B@,C@", "GETOBJECT \"Example\",A@,B@"
+        })
+            Assert.IsFalse(new Parsing.BasicParser(statement, true).Result.Success, statement);
     }
 
     [TestMethod]
