@@ -14,6 +14,73 @@ namespace A_BASIC_Language.Language;
 [TestClass]
 public class ContinuationTests
 {
+    public sealed class PropertyObject : ABLExpansion.IExpansionInterface
+    {
+        public double Number { get; set; }
+        public int Count { get; set; }
+        public string Text { get; set; } = "";
+        public bool Unsupported { get; set; }
+        public int ReadOnly => 42;
+        public string PrivateSetter { get; private set; } = "value";
+        public int Failing => throw new InvalidOperationException("getter failed");
+        public int Execute(string input) => input.Length;
+    }
+
+    private static PropertyObject AttachPropertyObject(Host host)
+    {
+        var instance = new PropertyObject();
+        var objects = (System.Collections.IDictionary)typeof(RuntimeState)
+            .GetProperty("ObjectVariables", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(host.Session.GetRuntimeState())!;
+        objects["A@"] = instance;
+        return instance;
+    }
+
+    [TestMethod]
+    public void ObjectPropertiesWorkInExpressionsAndAssignmentTargets()
+    {
+        var host = new Host("");
+        var instance = AttachPropertyObject(host);
+        host.Execute("a@.Text$=\"Hej\":B$=a@.Text$:a@.Number=1.5:a@.Count%=3:N=a@.Number+a@.Count%:DIM X(5):X(a@.Count%)=N");
+        Assert.AreEqual("Hej", ((ValueTypes.StringValue)host.Session.GetRuntimeState().Variables["B$"]).Value);
+        Assert.AreEqual(4.5, host.Number("N"));
+        Assert.AreEqual(4.5, (double)host.Session.GetRuntimeState().Arrays["X"].Get(new List<int> { 3 }).GetValueAsType<ValueTypes.FloatValue>());
+        Assert.AreEqual("Hej", instance.Text);
+        Assert.AreEqual(3, instance.Count);
+        Assert.IsFalse(host.Terminal.Output.ToString().Contains("?Error"), host.Terminal.Output.ToString());
+    }
+
+    [TestMethod]
+    public void ObjectPropertiesSupportReadInputAndForNext()
+    {
+        var host = new Host("10 STOP\n20 DATA \"Hej\",2\n30 READ A@.Text$,A@.Count%\n40 FOR A@.Number=1 TO 3\n50 TOTAL=TOTAL+A@.Number\n60 NEXT A@.Number\n70 END");
+        host.Execute("RUN");
+        var instance = AttachPropertyObject(host);
+        host.Execute("CONT");
+        Assert.AreEqual("Hej", instance.Text);
+        Assert.AreEqual(2, instance.Count);
+        Assert.AreEqual(6.0, host.Number("TOTAL"));
+        host.Terminal.Inputs.Enqueue("world");
+        host.Execute("INPUT A@.Text$");
+        Assert.AreEqual("world", instance.Text);
+    }
+
+    [TestMethod]
+    public void ObjectPropertiesRejectInvalidTypesAndAccessors()
+    {
+        foreach (var statement in new[] { "X=A@.Count", "X=A@.Unsupported", "A@.ReadOnly%=1", "A@.PrivateSetter$=\"x\"", "X=A@.Missing", "X=A@.Failing%", "A@.Count%=\"text\"" })
+        {
+            var host = new Host("");
+            AttachPropertyObject(host);
+            host.Execute(statement);
+            StringAssert.Contains(host.Terminal.Output.ToString(), "?Error", statement);
+        }
+        var missing = new Host("");
+        missing.Execute("X=A@.Number");
+        StringAssert.Contains(missing.Terminal.Output.ToString(), "Use GETOBJECT first");
+        Assert.IsFalse(new Parsing.BasicParser("A@.Text$(1)=\"x\"", true).Result.Success);
+    }
+
     [TestMethod]
     public void TextFilesRequireSavedProgramAndValidateSyntax()
     {

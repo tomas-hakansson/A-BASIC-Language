@@ -820,6 +820,17 @@ CLOSE TEXTFILE</code></pre>
 40 PRINT result%</code></pre>
                 <p><code>GETOBJECT</code> creates a new instance and stores it in <code>s@</code>. The class must be public and concrete, implement <code>ABLExpansion.IExpansionInterface</code> and have a public parameterless constructor. <code>EXECUTE</code> passes the string to the object's <code>Execute</code> method and returns its integer result. <code>SeeSharpExample</code> returns the string length, so this program prints <code>3</code>.</p>
                 <p><a href="./manual/index.html#csharp-expansion">See the C# source for SeeSharpExample in the keyword index</a>.</p>
+                <h4>Object properties</h4>
+                <p>An object stored in an <code>@</code> variable can also expose public instance properties. Its class must implement <code>ABLExpansion.IExpansionInterface</code>, just as for <code>EXECUTE</code>, and the object must first be created with <code>GETOBJECT</code>. These are strongly typed C# properties declared on the object's class, accessed through dynamic binding (late binding): ABL looks up the property on the current object when the statement runs. Unlike JavaScript's dynamic object properties, properties cannot be added by assigning to a new name, and their declared types do not change. Property names are case insensitive.</p>
+                <p>Only properties of type <code>double</code>, <code>int</code> or <code>string</code> are supported. In BASIC, refer to a <code>string</code> property by its name followed by <code>$</code>, an <code>int</code> property by its name followed by <code>%</code>, and a <code>double</code> property by its name without a postfix. The postfix is part of the BASIC reference, not the C# property name, and must match the property's declared C# type.</p>
+                <p>For example, if the object's class declares <code>public string MinStringProperty { get; set; }</code>, <code>public int MinIntProperty { get; set; }</code> and <code>public double MinFloatProperty { get; set; }</code>, you can write:</p>
+                <pre><code>a@.MyStringProperty$ = "Hej"
+c$ = a@.MyStringProperty$
+a@.MyIntProperty% = 42
+b% = a@.MyIntProperty%
+a@.MyFloatProperty = 1.5
+a = a@.MyFloatProperty</code></pre>
+                <p>Here, <code>c$</code> becomes <code>"Hej"</code>, <code>b%</code> becomes <code>42</code> and <code>a</code> becomes <code>1.5</code>. Property references can be used in expressions and as assignment targets wherever ordinary scalar variables are used, including <code>READ</code>, <code>INPUT</code> and numeric <code>FOR</code>/<code>NEXT</code> counters. Reading requires a public getter; assignment requires a public setter. Missing properties, incorrect postfixes and unsupported property types produce runtime errors. Static and indexed properties are not supported.</p>
             </article>
             <article id="poke">
                 <h3 id="bload">BLOAD</h3>

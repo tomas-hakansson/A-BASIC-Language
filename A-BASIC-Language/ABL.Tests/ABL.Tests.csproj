@@ -167,6 +167,9 @@
       <Project>{E53E225A-6F21-403B-AF6B-0D76D8D974CA}</Project>
       <Name>A-BASIC-Language</Name>
     </ProjectReference>
+    <ProjectReference Include="..\ABLExpansion\ABLExpansion.csproj">
+      <Name>ABLExpansion</Name>
+    </ProjectReference>
     <None Include="packages.config" />
   </ItemGroup>
 </Project>

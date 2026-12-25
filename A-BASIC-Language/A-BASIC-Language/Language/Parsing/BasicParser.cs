@@ -530,6 +530,9 @@ public class BasicParser
         if (!name.Success)
             return false;
 
+        if (Regex.IsMatch(_source.Substring(_index), @"^[A-Za-z][A-Za-z0-9]*@\s*\.\s*[A-Za-z][A-Za-z0-9]*[$%]?\s*="))
+            return true;
+
         var position = _index + name.Length;
         SkipSpaces();
 
@@ -701,13 +704,10 @@ public class BasicParser
 
             if (match.Success)
             {
-                name = match.Groups["var"].Value;
-                _index += name.Length;
-
-                if (Maybe('%'))
-                    name += "%";
-
-                SkipWhitespace();
+                var variable = ASetVariable(true);
+                if (!variable.Success || variable.DimVariable || variable.TypeSpecifier == "$")
+                    throw new InvalidOperationException("NEXT requires a numeric scalar variable.");
+                name = variable.FullName;
             }
 
             Generate(new AblNext(name));
@@ -1323,6 +1323,21 @@ public class BasicParser
                 typeSpecifier = ts;
 
             fullName = varMatch.Value + typeSpecifier;
+            if (typeSpecifier.Length == 0 && Maybe('@'))
+            {
+                if (!Maybe('.'))
+                    throw new InvalidOperationException("Expected . after object variable.");
+                var property = VariableRegex().Match(_source, _index);
+                if (!property.Success)
+                    throw new InvalidOperationException("Expected property name after .");
+                _index += property.Length;
+                SkipWhitespace();
+                if (OneOf(out var propertyType, "$", "%"))
+                    typeSpecifier = propertyType;
+                fullName += "@." + property.Value + typeSpecifier;
+                if (Maybe('(', false))
+                    throw new InvalidOperationException("Indexed properties are not supported.");
+            }
             SkipWhitespace();
             return true;
         }

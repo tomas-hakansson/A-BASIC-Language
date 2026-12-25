@@ -459,7 +459,7 @@ public class Interpreter
         var addExecutor = new AddExecutor(_data);
         var subtractExecutor = new SubtractExecutor(_data);
         var comparisonExecutor = new ComparisonExecutor(_data);
-        var flatVariableExecutor = new FlatVariableExecutor(_data, Fail, _variables ?? new Dictionary<string, ValueBase>());
+        var flatVariableExecutor = new FlatVariableExecutor(_data, Fail, _variables ?? new Dictionary<string, ValueBase>(), _state.ObjectVariables);
         var dimExecutor = new DimExecutor(_data, Fail, _dimVariables);
 
         _terminal.PumpEvents();
@@ -565,7 +565,13 @@ public class Interpreter
                     if (step == 0)
                         throw new InvalidOperationException("FOR STEP must not be zero.");
 
-                    _variables?[loop.Symbol] = new FloatValue(initial);
+                    if (loop.Symbol.Contains("@."))
+                    {
+                        _data.Push(new FloatValue(initial));
+                        flatVariableExecutor.Write(new AblAssignment(loop.Symbol));
+                    }
+                    else
+                        _variables?[loop.Symbol] = new FloatValue(initial);
 
                     // Reusing a FOR variable replaces that loop and any inner loops.
                     if (System.Linq.Enumerable.Any(loops, frame => frame.Symbol == loop.Symbol))
@@ -597,8 +603,19 @@ public class Interpreter
                     }
 
                     var frame = loops.Peek();
-                    var value = Number(_variables?[frame.Symbol]!) + frame.Step;
-                    _variables?[frame.Symbol] = new FloatValue(value);
+                    double value;
+                    if (frame.Symbol.Contains("@."))
+                    {
+                        flatVariableExecutor.Create(new AblVariable(frame.Symbol));
+                        value = Number(_data.Pop()) + frame.Step;
+                        _data.Push(new FloatValue(value));
+                        flatVariableExecutor.Write(new AblAssignment(frame.Symbol));
+                    }
+                    else
+                    {
+                        value = Number(_variables?[frame.Symbol]!) + frame.Step;
+                        _variables?[frame.Symbol] = new FloatValue(value);
+                    }
                     
                     if (frame.Step > 0 ? value <= frame.Limit : value >= frame.Limit)
                     {
