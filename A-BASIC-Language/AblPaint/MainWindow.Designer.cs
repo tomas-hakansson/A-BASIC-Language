@@ -99,6 +99,7 @@ namespace AblPaint
             this.btnAbout = new System.Windows.Forms.ToolStripButton();
             this.viewport = new AblPaint.PaintViewport();
             this.canvas = new AblPaint.PaintCanvas();
+            this.radioHand = new System.Windows.Forms.RadioButton();
             this.menuStrip.SuspendLayout();
             this.toolsPanel.SuspendLayout();
             this.palettePanel.SuspendLayout();
@@ -313,6 +314,7 @@ namespace AblPaint
             // toolsPanel
             // 
             this.toolsPanel.AutoScroll = true;
+            this.toolsPanel.Controls.Add(this.radioHand);
             this.toolsPanel.Controls.Add(this.pencilButton);
             this.toolsPanel.Controls.Add(this.eraserButton);
             this.toolsPanel.Controls.Add(this.fillButton);
@@ -339,11 +341,10 @@ namespace AblPaint
             // 
             this.pencilButton.Appearance = System.Windows.Forms.Appearance.Button;
             this.pencilButton.Checked = true;
-            this.pencilButton.Location = new System.Drawing.Point(5, 5);
+            this.pencilButton.Location = new System.Drawing.Point(5, 38);
             this.pencilButton.Name = "pencilButton";
             this.pencilButton.Size = new System.Drawing.Size(87, 27);
-            this.pencilButton.TabIndex = 0;
-            this.pencilButton.TabStop = true;
+            this.pencilButton.TabIndex = 1;
             this.pencilButton.Tag = "Pencil";
             this.pencilButton.Text = "Pencil";
             this.pencilButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -353,10 +354,10 @@ namespace AblPaint
             // eraserButton
             // 
             this.eraserButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.eraserButton.Location = new System.Drawing.Point(5, 38);
+            this.eraserButton.Location = new System.Drawing.Point(5, 71);
             this.eraserButton.Name = "eraserButton";
             this.eraserButton.Size = new System.Drawing.Size(87, 26);
-            this.eraserButton.TabIndex = 1;
+            this.eraserButton.TabIndex = 2;
             this.eraserButton.Tag = "Eraser";
             this.eraserButton.Text = "Eraser";
             this.eraserButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -366,10 +367,10 @@ namespace AblPaint
             // fillButton
             // 
             this.fillButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.fillButton.Location = new System.Drawing.Point(5, 70);
+            this.fillButton.Location = new System.Drawing.Point(5, 103);
             this.fillButton.Name = "fillButton";
             this.fillButton.Size = new System.Drawing.Size(87, 26);
-            this.fillButton.TabIndex = 2;
+            this.fillButton.TabIndex = 3;
             this.fillButton.Tag = "Fill";
             this.fillButton.Text = "Fill";
             this.fillButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -379,10 +380,10 @@ namespace AblPaint
             // pickerButton
             // 
             this.pickerButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.pickerButton.Location = new System.Drawing.Point(5, 102);
+            this.pickerButton.Location = new System.Drawing.Point(5, 135);
             this.pickerButton.Name = "pickerButton";
             this.pickerButton.Size = new System.Drawing.Size(87, 26);
-            this.pickerButton.TabIndex = 3;
+            this.pickerButton.TabIndex = 4;
             this.pickerButton.Tag = "Picker";
             this.pickerButton.Text = "Color Picker";
             this.pickerButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -392,10 +393,10 @@ namespace AblPaint
             // lineButton
             // 
             this.lineButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.lineButton.Location = new System.Drawing.Point(5, 134);
+            this.lineButton.Location = new System.Drawing.Point(5, 167);
             this.lineButton.Name = "lineButton";
             this.lineButton.Size = new System.Drawing.Size(87, 26);
-            this.lineButton.TabIndex = 4;
+            this.lineButton.TabIndex = 5;
             this.lineButton.Tag = "Line";
             this.lineButton.Text = "Line";
             this.lineButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -405,10 +406,10 @@ namespace AblPaint
             // rectangleButton
             // 
             this.rectangleButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.rectangleButton.Location = new System.Drawing.Point(5, 166);
+            this.rectangleButton.Location = new System.Drawing.Point(5, 199);
             this.rectangleButton.Name = "rectangleButton";
             this.rectangleButton.Size = new System.Drawing.Size(87, 26);
-            this.rectangleButton.TabIndex = 5;
+            this.rectangleButton.TabIndex = 6;
             this.rectangleButton.Tag = "Rectangle";
             this.rectangleButton.Text = "Rectangle";
             this.rectangleButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -418,10 +419,10 @@ namespace AblPaint
             // ellipseButton
             // 
             this.ellipseButton.Appearance = System.Windows.Forms.Appearance.Button;
-            this.ellipseButton.Location = new System.Drawing.Point(5, 198);
+            this.ellipseButton.Location = new System.Drawing.Point(5, 231);
             this.ellipseButton.Name = "ellipseButton";
             this.ellipseButton.Size = new System.Drawing.Size(87, 26);
-            this.ellipseButton.TabIndex = 6;
+            this.ellipseButton.TabIndex = 7;
             this.ellipseButton.Tag = "Ellipse";
             this.ellipseButton.Text = "Ellipse";
             this.ellipseButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -431,11 +432,11 @@ namespace AblPaint
             // filledCheckBox
             // 
             this.filledCheckBox.AutoSize = true;
-            this.filledCheckBox.Location = new System.Drawing.Point(8, 233);
+            this.filledCheckBox.Location = new System.Drawing.Point(8, 266);
             this.filledCheckBox.Margin = new System.Windows.Forms.Padding(6, 6, 3, 3);
             this.filledCheckBox.Name = "filledCheckBox";
             this.filledCheckBox.Size = new System.Drawing.Size(84, 17);
-            this.filledCheckBox.TabIndex = 7;
+            this.filledCheckBox.TabIndex = 8;
             this.filledCheckBox.Text = "Filled Shape";
             this.filledCheckBox.UseVisualStyleBackColor = true;
             this.filledCheckBox.CheckedChanged += new System.EventHandler(this.FilledCheckBox_CheckedChanged);
@@ -443,11 +444,11 @@ namespace AblPaint
             // zoomLabel
             // 
             this.zoomLabel.AutoSize = true;
-            this.zoomLabel.Location = new System.Drawing.Point(5, 263);
+            this.zoomLabel.Location = new System.Drawing.Point(5, 296);
             this.zoomLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
             this.zoomLabel.Name = "zoomLabel";
             this.zoomLabel.Size = new System.Drawing.Size(37, 13);
-            this.zoomLabel.TabIndex = 8;
+            this.zoomLabel.TabIndex = 9;
             this.zoomLabel.Text = "Zoom:";
             // 
             // zoomBox
@@ -462,20 +463,20 @@ namespace AblPaint
             "1600 %",
             "3200 %",
             "Fit to View"});
-            this.zoomBox.Location = new System.Drawing.Point(5, 282);
+            this.zoomBox.Location = new System.Drawing.Point(5, 315);
             this.zoomBox.Name = "zoomBox";
             this.zoomBox.Size = new System.Drawing.Size(87, 21);
-            this.zoomBox.TabIndex = 9;
+            this.zoomBox.TabIndex = 10;
             this.zoomBox.SelectedIndexChanged += new System.EventHandler(this.ZoomBox_SelectedIndexChanged);
             // 
             // pixelRatioLabel
             // 
             this.pixelRatioLabel.AutoSize = true;
-            this.pixelRatioLabel.Location = new System.Drawing.Point(5, 316);
+            this.pixelRatioLabel.Location = new System.Drawing.Point(5, 349);
             this.pixelRatioLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
             this.pixelRatioLabel.Name = "pixelRatioLabel";
             this.pixelRatioLabel.Size = new System.Drawing.Size(55, 13);
-            this.pixelRatioLabel.TabIndex = 10;
+            this.pixelRatioLabel.TabIndex = 11;
             this.pixelRatioLabel.Text = "Pixel ratio:";
             // 
             // pixelRatioBox
@@ -488,10 +489,10 @@ namespace AblPaint
             "1:1",
             "2:3",
             "1:2"});
-            this.pixelRatioBox.Location = new System.Drawing.Point(5, 335);
+            this.pixelRatioBox.Location = new System.Drawing.Point(5, 368);
             this.pixelRatioBox.Name = "pixelRatioBox";
             this.pixelRatioBox.Size = new System.Drawing.Size(87, 21);
-            this.pixelRatioBox.TabIndex = 11;
+            this.pixelRatioBox.TabIndex = 12;
             this.pixelRatioBox.SelectedIndexChanged += new System.EventHandler(this.PixelRatioBox_SelectedIndexChanged);
             // 
             // palettePanel
@@ -914,6 +915,10 @@ namespace AblPaint
             this.viewport.TabIndex = 1;
             this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             this.viewport.SizeChanged += new System.EventHandler(this.Viewport_SizeChanged);
+            this.viewport.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseDown);
+            this.viewport.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseMove);
+            this.viewport.MouseUp += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseUp);
+            this.viewport.MouseCaptureChanged += new System.EventHandler(this.Viewport_MouseCaptureChanged);
             // 
             // canvas
             // 
@@ -930,8 +935,24 @@ namespace AblPaint
             this.canvas.Tool = AblPaint.PaintTool.Pencil;
             this.canvas.Changed += new System.EventHandler(this.Canvas_Changed);
             this.canvas.ColorsChanged += new System.EventHandler(this.Canvas_ColorsChanged);
+            this.canvas.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseDown);
+            this.canvas.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseMove);
+            this.canvas.MouseUp += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseUp);
             this.canvas.PointerMoved += new System.Action<System.Drawing.Point>(this.Canvas_PointerMoved);
             this.canvas.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
+            // 
+            // radioHand
+            // 
+            this.radioHand.Appearance = System.Windows.Forms.Appearance.Button;
+            this.radioHand.Location = new System.Drawing.Point(5, 5);
+            this.radioHand.Name = "radioHand";
+            this.radioHand.Size = new System.Drawing.Size(87, 27);
+            this.radioHand.TabIndex = 0;
+            this.radioHand.Tag = "Hand";
+            this.radioHand.Text = "Hand";
+            this.radioHand.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.radioHand.UseVisualStyleBackColor = true;
+            this.radioHand.CheckedChanged += new System.EventHandler(this.ToolButton_CheckedChanged);
             // 
             // MainWindow
             // 
@@ -1040,5 +1061,6 @@ namespace AblPaint
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator3;
         private System.Windows.Forms.ToolStripButton toolStripButton1;
         private System.Windows.Forms.ToolStripButton btnZoomOut;
+        private System.Windows.Forms.RadioButton radioHand;
     }
 }

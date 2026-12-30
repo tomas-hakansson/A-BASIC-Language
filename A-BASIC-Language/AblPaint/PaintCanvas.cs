@@ -52,7 +52,9 @@ public sealed class PaintCanvas : Control
         get;
         set
         {
+            InvalidatePreview();
             field = value;
+            Cursor = value == PaintTool.Hand ? Cursors.Hand : Cursors.Cross;
             InvalidatePreview();
         }
     }
@@ -232,7 +234,7 @@ public sealed class PaintCanvas : Control
 
     private Rectangle PreviewBounds()
     {
-        if (Document == null || !_hoverPosition.HasValue || !ClientRectangle.Contains(_hoverPosition.Value))
+        if (Document == null || Tool == PaintTool.Hand || !_hoverPosition.HasValue || !ClientRectangle.Contains(_hoverPosition.Value))
             return Rectangle.Empty;
 
         var pixel = Pixel(_hoverPosition.Value);
@@ -320,7 +322,7 @@ public sealed class PaintCanvas : Control
     {
         base.OnMouseDown(e);
 
-        if (Document == null)
+        if (Document == null || Tool == PaintTool.Hand)
             return;
 
         SetPreviewPosition(e.Location);

@@ -8,5 +8,6 @@ public enum PaintTool
     Picker,
     Line,
     Rectangle,
-    Ellipse
+    Ellipse,
+    Hand
 }

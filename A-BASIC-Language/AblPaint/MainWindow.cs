@@ -16,6 +16,7 @@ public partial class MainWindow : Form
     private readonly Size[] _pixelRatios = [new(2, 1), new(1, 1), new(2, 3), new(1, 2)];
     private bool _updatingZoom;
     private Point _pointer;
+    private Point? _panPreviousScreen;
 
     public MainWindow()
     {
@@ -112,6 +113,56 @@ public partial class MainWindow : Form
         
         canvas.FinishStroke();
         canvas.Tool = (PaintTool)Enum.Parse(typeof(PaintTool), (string)button.Tag);
+        EndPan();
+        viewport.Cursor = canvas.Tool == PaintTool.Hand ? Cursors.Hand : Cursors.Default;
+    }
+
+    private void PaintSurface_MouseDown(object sender, MouseEventArgs e)
+    {
+        if (canvas.Tool != PaintTool.Hand || canvas.Document == null || e.Button != MouseButtons.Left)
+            return;
+
+        if (canvas.Width <= viewport.ClientSize.Width && canvas.Height <= viewport.ClientSize.Height)
+            return;
+
+        _panPreviousScreen = ((Control)sender).PointToScreen(e.Location);
+        viewport.Capture = true;
+    }
+
+    private void PaintSurface_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_panPreviousScreen is not { } previous)
+            return;
+
+        var current = ((Control)sender).PointToScreen(e.Location);
+        var scroll = viewport.AutoScrollPosition;
+        var maxX = Math.Max(0, canvas.Width - viewport.ClientSize.Width);
+        var maxY = Math.Max(0, canvas.Height - viewport.ClientSize.Height);
+        viewport.AutoScrollPosition = new Point(
+            Math.Max(0, Math.Min(maxX, -scroll.X + previous.X - current.X)),
+            Math.Max(0, Math.Min(maxY, -scroll.Y + previous.Y - current.Y)));
+        _panPreviousScreen = current;
+    }
+
+    private void PaintSurface_MouseUp(object sender, MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left)
+            EndPan();
+    }
+
+    private void Viewport_MouseCaptureChanged(object sender, EventArgs e)
+    {
+        if (!viewport.Capture)
+            EndPan();
+    }
+
+    private void EndPan()
+    {
+        if (!_panPreviousScreen.HasValue)
+            return;
+
+        _panPreviousScreen = null;
+        viewport.Capture = false;
     }
 
     private void FilledCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -220,6 +271,7 @@ public partial class MainWindow : Form
 
         try
         {
+            EndPan();
             canvas.FinishStroke();
             var x = (anchor.X - canvas.Left) / (double)Math.Max(1, canvas.Width);
             var y = (anchor.Y - canvas.Top) / (double)Math.Max(1, canvas.Height);
