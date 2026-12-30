@@ -56,6 +56,7 @@
                 <li><a href="#examples">Program examples</a></li>
                 <li><a href="#errors">Errors and troubleshooting</a></li>
                 <li><a href="#graphics">High resolution vector graphics</a></li>
+                <li><a href="#ablpaint">ABL Paint – create and edit images</a></li>
                 <li><a href="#screen-updates">FAST / SLOW – screen updates</a></li>
                 <li><a href="#limits">Scope and compatibility</a></li>
             </ul>
@@ -1246,6 +1247,15 @@ PRINT LOG(100)/LOG(10)</code></pre>
 30 GCLS
 40 LINETO 150,50</code></pre>
                 <p>After clearing, LINETO still starts at (100, 100) and draws in color 3.</p>
+            </article>
+            <article id="ablpaint">
+                <h3>ABL Paint – create and edit images</h3>
+                <p>ABL Paint is the image editor for creating and editing <code>.pic</code> files in ABL's 16-color palette that can be used in ABL (ILOAD, DRAW). Start it from ABL by choosing <strong>Tools → Load the image editor...</strong>. The menu item is available when <code>AblPaint.exe</code> is installed in the same folder as the ABL application (default).</p>
+                <p>The editor supports drawing, zoom, selectable pixel ratios, rectangular selections and stamp brushes, plus importing PNG and JPEG images. Save your picture as a <code>.pic</code> file in your BASIC program's data folder, then use <a href="#iload">ILOAD</a> and <a href="#draw">DRAW</a> to display it in ABL.</p>
+                <figure>
+                    <img src="ablpaint.jpg" alt="ABL Paint image editor with its drawing tools, palette and canvas" style="max-width: 100%; height: auto;" />
+                    <figcaption>ABL Paint, the image editor included with ABL.</figcaption>
+                </figure>
             </article>
             <article id="iload">
                 <h3>ILOAD – load an image</h3>
