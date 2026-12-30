@@ -46,6 +46,13 @@ namespace AblPaint
             this.editMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.undo = new System.Windows.Forms.ToolStripMenuItem();
             this.redo = new System.Windows.Forms.ToolStripMenuItem();
+            this.selectionSeparator = new System.Windows.Forms.ToolStripSeparator();
+            this.cutMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.copyMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.pasteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.deleteSelectionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.selectAllMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.deselectMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.viewMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.gridMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.zoomInMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -60,6 +67,10 @@ namespace AblPaint
             this.lineButton = new System.Windows.Forms.RadioButton();
             this.rectangleButton = new System.Windows.Forms.RadioButton();
             this.ellipseButton = new System.Windows.Forms.RadioButton();
+            this.selectButton = new System.Windows.Forms.RadioButton();
+            this.stampButton = new System.Windows.Forms.RadioButton();
+            this.transparentStampCheckBox = new System.Windows.Forms.CheckBox();
+            this.selectionHelpLabel = new System.Windows.Forms.Label();
             this.filledCheckBox = new System.Windows.Forms.CheckBox();
             this.zoomLabel = new System.Windows.Forms.Label();
             this.zoomBox = new System.Windows.Forms.ComboBox();
@@ -234,10 +245,50 @@ namespace AblPaint
             // 
             this.editMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.undo,
-            this.redo});
+            this.redo,
+            this.selectionSeparator,
+            this.cutMenuItem,
+            this.copyMenuItem,
+            this.pasteMenuItem,
+            this.deleteSelectionMenuItem,
+            this.selectAllMenuItem,
+            this.deselectMenuItem});
             this.editMenuItem.Name = "editMenuItem";
             this.editMenuItem.Size = new System.Drawing.Size(39, 20);
             this.editMenuItem.Text = "Edit";
+            //
+            // selection commands
+            //
+            this.selectionSeparator.Name = "selectionSeparator";
+            this.cutMenuItem.Enabled = false;
+            this.cutMenuItem.Name = "cutMenuItem";
+            this.cutMenuItem.Text = "Cut";
+            this.cutMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.X;
+            this.cutMenuItem.Click += new System.EventHandler(this.CutMenuItem_Click);
+            this.copyMenuItem.Enabled = false;
+            this.copyMenuItem.Name = "copyMenuItem";
+            this.copyMenuItem.Text = "Copy";
+            this.copyMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C;
+            this.copyMenuItem.Click += new System.EventHandler(this.CopyMenuItem_Click);
+            this.pasteMenuItem.Enabled = false;
+            this.pasteMenuItem.Name = "pasteMenuItem";
+            this.pasteMenuItem.Text = "Paste as Stamp";
+            this.pasteMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.V;
+            this.pasteMenuItem.Click += new System.EventHandler(this.PasteMenuItem_Click);
+            this.deleteSelectionMenuItem.Enabled = false;
+            this.deleteSelectionMenuItem.Name = "deleteSelectionMenuItem";
+            this.deleteSelectionMenuItem.Text = "Clear Selection";
+            this.deleteSelectionMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Delete;
+            this.deleteSelectionMenuItem.Click += new System.EventHandler(this.DeleteSelectionMenuItem_Click);
+            this.selectAllMenuItem.Name = "selectAllMenuItem";
+            this.selectAllMenuItem.Text = "Select All";
+            this.selectAllMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.A;
+            this.selectAllMenuItem.Click += new System.EventHandler(this.SelectAllMenuItem_Click);
+            this.deselectMenuItem.Enabled = false;
+            this.deselectMenuItem.Name = "deselectMenuItem";
+            this.deselectMenuItem.Text = "Deselect";
+            this.deselectMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.A;
+            this.deselectMenuItem.Click += new System.EventHandler(this.DeselectMenuItem_Click);
             // 
             // undo
             // 
@@ -315,6 +366,8 @@ namespace AblPaint
             // 
             this.toolsPanel.AutoScroll = true;
             this.toolsPanel.Controls.Add(this.radioHand);
+            this.toolsPanel.Controls.Add(this.selectButton);
+            this.toolsPanel.Controls.Add(this.stampButton);
             this.toolsPanel.Controls.Add(this.pencilButton);
             this.toolsPanel.Controls.Add(this.eraserButton);
             this.toolsPanel.Controls.Add(this.fillButton);
@@ -323,19 +376,71 @@ namespace AblPaint
             this.toolsPanel.Controls.Add(this.rectangleButton);
             this.toolsPanel.Controls.Add(this.ellipseButton);
             this.toolsPanel.Controls.Add(this.filledCheckBox);
+            this.toolsPanel.Controls.Add(this.transparentStampCheckBox);
             this.toolsPanel.Controls.Add(this.zoomLabel);
             this.toolsPanel.Controls.Add(this.zoomBox);
             this.toolsPanel.Controls.Add(this.pixelRatioLabel);
             this.toolsPanel.Controls.Add(this.pixelRatioBox);
+            this.toolsPanel.Controls.Add(this.selectionHelpLabel);
             this.toolsPanel.Dock = System.Windows.Forms.DockStyle.Left;
             this.toolsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.toolsPanel.Location = new System.Drawing.Point(0, 49);
             this.toolsPanel.Margin = new System.Windows.Forms.Padding(2, 2, 0, 0);
             this.toolsPanel.Name = "toolsPanel";
             this.toolsPanel.Padding = new System.Windows.Forms.Padding(2, 2, 1, 1);
-            this.toolsPanel.Size = new System.Drawing.Size(98, 583);
+            this.toolsPanel.Size = new System.Drawing.Size(118, 583);
             this.toolsPanel.TabIndex = 2;
             this.toolsPanel.WrapContents = false;
+            //
+            // selectButton
+            //
+            this.selectButton.Appearance = System.Windows.Forms.Appearance.Button;
+            this.selectButton.Location = new System.Drawing.Point(5, 38);
+            this.selectButton.Name = "selectButton";
+            this.selectButton.Size = new System.Drawing.Size(87, 27);
+            this.selectButton.TabIndex = 12;
+            this.selectButton.Tag = "Select";
+            this.selectButton.Text = "Select";
+            this.selectButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.selectButton.UseVisualStyleBackColor = true;
+            this.selectButton.CheckedChanged += new System.EventHandler(this.ToolButton_CheckedChanged);
+            //
+            // stampButton
+            //
+            this.stampButton.Appearance = System.Windows.Forms.Appearance.Button;
+            this.stampButton.Enabled = false;
+            this.stampButton.Location = new System.Drawing.Point(5, 71);
+            this.stampButton.Name = "stampButton";
+            this.stampButton.Size = new System.Drawing.Size(87, 27);
+            this.stampButton.TabIndex = 13;
+            this.stampButton.Tag = "Stamp";
+            this.stampButton.Text = "Stamp";
+            this.stampButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.stampButton.UseVisualStyleBackColor = true;
+            this.stampButton.CheckedChanged += new System.EventHandler(this.ToolButton_CheckedChanged);
+            //
+            // transparentStampCheckBox
+            //
+            this.transparentStampCheckBox.AutoSize = true;
+            this.transparentStampCheckBox.Checked = true;
+            this.transparentStampCheckBox.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.transparentStampCheckBox.Enabled = false;
+            this.transparentStampCheckBox.Margin = new System.Windows.Forms.Padding(3, 6, 3, 3);
+            this.transparentStampCheckBox.Name = "transparentStampCheckBox";
+            this.transparentStampCheckBox.TabIndex = 14;
+            this.transparentStampCheckBox.Text = "Transparent";
+            this.transparentStampCheckBox.UseVisualStyleBackColor = true;
+            this.transparentStampCheckBox.CheckedChanged += new System.EventHandler(this.TransparentStampCheckBox_CheckedChanged);
+            //
+            // selectionHelpLabel
+            //
+            this.selectionHelpLabel.AutoSize = true;
+            this.selectionHelpLabel.Margin = new System.Windows.Forms.Padding(3, 10, 3, 3);
+            this.selectionHelpLabel.MaximumSize = new System.Drawing.Size(87, 0);
+            this.selectionHelpLabel.Name = "selectionHelpLabel";
+            this.selectionHelpLabel.TabIndex = 15;
+            this.selectionHelpLabel.Text = "Drag to select.\r\nCtrl+C / Ctrl+X\r\nCtrl+V to stamp.\r\nEsc to cancel.";
+            this.selectionHelpLabel.Visible = false;
             // 
             // pencilButton
             // 
@@ -910,9 +1015,9 @@ namespace AblPaint
             this.viewport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(65)))), ((int)(((byte)(65)))));
             this.viewport.Controls.Add(this.canvas);
             this.viewport.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.viewport.Location = new System.Drawing.Point(98, 49);
+            this.viewport.Location = new System.Drawing.Point(118, 49);
             this.viewport.Name = "viewport";
-            this.viewport.Size = new System.Drawing.Size(1002, 583);
+            this.viewport.Size = new System.Drawing.Size(982, 583);
             this.viewport.TabIndex = 1;
             this.viewport.ZoomRequested += new System.Action<int, System.Drawing.Point>(this.PaintSurface_ZoomRequested);
             this.viewport.SizeChanged += new System.EventHandler(this.Viewport_SizeChanged);
@@ -936,6 +1041,7 @@ namespace AblPaint
             this.canvas.Tool = AblPaint.PaintTool.Pencil;
             this.canvas.Changed += new System.EventHandler(this.Canvas_Changed);
             this.canvas.ColorsChanged += new System.EventHandler(this.Canvas_ColorsChanged);
+            this.canvas.SelectionStateChanged += new System.EventHandler(this.Canvas_SelectionStateChanged);
             this.canvas.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseDown);
             this.canvas.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseMove);
             this.canvas.MouseUp += new System.Windows.Forms.MouseEventHandler(this.PaintSurface_MouseUp);
@@ -1063,5 +1169,16 @@ namespace AblPaint
         private System.Windows.Forms.ToolStripButton toolStripButton1;
         private System.Windows.Forms.ToolStripButton btnZoomOut;
         private System.Windows.Forms.RadioButton radioHand;
+        private System.Windows.Forms.ToolStripSeparator selectionSeparator;
+        private System.Windows.Forms.ToolStripMenuItem cutMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copyMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem pasteMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem deleteSelectionMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem selectAllMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem deselectMenuItem;
+        private System.Windows.Forms.RadioButton selectButton;
+        private System.Windows.Forms.RadioButton stampButton;
+        private System.Windows.Forms.CheckBox transparentStampCheckBox;
+        private System.Windows.Forms.Label selectionHelpLabel;
     }
 }

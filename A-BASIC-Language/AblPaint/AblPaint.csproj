@@ -115,6 +115,10 @@
     <Compile Include="PaintCanvas.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="PaintCanvas.Selection.cs">
+      <DependentUpon>PaintCanvas.cs</DependentUpon>
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="..\A-BASIC-Language\TerminalMatrix\TerminalColor\Palette.cs">
       <Link>Shared\Palette.cs</Link>
     </Compile>

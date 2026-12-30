@@ -34,6 +34,7 @@ public partial class MainWindow : Form
         zoomBox.SelectedIndex = Array.IndexOf(_zoomLevels, canvas.Zoom);
         RefreshDocument();
         UpdateColors();
+        UpdateSelectionControls();
     }
 
     private void NewMenuItem_Click(object sender, EventArgs e) =>
@@ -116,6 +117,56 @@ public partial class MainWindow : Form
         filledCheckBox.Enabled = canvas.Tool is PaintTool.Rectangle or PaintTool.Ellipse;
         EndPan();
         viewport.Cursor = canvas.Tool == PaintTool.Hand ? Cursors.Hand : Cursors.Default;
+        UpdateSelectionControls();
+    }
+
+    private void CopyMenuItem_Click(object sender, EventArgs e) => canvas.CopySelection();
+
+    private void CutMenuItem_Click(object sender, EventArgs e) => canvas.CutSelection();
+
+    private void DeleteSelectionMenuItem_Click(object sender, EventArgs e) => canvas.DeleteSelection();
+
+    private void PasteMenuItem_Click(object sender, EventArgs e)
+    {
+        canvas.FinishStroke();
+        if (canvas.HasBrush)
+        {
+            stampButton.Checked = true;
+            canvas.Focus();
+        }
+    }
+
+    private void SelectAllMenuItem_Click(object sender, EventArgs e)
+    {
+        selectButton.Checked = true;
+        canvas.SelectAll();
+        canvas.Focus();
+    }
+
+    private void DeselectMenuItem_Click(object sender, EventArgs e) => canvas.Deselect();
+
+    private void TransparentStampCheckBox_CheckedChanged(object sender, EventArgs e) =>
+        canvas.TransparentStamp = transparentStampCheckBox.Checked;
+
+    private void Canvas_SelectionStateChanged(object sender, EventArgs e)
+    {
+        if (canvas.Tool == PaintTool.Select)
+            selectButton.Checked = true;
+        UpdateSelectionControls();
+    }
+
+    private void UpdateSelectionControls()
+    {
+        var selected = canvas.Document != null && !canvas.Selection.IsEmpty;
+        cutMenuItem.Enabled = selected;
+        copyMenuItem.Enabled = selected;
+        deleteSelectionMenuItem.Enabled = selected;
+        deselectMenuItem.Enabled = selected;
+        pasteMenuItem.Enabled = canvas.HasBrush;
+        stampButton.Enabled = canvas.HasBrush;
+        transparentStampCheckBox.Enabled = canvas.Tool == PaintTool.Stamp;
+        selectionHelpLabel.Visible = canvas.Tool is PaintTool.Select or PaintTool.Stamp;
+        UpdateStatus();
     }
 
     private void PaintSurface_MouseDown(object sender, MouseEventArgs e)
@@ -324,6 +375,10 @@ public partial class MainWindow : Form
         var rw = canvas.PixelRatio.Width;
         var rh = canvas.PixelRatio.Height;
         status.Text = $@"{w} × {h}   |   X: {_pointer.X}  Y: {_pointer.Y}   |   {rw}:{rh}   |   {zoom}";
+        if (canvas.Tool == PaintTool.Stamp && canvas.HasBrush)
+            status.Text += $"   |   Stamp {canvas.BrushSize.Width} × {canvas.BrushSize.Height}";
+        else if (!canvas.Selection.IsEmpty)
+            status.Text += $"   |   Selection {canvas.Selection.Width} × {canvas.Selection.Height}";
     }
     
     private void UpdateState()

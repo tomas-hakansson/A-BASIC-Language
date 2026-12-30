@@ -10,7 +10,7 @@ using AblPaint.Components;
 
 namespace AblPaint;
 
-public sealed class PaintCanvas : Control
+public sealed partial class PaintCanvas : Control
 {
     private Bitmap? _bitmap;
     private int[]? _pixelColors;
@@ -37,7 +37,17 @@ public sealed class PaintCanvas : Control
 
     [System.ComponentModel.Browsable(false)]
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    public PaintDocument? Document { get; set; }
+    public PaintDocument? Document
+    {
+        get;
+        set
+        {
+            FinishStroke();
+            field = value;
+            _selection = Rectangle.Empty;
+            SelectionStateChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     public PaintCanvas()
     {
@@ -56,6 +66,7 @@ public sealed class PaintCanvas : Control
             field = value;
             Cursor = value == PaintTool.Hand ? Cursors.Hand : Cursors.Cross;
             InvalidatePreview();
+            Invalidate();
         }
     }
 
@@ -147,7 +158,7 @@ public sealed class PaintCanvas : Control
         if (_bitmap == null)
             return;
         
-        if (Width % _bitmap.Width != 0 || Height % _bitmap.Height != 0)
+        if (Width % _bitmap.Width != 0 || Height % _bitmap.Height != 0 || !StampDestination().IsEmpty)
         {
             DrawFractionalView(e, _bitmap.Size);
         }
@@ -174,6 +185,10 @@ public sealed class PaintCanvas : Control
                 e.Graphics.DrawLine(pen, 0, row, Width, row);
             }
         }
+
+        DrawSelectionOutlines(e.Graphics);
+        if (Tool is PaintTool.Select or PaintTool.Stamp)
+            return;
 
         // Paint only on the control, never into the image or bitmap cache.
         var bounds = PreviewBounds();
@@ -206,6 +221,7 @@ public sealed class PaintCanvas : Control
         using var display = new Bitmap(clip.Width, clip.Height, PixelFormat.Format32bppArgb);
         var columns = new int[clip.Width];
         var row = new int[clip.Width];
+        var stamp = StampDestination();
 
         for (var x = 0; x < columns.Length; x++)
             columns[x] = PixelAt(clip.Left + x, imageSize.Width, Width);
@@ -216,10 +232,11 @@ public sealed class PaintCanvas : Control
         {
             for (var y = 0; y < clip.Height; y++)
             {
-                var source = PixelAt(clip.Top + y, imageSize.Height, Height) * imageSize.Width;
+                var imageY = PixelAt(clip.Top + y, imageSize.Height, Height);
+                var source = imageY * imageSize.Width;
 
                 for (var x = 0; x < row.Length; x++)
-                    row[x] = _pixelColors[source + columns[x]];
+                    row[x] = StampPreviewColor(columns[x], imageY, _pixelColors[source + columns[x]], stamp);
                 
                 Marshal.Copy(row, 0, IntPtr.Add(data.Scan0, y * data.Stride), row.Length);
             }
@@ -238,6 +255,13 @@ public sealed class PaintCanvas : Control
             return Rectangle.Empty;
 
         var pixel = Pixel(_hoverPosition.Value);
+        if (Tool == PaintTool.Stamp)
+            return ImageRectangleToClient(Rectangle.Intersect(StampDestination(),
+                new Rectangle(0, 0, Document.Image.Width, Document.Image.Height)));
+
+        if (Tool == PaintTool.Select)
+            return Rectangle.Empty;
+
         var image = Document.Image;
 
         return Rectangle.FromLTRB(
@@ -332,6 +356,26 @@ public sealed class PaintCanvas : Control
             return;
         
         _start = _previous = Pixel(e.Location);
+
+        if (Tool == PaintTool.Select)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                _selecting = true;
+                SetSelection(RectangleFromPoints(_start, _start));
+                Capture = true;
+            }
+            return;
+        }
+
+        if (Tool == PaintTool.Stamp)
+        {
+            if (e.Button == MouseButtons.Right)
+                CancelSelectionInteraction();
+            else
+                StampAt(_start);
+            return;
+        }
         
         if (Tool == PaintTool.Picker)
         {
@@ -385,6 +429,8 @@ public sealed class PaintCanvas : Control
 
         if (_drawing)
             DrawTo(p);
+        else if (_selecting)
+            SetSelection(RectangleFromPoints(_start, p));
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -392,6 +438,16 @@ public sealed class PaintCanvas : Control
         base.OnMouseUp(e);
         SetPreviewPosition(e.Location);
         InvalidatePreview();
+
+        if (_selecting)
+        {
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            SetSelection(RectangleFromPoints(_start, Pixel(e.Location)));
+            FinishSelection();
+            return;
+        }
 
         if (!_drawing)
             return;
@@ -402,6 +458,7 @@ public sealed class PaintCanvas : Control
 
     public void FinishStroke()
     {
+        FinishSelection();
         if (!_drawing)
             return;
 
@@ -439,6 +496,14 @@ public sealed class PaintCanvas : Control
     
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (e.KeyCode == Keys.Escape && Tool is PaintTool.Select or PaintTool.Stamp)
+        {
+            CancelSelectionInteraction();
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            return;
+        }
+
         if (Document == null || _before == null)
             return;
 

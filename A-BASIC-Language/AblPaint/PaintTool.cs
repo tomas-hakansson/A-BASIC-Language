@@ -9,5 +9,7 @@ public enum PaintTool
     Line,
     Rectangle,
     Ellipse,
-    Hand
+    Hand,
+    Select,
+    Stamp
 }
