@@ -39,6 +39,7 @@ public sealed partial class PaintCanvas
     public void SelectAll()
     {
         FinishStroke();
+
         if (Document != null)
             SetSelection(new Rectangle(0, 0, Document.Image.Width, Document.Image.Height));
     }
@@ -52,12 +53,14 @@ public sealed partial class PaintCanvas
     public void CopySelection()
     {
         FinishStroke();
+
         if (Document == null || _selection.IsEmpty)
             return;
 
         var image = Document.Image;
         _brush = new PicImage(_selection.Width, _selection.Height);
         _brushColors = new int[_brush.Pixels.Length];
+
         for (var y = 0; y < _brush.Height; y++)
         {
             Array.Copy(image.Pixels, (_selection.Top + y) * image.Width + _selection.Left,
@@ -198,6 +201,7 @@ public sealed partial class PaintCanvas
             DrawOutline(ImageRectangleToClient(_selection));
         
         DrawOutline(ImageRectangleToClient(StampDestination()));
+        return;
 
         void DrawOutline(Rectangle bounds)
         {
@@ -205,12 +209,8 @@ public sealed partial class PaintCanvas
                 return;
 
             using var white = new Pen(Color.White);
-            
-            using var black = new Pen(Color.Black)
-            {
-                DashStyle = DashStyle.Dash
-            };
-
+            using var black = new Pen(Color.Black);
+            black.DashStyle = DashStyle.Dash;
             graphics.DrawRectangle(white, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
             graphics.DrawRectangle(black, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
         }
