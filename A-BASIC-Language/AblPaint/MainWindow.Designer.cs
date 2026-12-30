@@ -432,6 +432,7 @@ namespace AblPaint
             // filledCheckBox
             // 
             this.filledCheckBox.AutoSize = true;
+            this.filledCheckBox.Enabled = false;
             this.filledCheckBox.Location = new System.Drawing.Point(8, 266);
             this.filledCheckBox.Margin = new System.Windows.Forms.Padding(6, 6, 3, 3);
             this.filledCheckBox.Name = "filledCheckBox";

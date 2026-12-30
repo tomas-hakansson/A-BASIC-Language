@@ -113,6 +113,7 @@ public partial class MainWindow : Form
         
         canvas.FinishStroke();
         canvas.Tool = (PaintTool)Enum.Parse(typeof(PaintTool), (string)button.Tag);
+        filledCheckBox.Enabled = canvas.Tool is PaintTool.Rectangle or PaintTool.Ellipse;
         EndPan();
         viewport.Cursor = canvas.Tool == PaintTool.Hand ? Cursors.Hand : Cursors.Default;
     }
